@@ -284,9 +284,8 @@ function Topbar({
             <Plus className="h-3.5 w-3.5" />
             New
           </button>
-          <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#5B7FFF] to-[#a855f7] ring-2 ring-white/10 grid place-items-center text-[11px] font-semibold">
-            RK
-          </div>
+          <UserChip />
+
         </div>
       </div>
     </header>
