@@ -4,27 +4,24 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
-const DEMO_PASSWORD = "Ryzion@2026";
-
 const DEMO_USERS = [
-  { role: "Superadmin", email: "superadmin@ryzion.app", desc: "Sees every studio, tenant & metric" },
-  { role: "Studio Admin", email: "admin@ryzion.app", desc: "Runs Studio Kalki — CRM, team, finance" },
-  { role: "Staff", email: "staff@ryzion.app", desc: "Coordinator: tasks, calendar, guests" },
-  { role: "Photographer", email: "photographer@ryzion.app", desc: "Gallery, culling, deliverables" },
-  { role: "Client", email: "client@ryzion.app", desc: "Wedding countdown, portal, RSVPs" },
-  { role: "Vendor", email: "vendor@ryzion.app", desc: "Marketplace bookings & payouts" },
+  { label: "Platform Super Admin", email: "admin@eternalinvite.com", password: "Admin@12345", desc: "Every studio, tenant, plan & metric", god: true },
+  { label: "Studio Owner", email: "studio@demo.com", password: "Studio@12345", desc: "Lens & Light Studios · Premium tier" },
+  { label: "Studio Manager", email: "priya@demo.com", password: "Staff@12345", desc: "Priya Nair · runs the studio" },
+  { label: "Photographer", email: "vikram@demo.com", password: "Staff@12345", desc: "Vikram Rao · Asha & Rohan shoot" },
+  { label: "Editor", email: "suresh@demo.com", password: "Staff@12345", desc: "Suresh Kumar · trailer & color grade" },
+  { label: "Client (Couple)", email: "couple@demo.com", password: "Couple@12345", desc: "Asha & Rohan · asha-weds-rohan" },
 ];
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("superadmin@ryzion.app");
-  const [password, setPassword] = useState(DEMO_PASSWORD);
+  const [email, setEmail] = useState(DEMO_USERS[0].email);
+  const [password, setPassword] = useState(DEMO_USERS[0].password);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [seeded, setSeeded] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
-  // Trigger idempotent seed on first render so demo users exist
   useEffect(() => {
     fetch("/api/public/seed-demo").then(() => setSeeded(true)).catch(() => setSeeded(true));
   }, []);
@@ -39,12 +36,12 @@ export function LoginPage() {
     navigate({ to: "/app" });
   }
 
-  async function quickLogin(userEmail: string) {
-    setEmail(userEmail);
-    setPassword(DEMO_PASSWORD);
+  async function quickLogin(u: typeof DEMO_USERS[number]) {
+    setEmail(u.email);
+    setPassword(u.password);
     setError(null);
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: userEmail, password: DEMO_PASSWORD });
+    const { error } = await supabase.auth.signInWithPassword({ email: u.email, password: u.password });
     setLoading(false);
     if (error) return setError(error.message);
     navigate({ to: "/app" });
@@ -65,7 +62,6 @@ export function LoginPage() {
       </div>
 
       <div className="relative grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
-        {/* Left — demo users */}
         <div className="hidden flex-col justify-between border-r border-white/5 p-10 lg:flex xl:p-12">
           <div className="flex items-center gap-2 text-sm">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[13px] font-semibold text-black">R</span>
@@ -79,27 +75,26 @@ export function LoginPage() {
             </div>
             <h1 className="text-4xl font-semibold leading-[1.05] tracking-tight xl:text-5xl">
               Sign in as any role.<br />
-              <span className="italic text-white/60" style={{ fontFamily: "'Instrument Serif', serif" }}>Real accounts, real data.</span>
+              <span className="italic text-white/60" style={{ fontFamily: "'Instrument Serif', serif" }}>Eternal Invite demo accounts.</span>
             </h1>
             <p className="mt-4 max-w-md text-sm text-white/50">
-              Six pre-seeded logins so you can test every surface — from the Superadmin god-mode down to a vendor payout view.
-              Password for all: <button onClick={() => copy(DEMO_PASSWORD)} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[12px] text-white/80 hover:bg-white/15">{DEMO_PASSWORD}</button>
+              Six pre-seeded logins mirroring the eternal-invite production tenant — Platform admin, Studio owner, Manager, Photographer, Editor, and the Couple client portal.
             </p>
 
             <div className="mt-6 grid gap-2">
               {DEMO_USERS.map((u) => (
                 <button
                   key={u.email}
-                  onClick={() => quickLogin(u.email)}
+                  onClick={() => quickLogin(u)}
                   disabled={loading}
                   className="group flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-left transition hover:border-[#5B7FFF]/40 hover:bg-white/[0.06] disabled:opacity-50"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">{u.role}</span>
-                      {u.role === "Superadmin" && <span className="rounded bg-[#5B7FFF]/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FA7FF]">God mode</span>}
+                      <span className="text-sm font-medium">{u.label}</span>
+                      {u.god && <span className="rounded bg-[#5B7FFF]/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FA7FF]">God mode</span>}
                     </div>
-                    <div className="mt-0.5 truncate text-[12px] text-white/50">{u.email}</div>
+                    <div className="mt-0.5 truncate text-[12px] text-white/50">{u.email} · <span className="font-mono text-white/40">{u.password}</span></div>
                     <div className="mt-1 text-[11px] text-white/35">{u.desc}</div>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] text-white/40 opacity-0 transition group-hover:opacity-100">
@@ -116,7 +111,6 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* Right — form */}
         <div className="flex items-center justify-center p-6 lg:p-12">
           <motion.form onSubmit={signIn} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur-2xl">
@@ -154,10 +148,6 @@ export function LoginPage() {
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-sm font-medium text-black transition hover:bg-white/90 disabled:opacity-60">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Sign in <ArrowRight className="h-4 w-4" /></>}
             </button>
-
-            <div className="mt-5 text-center text-[11px] text-white/40">
-              All demo accounts share password <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-white/70">{DEMO_PASSWORD}</span>
-            </div>
           </motion.form>
         </div>
       </div>
