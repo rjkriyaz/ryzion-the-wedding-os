@@ -11,13 +11,24 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppVendorRouteImport } from './routes/app.vendor'
+import { Route as AppTeamRouteImport } from './routes/app.team'
+import { Route as AppTasksRouteImport } from './routes/app.tasks'
+import { Route as AppStorageRouteImport } from './routes/app.storage'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppProjectsRouteImport } from './routes/app.projects'
+import { Route as AppMarketplaceRouteImport } from './routes/app.marketplace'
 import { Route as AppLoginRouteImport } from './routes/app.login'
+import { Route as AppInvitesRouteImport } from './routes/app.invites'
+import { Route as AppGuestRouteImport } from './routes/app.guest'
 import { Route as AppGalleryRouteImport } from './routes/app.gallery'
+import { Route as AppFinanceRouteImport } from './routes/app.finance'
 import { Route as AppCrmRouteImport } from './routes/app.crm'
 import { Route as AppClientPortalRouteImport } from './routes/app.client-portal'
 import { Route as AppCalendarRouteImport } from './routes/app.calendar'
 import { Route as AppBuilderRouteImport } from './routes/app.builder'
+import { Route as AppAnalyticsRouteImport } from './routes/app.analytics'
+import { Route as AppAiRouteImport } from './routes/app.ai'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 
 const AppRoute = AppRouteImport.update({
@@ -30,9 +41,39 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppVendorRoute = AppVendorRouteImport.update({
+  id: '/vendor',
+  path: '/vendor',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTeamRoute = AppTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTasksRoute = AppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStorageRoute = AppStorageRouteImport.update({
+  id: '/storage',
+  path: '/storage',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProjectsRoute = AppProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketplaceRoute = AppMarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLoginRoute = AppLoginRouteImport.update({
@@ -40,9 +81,24 @@ const AppLoginRoute = AppLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInvitesRoute = AppInvitesRouteImport.update({
+  id: '/invites',
+  path: '/invites',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGuestRoute = AppGuestRouteImport.update({
+  id: '/guest',
+  path: '/guest',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGalleryRoute = AppGalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceRoute = AppFinanceRouteImport.update({
+  id: '/finance',
+  path: '/finance',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCrmRoute = AppCrmRouteImport.update({
@@ -65,6 +121,16 @@ const AppBuilderRoute = AppBuilderRouteImport.update({
   path: '/builder',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAiRoute = AppAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAdminRoute = AppAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -75,38 +141,71 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/admin': typeof AppAdminRoute
+  '/app/ai': typeof AppAiRoute
+  '/app/analytics': typeof AppAnalyticsRoute
   '/app/builder': typeof AppBuilderRoute
   '/app/calendar': typeof AppCalendarRoute
   '/app/client-portal': typeof AppClientPortalRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/finance': typeof AppFinanceRoute
   '/app/gallery': typeof AppGalleryRoute
+  '/app/guest': typeof AppGuestRoute
+  '/app/invites': typeof AppInvitesRoute
   '/app/login': typeof AppLoginRoute
+  '/app/marketplace': typeof AppMarketplaceRoute
   '/app/projects': typeof AppProjectsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/storage': typeof AppStorageRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/vendor': typeof AppVendorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/admin': typeof AppAdminRoute
+  '/app/ai': typeof AppAiRoute
+  '/app/analytics': typeof AppAnalyticsRoute
   '/app/builder': typeof AppBuilderRoute
   '/app/calendar': typeof AppCalendarRoute
   '/app/client-portal': typeof AppClientPortalRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/finance': typeof AppFinanceRoute
   '/app/gallery': typeof AppGalleryRoute
+  '/app/guest': typeof AppGuestRoute
+  '/app/invites': typeof AppInvitesRoute
   '/app/login': typeof AppLoginRoute
+  '/app/marketplace': typeof AppMarketplaceRoute
   '/app/projects': typeof AppProjectsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/storage': typeof AppStorageRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/vendor': typeof AppVendorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/app/admin': typeof AppAdminRoute
+  '/app/ai': typeof AppAiRoute
+  '/app/analytics': typeof AppAnalyticsRoute
   '/app/builder': typeof AppBuilderRoute
   '/app/calendar': typeof AppCalendarRoute
   '/app/client-portal': typeof AppClientPortalRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/finance': typeof AppFinanceRoute
   '/app/gallery': typeof AppGalleryRoute
+  '/app/guest': typeof AppGuestRoute
+  '/app/invites': typeof AppInvitesRoute
   '/app/login': typeof AppLoginRoute
+  '/app/marketplace': typeof AppMarketplaceRoute
   '/app/projects': typeof AppProjectsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/storage': typeof AppStorageRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/team': typeof AppTeamRoute
+  '/app/vendor': typeof AppVendorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,37 +213,70 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/app/admin'
+    | '/app/ai'
+    | '/app/analytics'
     | '/app/builder'
     | '/app/calendar'
     | '/app/client-portal'
     | '/app/crm'
+    | '/app/finance'
     | '/app/gallery'
+    | '/app/guest'
+    | '/app/invites'
     | '/app/login'
+    | '/app/marketplace'
     | '/app/projects'
+    | '/app/settings'
+    | '/app/storage'
+    | '/app/tasks'
+    | '/app/team'
+    | '/app/vendor'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/app'
     | '/app/admin'
+    | '/app/ai'
+    | '/app/analytics'
     | '/app/builder'
     | '/app/calendar'
     | '/app/client-portal'
     | '/app/crm'
+    | '/app/finance'
     | '/app/gallery'
+    | '/app/guest'
+    | '/app/invites'
     | '/app/login'
+    | '/app/marketplace'
     | '/app/projects'
+    | '/app/settings'
+    | '/app/storage'
+    | '/app/tasks'
+    | '/app/team'
+    | '/app/vendor'
   id:
     | '__root__'
     | '/'
     | '/app'
     | '/app/admin'
+    | '/app/ai'
+    | '/app/analytics'
     | '/app/builder'
     | '/app/calendar'
     | '/app/client-portal'
     | '/app/crm'
+    | '/app/finance'
     | '/app/gallery'
+    | '/app/guest'
+    | '/app/invites'
     | '/app/login'
+    | '/app/marketplace'
     | '/app/projects'
+    | '/app/settings'
+    | '/app/storage'
+    | '/app/tasks'
+    | '/app/team'
+    | '/app/vendor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -168,11 +300,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/vendor': {
+      id: '/app/vendor'
+      path: '/vendor'
+      fullPath: '/app/vendor'
+      preLoaderRoute: typeof AppVendorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/team': {
+      id: '/app/team'
+      path: '/team'
+      fullPath: '/app/team'
+      preLoaderRoute: typeof AppTeamRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/tasks': {
+      id: '/app/tasks'
+      path: '/tasks'
+      fullPath: '/app/tasks'
+      preLoaderRoute: typeof AppTasksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/storage': {
+      id: '/app/storage'
+      path: '/storage'
+      fullPath: '/app/storage'
+      preLoaderRoute: typeof AppStorageRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/projects': {
       id: '/app/projects'
       path: '/projects'
       fullPath: '/app/projects'
       preLoaderRoute: typeof AppProjectsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/marketplace': {
+      id: '/app/marketplace'
+      path: '/marketplace'
+      fullPath: '/app/marketplace'
+      preLoaderRoute: typeof AppMarketplaceRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/login': {
@@ -182,11 +356,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLoginRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/invites': {
+      id: '/app/invites'
+      path: '/invites'
+      fullPath: '/app/invites'
+      preLoaderRoute: typeof AppInvitesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/guest': {
+      id: '/app/guest'
+      path: '/guest'
+      fullPath: '/app/guest'
+      preLoaderRoute: typeof AppGuestRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/gallery': {
       id: '/app/gallery'
       path: '/gallery'
       fullPath: '/app/gallery'
       preLoaderRoute: typeof AppGalleryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/finance': {
+      id: '/app/finance'
+      path: '/finance'
+      fullPath: '/app/finance'
+      preLoaderRoute: typeof AppFinanceRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/crm': {
@@ -217,6 +412,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBuilderRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/analytics': {
+      id: '/app/analytics'
+      path: '/analytics'
+      fullPath: '/app/analytics'
+      preLoaderRoute: typeof AppAnalyticsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/ai': {
+      id: '/app/ai'
+      path: '/ai'
+      fullPath: '/app/ai'
+      preLoaderRoute: typeof AppAiRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/admin': {
       id: '/app/admin'
       path: '/admin'
@@ -229,24 +438,46 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
+  AppAiRoute: typeof AppAiRoute
+  AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppBuilderRoute: typeof AppBuilderRoute
   AppCalendarRoute: typeof AppCalendarRoute
   AppClientPortalRoute: typeof AppClientPortalRoute
   AppCrmRoute: typeof AppCrmRoute
+  AppFinanceRoute: typeof AppFinanceRoute
   AppGalleryRoute: typeof AppGalleryRoute
+  AppGuestRoute: typeof AppGuestRoute
+  AppInvitesRoute: typeof AppInvitesRoute
   AppLoginRoute: typeof AppLoginRoute
+  AppMarketplaceRoute: typeof AppMarketplaceRoute
   AppProjectsRoute: typeof AppProjectsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppStorageRoute: typeof AppStorageRoute
+  AppTasksRoute: typeof AppTasksRoute
+  AppTeamRoute: typeof AppTeamRoute
+  AppVendorRoute: typeof AppVendorRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
+  AppAiRoute: AppAiRoute,
+  AppAnalyticsRoute: AppAnalyticsRoute,
   AppBuilderRoute: AppBuilderRoute,
   AppCalendarRoute: AppCalendarRoute,
   AppClientPortalRoute: AppClientPortalRoute,
   AppCrmRoute: AppCrmRoute,
+  AppFinanceRoute: AppFinanceRoute,
   AppGalleryRoute: AppGalleryRoute,
+  AppGuestRoute: AppGuestRoute,
+  AppInvitesRoute: AppInvitesRoute,
   AppLoginRoute: AppLoginRoute,
+  AppMarketplaceRoute: AppMarketplaceRoute,
   AppProjectsRoute: AppProjectsRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppStorageRoute: AppStorageRoute,
+  AppTasksRoute: AppTasksRoute,
+  AppTeamRoute: AppTeamRoute,
+  AppVendorRoute: AppVendorRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
