@@ -335,10 +335,7 @@ function DensityToggle() {
   );
 }
 
-      </div>
-    </header>
-  );
-}
+
 
 /* ---------- Dashboard Content ---------- */
 function UserChip() {
