@@ -15,7 +15,7 @@ import { Route as AppProjectsRouteImport } from './routes/app.projects'
 import { Route as AppLoginRouteImport } from './routes/app.login'
 import { Route as AppGalleryRouteImport } from './routes/app.gallery'
 import { Route as AppCrmRouteImport } from './routes/app.crm'
-import { Route as AppClientRouteImport } from './routes/app.client'
+import { Route as AppClientPortalRouteImport } from './routes/app.client-portal'
 import { Route as AppCalendarRouteImport } from './routes/app.calendar'
 import { Route as AppBuilderRouteImport } from './routes/app.builder'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
@@ -50,9 +50,9 @@ const AppCrmRoute = AppCrmRouteImport.update({
   path: '/crm',
   getParentRoute: () => AppRoute,
 } as any)
-const AppClientRoute = AppClientRouteImport.update({
-  id: '/client',
-  path: '/client',
+const AppClientPortalRoute = AppClientPortalRouteImport.update({
+  id: '/client-portal',
+  path: '/client-portal',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarRoute = AppCalendarRouteImport.update({
@@ -77,7 +77,7 @@ export interface FileRoutesByFullPath {
   '/app/admin': typeof AppAdminRoute
   '/app/builder': typeof AppBuilderRoute
   '/app/calendar': typeof AppCalendarRoute
-  '/app/client': typeof AppClientRoute
+  '/app/client-portal': typeof AppClientPortalRoute
   '/app/crm': typeof AppCrmRoute
   '/app/gallery': typeof AppGalleryRoute
   '/app/login': typeof AppLoginRoute
@@ -89,7 +89,7 @@ export interface FileRoutesByTo {
   '/app/admin': typeof AppAdminRoute
   '/app/builder': typeof AppBuilderRoute
   '/app/calendar': typeof AppCalendarRoute
-  '/app/client': typeof AppClientRoute
+  '/app/client-portal': typeof AppClientPortalRoute
   '/app/crm': typeof AppCrmRoute
   '/app/gallery': typeof AppGalleryRoute
   '/app/login': typeof AppLoginRoute
@@ -102,7 +102,7 @@ export interface FileRoutesById {
   '/app/admin': typeof AppAdminRoute
   '/app/builder': typeof AppBuilderRoute
   '/app/calendar': typeof AppCalendarRoute
-  '/app/client': typeof AppClientRoute
+  '/app/client-portal': typeof AppClientPortalRoute
   '/app/crm': typeof AppCrmRoute
   '/app/gallery': typeof AppGalleryRoute
   '/app/login': typeof AppLoginRoute
@@ -116,7 +116,7 @@ export interface FileRouteTypes {
     | '/app/admin'
     | '/app/builder'
     | '/app/calendar'
-    | '/app/client'
+    | '/app/client-portal'
     | '/app/crm'
     | '/app/gallery'
     | '/app/login'
@@ -128,7 +128,7 @@ export interface FileRouteTypes {
     | '/app/admin'
     | '/app/builder'
     | '/app/calendar'
-    | '/app/client'
+    | '/app/client-portal'
     | '/app/crm'
     | '/app/gallery'
     | '/app/login'
@@ -140,7 +140,7 @@ export interface FileRouteTypes {
     | '/app/admin'
     | '/app/builder'
     | '/app/calendar'
-    | '/app/client'
+    | '/app/client-portal'
     | '/app/crm'
     | '/app/gallery'
     | '/app/login'
@@ -196,11 +196,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCrmRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/client': {
-      id: '/app/client'
-      path: '/client'
-      fullPath: '/app/client'
-      preLoaderRoute: typeof AppClientRouteImport
+    '/app/client-portal': {
+      id: '/app/client-portal'
+      path: '/client-portal'
+      fullPath: '/app/client-portal'
+      preLoaderRoute: typeof AppClientPortalRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/calendar': {
@@ -231,7 +231,7 @@ interface AppRouteChildren {
   AppAdminRoute: typeof AppAdminRoute
   AppBuilderRoute: typeof AppBuilderRoute
   AppCalendarRoute: typeof AppCalendarRoute
-  AppClientRoute: typeof AppClientRoute
+  AppClientPortalRoute: typeof AppClientPortalRoute
   AppCrmRoute: typeof AppCrmRoute
   AppGalleryRoute: typeof AppGalleryRoute
   AppLoginRoute: typeof AppLoginRoute
@@ -242,7 +242,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminRoute: AppAdminRoute,
   AppBuilderRoute: AppBuilderRoute,
   AppCalendarRoute: AppCalendarRoute,
-  AppClientRoute: AppClientRoute,
+  AppClientPortalRoute: AppClientPortalRoute,
   AppCrmRoute: AppCrmRoute,
   AppGalleryRoute: AppGalleryRoute,
   AppLoginRoute: AppLoginRoute,
