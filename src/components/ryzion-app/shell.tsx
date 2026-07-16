@@ -263,9 +263,9 @@ function Sidebar({ activePath }: { activePath: string }) {
               {group.items.map((item) => {
                 const isActive = activePath === item.href;
                 return (
-                  <a
+                  <Link
                     key={item.id}
-                    href={item.href}
+                    to={item.href}
                     className={`group flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] transition ${
                       isActive
                         ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
@@ -279,7 +279,7 @@ function Sidebar({ activePath }: { activePath: string }) {
                         {item.badge}
                       </span>
                     )}
-                  </a>
+                  </Link>
                 );
               })}
             </div>
