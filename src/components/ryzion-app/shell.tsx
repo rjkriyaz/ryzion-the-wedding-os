@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard,
   Users,
@@ -24,7 +26,33 @@ import {
   Zap,
   Clock,
   CheckCircle2,
+  LogOut,
 } from "lucide-react";
+
+function useSessionUser() {
+  const [user, setUser] = useState<{ email: string; full_name: string; role: string; initials: string } | null>(null);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data: s } = await supabase.auth.getSession();
+      const authUser = s.session?.user;
+      if (!authUser) { if (active) setUser(null); return; }
+      const [{ data: profile }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("full_name,email").eq("id", authUser.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", authUser.id),
+      ]);
+      const name = profile?.full_name || authUser.email || "";
+      const role = roles?.[0]?.role || "member";
+      const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "R";
+      if (active) setUser({ email: profile?.email || authUser.email || "", full_name: name, role, initials });
+    }
+    load();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    return () => { active = false; sub.subscription.unsubscribe(); };
+  }, []);
+  return user;
+}
+
 
 /* ============================================================
    RYZION APP SHELL — Studio workspace redesign reference.
@@ -57,6 +85,22 @@ export function Layout({
 }) {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [dark, setDark] = useState(true);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authed, setAuthed] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setAuthed(!!data.session);
+      setAuthChecked(true);
+      if (!data.session) navigate({ to: "/login" });
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setAuthed(!!session);
+      if (!session) navigate({ to: "/login" });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -69,6 +113,15 @@ export function Layout({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  if (!authChecked || !authed) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#0a0a0b] text-white/40 text-sm">
+        Loading workspace…
+      </div>
+    );
+  }
+
 
   return (
     <div className={dark ? "dark" : ""}>
@@ -231,9 +284,8 @@ function Topbar({
             <Plus className="h-3.5 w-3.5" />
             New
           </button>
-          <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#5B7FFF] to-[#a855f7] ring-2 ring-white/10 grid place-items-center text-[11px] font-semibold">
-            RK
-          </div>
+          <UserChip />
+
         </div>
       </div>
     </header>
@@ -241,6 +293,45 @@ function Topbar({
 }
 
 /* ---------- Dashboard Content ---------- */
+function UserChip() {
+  const user = useSessionUser();
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/login" });
+  }
+  if (!user) return null;
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-white/5">
+        <span className="h-7 w-7 rounded-full bg-gradient-to-br from-[#5B7FFF] to-[#a855f7] ring-2 ring-white/10 grid place-items-center text-[11px] font-semibold">
+          {user.initials}
+        </span>
+        <span className="hidden md:flex flex-col items-start leading-tight">
+          <span className="text-[12px] text-white/90">{user.full_name}</span>
+          <span className="text-[10px] uppercase tracking-widest text-[#8FA7FF]">{user.role}</span>
+        </span>
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-white/10 bg-[#0f0f11]/95 p-2 backdrop-blur-2xl shadow-2xl">
+          <div className="px-3 py-2">
+            <div className="text-[12px] font-medium text-white/90">{user.full_name}</div>
+            <div className="text-[11px] text-white/40">{user.email}</div>
+            <div className="mt-1.5 inline-flex rounded bg-[#5B7FFF]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FA7FF]">
+              {user.role}
+            </div>
+          </div>
+          <div className="my-1 h-px bg-white/5" />
+          <button onClick={signOut} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] text-white/80 hover:bg-white/5">
+            <LogOut className="h-3.5 w-3.5" /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DashboardContent() {
   return (
     <div className="mx-auto max-w-7xl pt-8 space-y-6">
