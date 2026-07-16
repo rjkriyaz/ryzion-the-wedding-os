@@ -14,6 +14,77 @@ export type Database = {
   }
   public: {
     Tables: {
+      coupons: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          percent_off: number
+          redemptions: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          percent_off?: number
+          redemptions?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          percent_off?: number
+          redemptions?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      domains: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          ssl: boolean
+          studio_id: string | null
+          updated_at: string
+          verified: boolean
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          ssl?: boolean
+          studio_id?: string | null
+          updated_at?: string
+          verified?: boolean
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          ssl?: boolean
+          studio_id?: string | null
+          updated_at?: string
+          verified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "domains_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -38,6 +109,166 @@ export type Database = {
           full_name?: string | null
           id?: string
           studio?: string | null
+        }
+        Relationships: []
+      }
+      studios: {
+        Row: {
+          created_at: string
+          health: number
+          id: string
+          mrr: number
+          name: string
+          owner_email: string | null
+          plan: string
+          status: string
+          storage_gb: number
+          updated_at: string
+          users_count: number
+        }
+        Insert: {
+          created_at?: string
+          health?: number
+          id?: string
+          mrr?: number
+          name: string
+          owner_email?: string | null
+          plan?: string
+          status?: string
+          storage_gb?: number
+          updated_at?: string
+          users_count?: number
+        }
+        Update: {
+          created_at?: string
+          health?: number
+          id?: string
+          mrr?: number
+          name?: string
+          owner_email?: string | null
+          plan?: string
+          status?: string
+          storage_gb?: number
+          updated_at?: string
+          users_count?: number
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          plan: string
+          renews_at: string | null
+          status: string
+          studio_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          id?: string
+          plan: string
+          renews_at?: string | null
+          status?: string
+          studio_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          plan?: string
+          renews_at?: string | null
+          status?: string
+          studio_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          priority: string
+          requester_email: string | null
+          status: string
+          studio_id: string | null
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          priority?: string
+          requester_email?: string | null
+          status?: string
+          studio_id?: string | null
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          priority?: string
+          requester_email?: string | null
+          status?: string
+          studio_id?: string | null
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_studio_id_fkey"
+            columns: ["studio_id"]
+            isOneToOne: false
+            referencedRelation: "studios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      templates: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          name: string
+          preview_url: string | null
+          published: boolean
+          updated_at: string
+          uses: number
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          name: string
+          preview_url?: string | null
+          published?: boolean
+          updated_at?: string
+          uses?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          name?: string
+          preview_url?: string | null
+          published?: boolean
+          updated_at?: string
+          uses?: number
         }
         Relationships: []
       }
