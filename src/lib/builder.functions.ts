@@ -179,15 +179,13 @@ export const generateAiCopy = createServerFn({ method: "POST" })
     const gateway = createLovableAiGatewayProvider(key);
 
     try {
-      const { experimental_output } = await generateText({
+      const { output } = await generateText({
         model: gateway("google/gemini-3-flash-preview"),
-        experimental_output: Output.object({ schema: AiCopySchema }),
+        output: Output.object({ schema: AiCopySchema }),
         system:
           "You write premium wedding-invitation website copy for Indian couples. Keep it warm, elegant, and specific. Avoid clichés. Return JSON matching the schema.",
         prompt: `Tone: ${data.tone}\nBrief from couple: ${data.prompt}\n\nReturn: hero headline (2–5 words), subheadline (one sentence), CTA button label, story paragraph (60–90 words), SEO title (<60 chars), SEO description (<155 chars).`,
       });
-
-      const output = experimental_output as z.infer<typeof AiCopySchema>;
 
       if (data.siteId) {
         await context.supabase.from("builder_ai_generations").insert({
