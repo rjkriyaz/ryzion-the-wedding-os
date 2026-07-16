@@ -112,6 +112,196 @@ export type Database = {
         }
         Relationships: []
       }
+      storage_assets: {
+        Row: {
+          avif_status: string
+          bucket_id: string | null
+          bytes: number
+          checksum: string | null
+          created_at: string
+          id: string
+          last_accessed_at: string | null
+          metadata: Json
+          mime: string | null
+          original_name: string | null
+          owner_id: string | null
+          path: string
+          signed_url_ttl_seconds: number
+          tenant_id: string | null
+          thumb_status: string
+          tier: string
+          updated_at: string
+          webp_status: string
+        }
+        Insert: {
+          avif_status?: string
+          bucket_id?: string | null
+          bytes?: number
+          checksum?: string | null
+          created_at?: string
+          id?: string
+          last_accessed_at?: string | null
+          metadata?: Json
+          mime?: string | null
+          original_name?: string | null
+          owner_id?: string | null
+          path: string
+          signed_url_ttl_seconds?: number
+          tenant_id?: string | null
+          thumb_status?: string
+          tier?: string
+          updated_at?: string
+          webp_status?: string
+        }
+        Update: {
+          avif_status?: string
+          bucket_id?: string | null
+          bytes?: number
+          checksum?: string | null
+          created_at?: string
+          id?: string
+          last_accessed_at?: string | null
+          metadata?: Json
+          mime?: string | null
+          original_name?: string | null
+          owner_id?: string | null
+          path?: string
+          signed_url_ttl_seconds?: number
+          tenant_id?: string | null
+          thumb_status?: string
+          tier?: string
+          updated_at?: string
+          webp_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_assets_bucket_id_fkey"
+            columns: ["bucket_id"]
+            isOneToOne: false
+            referencedRelation: "storage_buckets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      storage_buckets: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          id: string
+          name: string
+          price_per_gb_egress: number
+          price_per_gb_month: number
+          provider: string
+          region: string | null
+          tier: string
+        }
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          id?: string
+          name: string
+          price_per_gb_egress?: number
+          price_per_gb_month?: number
+          provider: string
+          region?: string | null
+          tier: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          price_per_gb_egress?: number
+          price_per_gb_month?: number
+          provider?: string
+          region?: string | null
+          tier?: string
+        }
+        Relationships: []
+      }
+      storage_tier_rules: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          from_tier: string
+          id: string
+          mime_prefix: string | null
+          name: string
+          older_than_days: number
+          tenant_id: string | null
+          to_tier: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          from_tier: string
+          id?: string
+          mime_prefix?: string | null
+          name: string
+          older_than_days: number
+          tenant_id?: string | null
+          to_tier: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          from_tier?: string
+          id?: string
+          mime_prefix?: string | null
+          name?: string
+          older_than_days?: number
+          tenant_id?: string | null
+          to_tier?: string
+        }
+        Relationships: []
+      }
+      storage_usage_daily: {
+        Row: {
+          bucket_id: string | null
+          bytes_egress: number
+          bytes_stored: number
+          cost_estimate: number
+          day: string
+          id: string
+          requests_get: number
+          requests_put: number
+          tenant_id: string | null
+        }
+        Insert: {
+          bucket_id?: string | null
+          bytes_egress?: number
+          bytes_stored?: number
+          cost_estimate?: number
+          day: string
+          id?: string
+          requests_get?: number
+          requests_put?: number
+          tenant_id?: string | null
+        }
+        Update: {
+          bucket_id?: string | null
+          bytes_egress?: number
+          bytes_stored?: number
+          cost_estimate?: number
+          day?: string
+          id?: string
+          requests_get?: number
+          requests_put?: number
+          tenant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_usage_daily_bucket_id_fkey"
+            columns: ["bucket_id"]
+            isOneToOne: false
+            referencedRelation: "storage_buckets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       studios: {
         Row: {
           created_at: string
