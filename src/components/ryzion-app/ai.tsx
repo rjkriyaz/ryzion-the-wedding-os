@@ -22,7 +22,7 @@ export function AIPage() {
     <Layout activePath="/app/ai" breadcrumb={["Studio", "AI Copilot"]}>
       <div className="mb-8 flex items-end justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#5B7FFF]/40 bg-[#5B7FFF]/10 px-3 py-1 text-[11px] text-[#a8bcff]">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--op-brand)]/40 bg-[var(--op-brand)]/10 px-3 py-1 text-[11px] text-[#a8bcff]">
             <Sparkles className="h-3 w-3" />Ryzion Copilot · Gemini 3 Flash
           </div>
           <h1 className="text-4xl font-semibold tracking-tight">Your studio, on autopilot.</h1>
@@ -31,13 +31,13 @@ export function AIPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
+        <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl">
           <div className="space-y-4">
             {chats.map((c, i) => (
               <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
                 className={`flex ${c.from === "user" ? "justify-end" : "gap-3"}`}>
-                {c.from === "ai" && <div className="mt-1 inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5B7FFF] to-purple-500"><Sparkles className="h-4 w-4 text-white" /></div>}
-                <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm ${c.from === "user" ? "bg-white text-black" : "border border-white/10 bg-white/5 text-white/90"}`}>
+                {c.from === "ai" && <div className="mt-1 inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--op-brand)] to-purple-500"><Sparkles className="h-4 w-4 text-white" /></div>}
+                <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm ${c.from === "user" ? "bg-white text-black" : "border border-[var(--op-line-strong)] bg-white/5 text-white/90"}`}>
                   <div>{c.text}</div>
                   {c.tools && (
                     <div className="mt-3 flex flex-wrap gap-1.5">
@@ -48,12 +48,12 @@ export function AIPage() {
               </motion.div>
             ))}
           </div>
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.02] p-2">
+          <div className="mt-6 rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-2">
             <div className="mb-2 flex flex-wrap gap-1.5 px-2 text-[10px] text-white/50">
-              {["Cull album", "Draft reply", "Plan timeline", "Generate quote"].map((s) => <button key={s} className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 hover:border-[#5B7FFF]/40">{s}</button>)}
+              {["Cull album", "Draft reply", "Plan timeline", "Generate quote"].map((s) => <button key={s} className="rounded-md border border-[var(--op-line-strong)] bg-white/5 px-2 py-0.5 hover:border-[var(--op-brand)]/40">{s}</button>)}
             </div>
             <div className="flex items-center gap-2 p-1">
-              <Wand2 className="ml-2 h-4 w-4 text-[#5B7FFF]" />
+              <Wand2 className="ml-2 h-4 w-4 text-[var(--op-brand)]" />
               <input placeholder="Ask Ryzion anything — 'summarize this week' or 'draft a follow-up to Meera'" className="flex-1 bg-transparent px-2 py-2 text-sm outline-none placeholder:text-white/30" />
               <button className="inline-flex items-center gap-1 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Send className="h-3 w-3" />Send</button>
             </div>
@@ -61,7 +61,7 @@ export function AIPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+          <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-sm font-medium">Usage</h2>
               <span className="text-[10px] text-white/40">This month</span>
@@ -70,12 +70,12 @@ export function AIPage() {
               {[["Culling credits", 68, "2,180 / 3,200"], ["Text tokens", 42, "1.2M / 3M"], ["Reels", 24, "12 / 50"]].map(([k, p, v]: any) => (
                 <div key={k}>
                   <div className="flex justify-between text-[11px] text-white/60"><span>{k}</span><span>{v}</span></div>
-                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/5"><div className="h-full bg-gradient-to-r from-[#5B7FFF] to-purple-500" style={{ width: `${p}%` }} /></div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/5"><div className="h-full bg-gradient-to-r from-[var(--op-brand)] to-purple-500" style={{ width: `${p}%` }} /></div>
                 </div>
               ))}
             </div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+          <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-medium"><TrendingUp className="h-4 w-4" />Impact</h2>
             <div className="space-y-2 text-xs">
               {[["Hours saved", "184h"], ["Response time", "−72%"], ["Approval rate", "+18%"]].map(([k, v]) => (
@@ -93,8 +93,8 @@ export function AIPage() {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {skills.map((s, i) => (
             <motion.div key={s.name} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-[#5B7FFF]/40">
-              <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#5B7FFF]/20 to-purple-500/20 text-[#a8bcff]"><s.icon className="h-4 w-4" /></div>
+              className="group rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-[var(--op-brand)]/40">
+              <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--op-brand)]/20 to-purple-500/20 text-[#a8bcff]"><s.icon className="h-4 w-4" /></div>
               <div className="mt-3 text-sm font-medium">{s.name}</div>
               <div className="mt-1 text-xs text-white/50">{s.body}</div>
               <button className="mt-3 inline-flex items-center gap-1 text-[11px] text-[#a8bcff]"><Zap className="h-3 w-3" />Run</button>

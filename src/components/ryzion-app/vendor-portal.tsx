@@ -20,7 +20,7 @@ export function VendorPortalPage() {
           <p className="mt-2 text-sm text-white/50">Wedding photography · 128 weddings · 4.9 ★ average · 18 leads this month</p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs">View public profile</button>
+          <button className="rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs">View public profile</button>
           <button className="rounded-xl bg-white px-3 py-2 text-xs font-medium text-black">Boost listing</button>
         </div>
       </div>
@@ -32,8 +32,8 @@ export function VendorPortalPage() {
           { icon: Star, label: "Rating", value: "4.94", trend: "112 reviews" },
           { icon: Package, label: "Availability", value: "18 days", trend: "next 90 days" },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
-            <s.icon className="h-4 w-4 text-[#5B7FFF]" />
+          <div key={s.label} className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
+            <s.icon className="h-4 w-4 text-[var(--op-brand)]" />
             <div className="mt-3 text-[11px] uppercase tracking-widest text-white/40">{s.label}</div>
             <div className="mt-1 text-2xl font-semibold">{s.value}</div>
             <div className="text-[11px] text-white/50">{s.trend}</div>
@@ -42,7 +42,7 @@ export function VendorPortalPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl">
+        <div className="overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl">
           <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
             <h2 className="text-sm font-medium">Bookings</h2>
             <button className="text-xs text-white/50">View all →</button>
@@ -58,7 +58,7 @@ export function VendorPortalPage() {
                   <td className="px-5 py-3 text-white/60">{b.event}</td>
                   <td className="px-5 py-3 text-white/60">{b.date}</td>
                   <td className="px-5 py-3">{b.value}</td>
-                  <td className="px-5 py-3"><span className={`rounded-full border px-2 py-0.5 text-[10px] ${b.status === "Confirmed" ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" : b.status === "Pending" ? "border-amber-400/30 bg-amber-400/10 text-amber-200" : "border-white/10 bg-white/5 text-white/60"}`}>{b.status}</span></td>
+                  <td className="px-5 py-3"><span className={`rounded-full border px-2 py-0.5 text-[10px] ${b.status === "Confirmed" ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" : b.status === "Pending" ? "border-amber-400/30 bg-amber-400/10 text-amber-200" : "border-[var(--op-line-strong)] bg-white/5 text-white/60"}`}>{b.status}</span></td>
                 </motion.tr>
               ))}
             </tbody>
@@ -66,7 +66,7 @@ export function VendorPortalPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-medium"><MessageCircle className="h-4 w-4" />Inbox</h2>
             <div className="space-y-2">
               {[
@@ -75,7 +75,7 @@ export function VendorPortalPage() {
                 { name: "Ryzion Studio", msg: "Payout of ₹1.6L released — hits account tomorrow.", time: "3h" },
               ].map((m) => (
                 <div key={m.name} className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
-                  <div className="h-8 w-8 flex-shrink-0 rounded-full bg-gradient-to-br from-[#5B7FFF] to-purple-500" />
+                  <div className="h-8 w-8 flex-shrink-0 rounded-full bg-gradient-to-br from-[var(--op-brand)] to-purple-500" />
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between text-xs"><span className="font-medium">{m.name}</span><span className="text-white/40">{m.time}</span></div>
                     <div className="mt-0.5 truncate text-[11px] text-white/60">{m.msg}</div>
@@ -85,7 +85,7 @@ export function VendorPortalPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-medium"><DollarSign className="h-4 w-4" />Next payout</h2>
             <div className="text-3xl font-semibold">₹1,60,000</div>
             <div className="mt-1 text-xs text-white/50">Dec 20 · from 3 bookings · via Razorpay</div>

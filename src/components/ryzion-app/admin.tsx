@@ -21,20 +21,20 @@ type ProfileRow = { id: string; email: string; full_name: string | null; studio:
 const inr = (n: number) => "₹" + (n >= 100000 ? (n / 100000).toFixed(2) + "L" : n.toLocaleString("en-IN"));
 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl ${className}`}>{children}</div>;
+  return <div className={`rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl ${className}`}>{children}</div>;
 }
 function Btn({ children, onClick, variant = "ghost", className = "" }: { children: ReactNode; onClick?: () => void; variant?: "ghost" | "primary" | "danger"; className?: string }) {
-  const v = variant === "primary" ? "border-[#5B7FFF]/50 bg-[#5B7FFF]/20 text-white hover:bg-[#5B7FFF]/30"
+  const v = variant === "primary" ? "border-[var(--op-brand)]/50 bg-[var(--op-brand)]/20 text-white hover:bg-[var(--op-brand)]/30"
     : variant === "danger" ? "border-rose-400/40 bg-rose-400/10 text-rose-200 hover:bg-rose-400/20"
-    : "border-white/10 bg-white/5 text-white/70 hover:border-white/20 hover:text-white";
+    : "border-[var(--op-line-strong)] bg-white/5 text-white/70 hover:border-white/20 hover:text-white";
   return <button onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${v} ${className}`}>{children}</button>;
 }
 function Pill({ tone, children }: { tone: "green" | "amber" | "rose" | "blue" | "gray"; children: ReactNode }) {
-  const t = { green: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200", amber: "border-amber-400/30 bg-amber-400/10 text-amber-200", rose: "border-rose-400/30 bg-rose-400/10 text-rose-200", blue: "border-[#5B7FFF]/30 bg-[#5B7FFF]/10 text-[#a8bcff]", gray: "border-white/10 bg-white/5 text-white/60" }[tone];
+  const t = { green: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200", amber: "border-amber-400/30 bg-amber-400/10 text-amber-200", rose: "border-rose-400/30 bg-rose-400/10 text-rose-200", blue: "border-[var(--op-brand)]/30 bg-[var(--op-brand)]/10 text-[#a8bcff]", gray: "border-[var(--op-line-strong)] bg-white/5 text-white/60" }[tone];
   return <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] ${t}`}>{children}</span>;
 }
 function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[#5B7FFF]/50 focus:outline-none ${props.className || ""}`} />;
+  return <input {...props} className={`w-full rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-[var(--op-brand)]/50 focus:outline-none ${props.className || ""}`} />;
 }
 
 /* ────────────────────────────────────────────────────────────── page */
@@ -67,14 +67,14 @@ export function AdminPage() {
           <h1 className="text-4xl font-semibold tracking-tight">Platform admin</h1>
           <p className="mt-2 text-sm text-white/50">Health, growth and revenue across all tenants.</p>
         </div>
-        <label className="flex min-w-[280px] items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/60">
+        <label className="flex min-w-[280px] items-center gap-2 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs text-white/60">
           <Search className="h-3.5 w-3.5" />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search studio, user, ticket…" className="w-full bg-transparent text-white placeholder:text-white/40 focus:outline-none" />
         </label>
       </div>
 
       {/* Tabs */}
-      <div className="mb-6 flex flex-wrap gap-1 rounded-2xl border border-white/10 bg-white/[0.02] p-1">
+      <div className="mb-6 flex flex-wrap gap-1 rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-1">
         {TABS.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs transition ${tab === t.id ? "bg-white/10 text-white" : "text-white/50 hover:text-white"}`}>
@@ -115,7 +115,7 @@ function Overview() {
   const active = s.filter((x) => x.status === "Active").length;
   const storage = s.reduce((a, x) => a + Number(x.storage_gb || 0), 0);
   const kpis = [
-    { icon: Building2, label: "Studios", value: s.length.toString(), sub: `${active} active`, tint: "text-[#5B7FFF]" },
+    { icon: Building2, label: "Studios", value: s.length.toString(), sub: `${active} active`, tint: "text-[var(--op-brand)]" },
     { icon: Users, label: "Users", value: u.toString(), sub: "across all tenants", tint: "text-emerald-300" },
     { icon: TrendingUp, label: "MRR", value: inr(mrr), sub: `ARR ${inr(mrr * 12)}`, tint: "text-amber-300" },
     { icon: HardDrive, label: "Storage", value: storage.toFixed(1) + " GB", sub: "R2 + Cloudinary", tint: "text-rose-300" },
@@ -144,7 +144,7 @@ function Overview() {
             {s.slice(0, 6).map((row) => (
               <div key={row.id} className="flex items-center justify-between gap-3 px-5 py-3">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#5B7FFF] to-purple-500 text-[11px] font-semibold text-white">{row.name.slice(0, 1)}</span>
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">{row.name.slice(0, 1)}</span>
                   <div>
                     <div className="text-sm font-medium">{row.name}</div>
                     <div className="text-[11px] text-white/40">{row.plan} · {row.users_count} users</div>
@@ -230,7 +230,7 @@ function StudiosTab({ query }: { query: string }) {
             <motion.tr key={s.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }} className="border-t border-white/5 hover:bg-white/[0.03]">
               <td className="px-5 py-3">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#5B7FFF] to-purple-500 text-[11px] font-semibold text-white">{s.name.slice(0, 1)}</span>
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">{s.name.slice(0, 1)}</span>
                   <div>
                     <div className="font-medium">{s.name}</div>
                     <div className="text-[10px] text-white/40">{s.owner_email}</div>
@@ -275,7 +275,7 @@ function NewStudioRow({ onDone, onCancel }: { onDone: () => void; onCancel: () =
     <div className="grid gap-2 border-b border-white/5 bg-white/[0.02] p-4 md:grid-cols-[2fr_2fr_1fr_auto]">
       <Input placeholder="Studio name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <Input placeholder="owner@email.com" value={f.owner_email} onChange={(e) => setF({ ...f, owner_email: e.target.value })} />
-      <select value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white">
+      <select value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })} className="rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm text-white">
         <option>Free</option><option>Creator</option><option>Pro</option><option>Enterprise</option>
       </select>
       <div className="flex gap-2">
@@ -320,7 +320,7 @@ function UsersTab({ query }: { query: string }) {
             <tr key={u.id} className="border-t border-white/5 hover:bg-white/[0.03]">
               <td className="px-5 py-3">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#5B7FFF] to-purple-500 text-[11px] font-semibold text-white">{(u.full_name || u.email).slice(0, 1).toUpperCase()}</span>
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">{(u.full_name || u.email).slice(0, 1).toUpperCase()}</span>
                   <span className="font-medium">{u.full_name || "—"}</span>
                 </div>
               </td>
@@ -407,7 +407,7 @@ function TemplatesTab({ query }: { query: string }) {
       {creating && (
         <div className="grid gap-2 border-b border-white/5 bg-white/[0.02] p-4 md:grid-cols-[2fr_1fr_auto]">
           <Input placeholder="Template name" value={nf.name} onChange={(e) => setNf({ ...nf, name: e.target.value })} />
-          <select value={nf.category} onChange={(e) => setNf({ ...nf, category: e.target.value })} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white">
+          <select value={nf.category} onChange={(e) => setNf({ ...nf, category: e.target.value })} className="rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm text-white">
             <option>Wedding</option><option>Sangeet</option><option>Reception</option><option>STD</option><option>Engagement</option>
           </select>
           <div className="flex gap-2"><Btn variant="primary" onClick={create}><Check className="h-3 w-3" />Create</Btn><Btn onClick={() => setCreating(false)}><X className="h-3 w-3" /></Btn></div>
@@ -415,8 +415,8 @@ function TemplatesTab({ query }: { query: string }) {
       )}
       <div className="grid gap-3 p-5 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((t) => (
-          <div key={t.id} className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-            <div className="mb-3 flex h-32 items-center justify-center rounded-xl bg-gradient-to-br from-[#5B7FFF]/30 via-purple-500/20 to-rose-500/20 text-3xl font-semibold text-white/80">{t.name.slice(0, 1)}</div>
+          <div key={t.id} className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-4">
+            <div className="mb-3 flex h-32 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--op-brand)]/30 via-purple-500/20 to-rose-500/20 text-3xl font-semibold text-white/80">{t.name.slice(0, 1)}</div>
             <div className="flex items-start justify-between">
               <div>
                 <div className="text-sm font-medium">{t.name}</div>
@@ -492,7 +492,7 @@ function StorageTab() {
             return (
               <div key={r.id}>
                 <div className="mb-1 flex items-center justify-between text-xs"><span>{r.name}</span><span className="text-white/50">{r.storage_gb} GB · {pct.toFixed(1)}%</span></div>
-                <div className="h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full bg-gradient-to-r from-[#5B7FFF] to-purple-500" style={{ width: `${pct}%` }} /></div>
+                <div className="h-2 overflow-hidden rounded-full bg-white/5"><div className="h-full bg-gradient-to-r from-[var(--op-brand)] to-purple-500" style={{ width: `${pct}%` }} /></div>
               </div>
             );
           })}

@@ -4,7 +4,7 @@ import { Plus, Filter, CheckCircle2, Circle, Clock, Flag, Sparkles, GripVertical
 
 const columns = [
   { name: "Backlog", tint: "bg-white/5", count: 8 },
-  { name: "In progress", tint: "bg-[#5B7FFF]/10", count: 5 },
+  { name: "In progress", tint: "bg-[var(--op-brand)]/10", count: 5 },
   { name: "Review", tint: "bg-amber-400/10", count: 3 },
   { name: "Done", tint: "bg-emerald-400/10", count: 12 },
 ];
@@ -25,7 +25,7 @@ const tasks = [
 const prio = {
   high: "bg-rose-400/15 text-rose-200 border-rose-400/30",
   med: "bg-amber-300/15 text-amber-200 border-amber-300/30",
-  low: "bg-white/5 text-white/60 border-white/10",
+  low: "bg-white/5 text-white/60 border-[var(--op-line-strong)]",
 } as const;
 
 export function TasksPage() {
@@ -37,15 +37,15 @@ export function TasksPage() {
           <p className="mt-2 text-sm text-white/50">28 tasks across 6 projects · 14 due this week · 3 overdue</p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs"><Filter className="h-3.5 w-3.5" />Filter</button>
-          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B7FFF]/40 bg-[#5B7FFF]/10 px-3 py-2 text-xs text-[#a8bcff]"><Sparkles className="h-3.5 w-3.5" />AI plan my day</button>
+          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs"><Filter className="h-3.5 w-3.5" />Filter</button>
+          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-brand)]/40 bg-[var(--op-brand)]/10 px-3 py-2 text-xs text-[#a8bcff]"><Sparkles className="h-3.5 w-3.5" />AI plan my day</button>
           <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Plus className="h-3.5 w-3.5" />Task</button>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-4">
         {columns.map((c, ci) => (
-          <div key={c.name} className={`rounded-2xl border border-white/10 ${c.tint} p-4 backdrop-blur-xl`}>
+          <div key={c.name} className={`rounded-2xl border border-[var(--op-line-strong)] ${c.tint} p-4 backdrop-blur-xl`}>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="inline-flex items-center gap-2 text-sm font-medium">
                 {c.name} <span className="rounded-full bg-white/10 px-1.5 text-[10px] text-white/70">{c.count}</span>
@@ -55,7 +55,7 @@ export function TasksPage() {
             <div className="space-y-2">
               {tasks.filter((t) => t.col === ci).map((t, i) => (
                 <motion.div key={t.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }}
-                  className="group cursor-grab rounded-xl border border-white/10 bg-black/20 p-3 backdrop-blur transition hover:border-white/20">
+                  className="group cursor-grab rounded-xl border border-[var(--op-line-strong)] bg-black/20 p-3 backdrop-blur transition hover:border-white/20">
                   <div className="flex items-start gap-2">
                     <GripVertical className="mt-0.5 h-3.5 w-3.5 text-white/30 opacity-0 transition group-hover:opacity-100" />
                     <div className="min-w-0 flex-1">
@@ -65,7 +65,7 @@ export function TasksPage() {
                         <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[10px] ${prio[t.prio as keyof typeof prio]}`}><Flag className="h-2.5 w-2.5" />{t.prio}</span>
                         <div className="flex items-center gap-1.5 text-[10px] text-white/50">
                           <Clock className="h-3 w-3" />{t.due}
-                          <span className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-[#5B7FFF] to-purple-500 text-[9px] font-semibold text-white">{t.assignee}</span>
+                          <span className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[9px] font-semibold text-white">{t.assignee}</span>
                         </div>
                       </div>
                     </div>

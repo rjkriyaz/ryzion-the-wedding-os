@@ -28,7 +28,7 @@ export function SettingsPage() {
         <nav className="space-y-1">
           {groups.map((g, i) => (
             <button key={g.label} onClick={() => setActive(i)}
-              className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${active === i ? "border-[#5B7FFF]/40 bg-[#5B7FFF]/8" : "border-white/5 bg-white/[0.02] hover:border-white/10 hover:bg-white/[0.04]"}`}>
+              className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${active === i ? "border-[var(--op-brand)]/40 bg-[var(--op-brand)]/8" : "border-white/5 bg-white/[0.02] hover:border-[var(--op-line-strong)] hover:bg-white/[0.04]"}`}>
               <g.icon className={`mt-0.5 h-4 w-4 ${active === i ? "text-[#a8bcff]" : "text-white/50"}`} />
               <div>
                 <div className="text-sm font-medium">{g.label}</div>
@@ -39,14 +39,14 @@ export function SettingsPage() {
         </nav>
 
         <div className="space-y-6">
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl">
             <div className="mb-6 flex items-center gap-4">
-              <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-[#5B7FFF] to-purple-500 text-lg font-semibold text-white grid place-items-center">K</div>
+              <div className="relative h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-lg font-semibold text-white grid place-items-center">K</div>
               <div>
                 <div className="text-lg font-medium">Kriya Studios</div>
                 <div className="text-xs text-white/50">kriya@ryzion.co · Enterprise plan</div>
               </div>
-              <button className="ml-auto rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs">Change logo</button>
+              <button className="ml-auto rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs">Change logo</button>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
@@ -60,13 +60,13 @@ export function SettingsPage() {
               ].map(([k, v]) => (
                 <label key={k} className="block">
                   <span className="text-[11px] text-white/50">{k}</span>
-                  <input defaultValue={v} className="mt-1 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-sm outline-none focus:border-[#5B7FFF]/50" />
+                  <input defaultValue={v} className="mt-1 w-full rounded-xl border border-[var(--op-line-strong)] bg-white/[0.02] px-3 py-2 text-sm outline-none focus:border-[var(--op-brand)]/50" />
                 </label>
               ))}
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl">
             <h2 className="mb-4 text-sm font-medium">Preferences</h2>
             <div className="space-y-2 text-sm">
               {[["Two-factor auth", "Required for admins", true], ["Client portal branding", "Show studio logo", true], ["Auto-invoicing", "Generate on milestone", true], ["Public marketplace listing", "Discoverable by couples", false], ["AI Copilot", "Enabled for all seats", true]].map(([k, d, on]: any) => (
@@ -80,7 +80,7 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl">
             <h2 className="mb-4 text-sm font-medium">Danger zone</h2>
             <div className="space-y-2">
               <div className="flex items-center justify-between rounded-2xl border border-rose-400/20 bg-rose-400/5 p-4">

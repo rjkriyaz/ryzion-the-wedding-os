@@ -118,7 +118,7 @@ export function Layout({
 
   if (!authChecked || !authed) {
     return (
-      <div className="min-h-screen grid place-items-center bg-[#0a0a0b] text-white/40 text-sm">
+      <div className="min-h-screen grid place-items-center bg-[var(--op-bg)] text-white/40 text-sm">
         Loading workspace…
       </div>
     );
@@ -166,10 +166,10 @@ export function AppShell() {
 /* ---------- Sidebar ---------- */
 function Sidebar({ activePath }: { activePath: string }) {
   return (
-    <aside className="hidden lg:flex sticky top-0 h-screen w-[248px] shrink-0 flex-col border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-xl">
+    <aside className="hidden lg:flex sticky top-0 h-screen w-[248px] shrink-0 flex-col border-r border-[var(--op-line)] bg-white/[0.02] backdrop-blur-xl">
       <div className="px-5 pt-5 pb-4 flex items-center gap-2">
         <div className="relative h-8 w-8 rounded-xl bg-black flex items-center justify-center overflow-hidden ring-1 ring-white/10">
-          <div className="absolute inset-0 bg-[conic-gradient(from_180deg_at_50%_50%,#5B7FFF_0deg,#a855f7_180deg,#5B7FFF_360deg)] opacity-60 blur-sm" />
+          <div className="absolute inset-0 bg-[conic-gradient(from_180deg_at_50%_50%,var(--op-brand)_0deg,#a855f7_180deg,var(--op-brand)_360deg)] opacity-60 blur-sm" />
           <span className="relative text-white text-[14px] font-black tracking-tighter">R</span>
         </div>
         <div className="min-w-0">
@@ -182,7 +182,7 @@ function Sidebar({ activePath }: { activePath: string }) {
       </div>
 
       <div className="px-3">
-        <button className="w-full flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[13px] text-white/50 hover:text-white/80 hover:bg-white/[0.06] transition">
+        <button className="w-full flex items-center gap-2 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] px-3 py-2 text-[13px] text-white/50 hover:text-white/80 hover:bg-white/[0.06] transition">
           <Search className="h-3.5 w-3.5" />
           <span>Search…</span>
           <span className="ml-auto flex items-center gap-1 text-[10.5px] text-white/40">
@@ -206,7 +206,7 @@ function Sidebar({ activePath }: { activePath: string }) {
             <item.icon className="h-4 w-4" />
             <span className="tracking-tight">{item.label}</span>
             {item.label === "CRM" && (
-              <span className="ml-auto rounded-full bg-[#5B7FFF]/15 text-[#a3b8ff] text-[10px] px-1.5 py-0.5">
+              <span className="ml-auto rounded-full bg-[var(--op-brand)]/15 text-[#a3b8ff] text-[10px] px-1.5 py-0.5">
                 12
               </span>
             )}
@@ -215,7 +215,7 @@ function Sidebar({ activePath }: { activePath: string }) {
       </nav>
 
       <div className="mt-auto p-3">
-        <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#5B7FFF]/15 via-transparent to-[#a855f7]/10 p-4">
+        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/15 via-transparent to-[#a855f7]/10 p-4">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-[#a3b8ff]" />
             <span className="text-[12px] font-medium">Ryzion AI Pro</span>
@@ -252,7 +252,7 @@ function Topbar({
   breadcrumb: string[];
 }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0a0a0b]/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-[var(--op-line)] bg-[var(--op-bg)]/70 backdrop-blur-xl">
       <div className="flex h-14 items-center gap-3 px-6 sm:px-8">
         <div className="flex items-center gap-2 text-[13px] text-white/40">
           {breadcrumb.map((b, i) => (
@@ -265,7 +265,7 @@ function Topbar({
 
         <button
           onClick={onCmd}
-          className="ml-4 hidden md:flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[12.5px] text-white/50 hover:text-white/80 hover:bg-white/[0.06] transition"
+          className="ml-4 hidden md:flex items-center gap-2 rounded-full border border-[var(--op-line-strong)] bg-white/[0.03] px-3 py-1.5 text-[12.5px] text-white/50 hover:text-white/80 hover:bg-white/[0.06] transition"
         >
           <Search className="h-3.5 w-3.5" />
           <span>Search clients, projects, invoices…</span>
@@ -283,7 +283,7 @@ function Topbar({
           </button>
           <button className="h-8 w-8 grid place-items-center rounded-lg hover:bg-white/5 text-white/70 relative">
             <Bell className="h-4 w-4" />
-            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#5B7FFF]" />
+            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--op-brand)]" />
           </button>
           <button className="h-8 flex items-center gap-1.5 rounded-lg bg-white text-black text-[12.5px] font-medium px-3 hover:bg-white/90">
             <Plus className="h-3.5 w-3.5" />
@@ -310,7 +310,7 @@ function UserChip() {
   return (
     <div className="relative">
       <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-white/5">
-        <span className="h-7 w-7 rounded-full bg-gradient-to-br from-[#5B7FFF] to-[#a855f7] ring-2 ring-white/10 grid place-items-center text-[11px] font-semibold">
+        <span className="h-7 w-7 rounded-full bg-gradient-to-br from-[var(--op-brand)] to-[#a855f7] ring-2 ring-white/10 grid place-items-center text-[11px] font-semibold">
           {user.initials}
         </span>
         <span className="hidden md:flex flex-col items-start leading-tight">
@@ -319,11 +319,11 @@ function UserChip() {
         </span>
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-white/10 bg-[#0f0f11]/95 p-2 backdrop-blur-2xl shadow-2xl">
+        <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-[var(--op-line-strong)] bg-[var(--op-panel)]/95 p-2 backdrop-blur-2xl shadow-2xl">
           <div className="px-3 py-2">
             <div className="text-[12px] font-medium text-white/90">{user.full_name}</div>
             <div className="text-[11px] text-white/40">{user.email}</div>
-            <div className="mt-1.5 inline-flex rounded bg-[#5B7FFF]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FA7FF]">
+            <div className="mt-1.5 inline-flex rounded bg-[var(--op-brand)]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FA7FF]">
               {user.role}
             </div>
           </div>
@@ -414,13 +414,13 @@ function DashboardContent() {
           <div className="grid grid-cols-4 gap-3">
             {[
               { name: "New", count: 8, value: "₹6.2L", tone: "from-white/10" },
-              { name: "Qualified", count: 5, value: "₹4.1L", tone: "from-[#5B7FFF]/25" },
+              { name: "Qualified", count: 5, value: "₹4.1L", tone: "from-[var(--op-brand)]/25" },
               { name: "Proposal", count: 3, value: "₹9.4L", tone: "from-[#a855f7]/25" },
               { name: "Won", count: 12, value: "₹18.4L", tone: "from-emerald-500/25" },
             ].map((s) => (
               <div
                 key={s.name}
-                className={`rounded-xl border border-white/10 bg-gradient-to-b ${s.tone} to-transparent p-3.5`}
+                className={`rounded-xl border border-[var(--op-line-strong)] bg-gradient-to-b ${s.tone} to-transparent p-3.5`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11.5px] text-white/60">{s.name}</span>
@@ -433,7 +433,7 @@ function DashboardContent() {
                   {[0, 1, 2].map((i) => (
                     <div
                       key={i}
-                      className="rounded-lg bg-white/[0.04] border border-white/[0.06] px-2 py-1.5"
+                      className="rounded-lg bg-white/[0.04] border border-[var(--op-line)] px-2 py-1.5"
                     >
                       <div className="text-[11px] text-white/80 truncate">
                         {["Priya × Arjun", "Kavya Wedding", "Rohan Sangeet", "Neha Reception"][
@@ -493,7 +493,7 @@ function DashboardContent() {
               },
             ].map((a, i) => (
               <li key={i} className="flex gap-3">
-                <div className="mt-0.5 h-7 w-7 shrink-0 rounded-lg bg-white/[0.05] border border-white/[0.06] grid place-items-center">
+                <div className="mt-0.5 h-7 w-7 shrink-0 rounded-lg bg-white/[0.05] border border-[var(--op-line)] grid place-items-center">
                   <a.icon className={`h-3.5 w-3.5 ${a.color}`} />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -519,7 +519,7 @@ function DashboardContent() {
               </div>
             }
           />
-          <div className="overflow-hidden rounded-xl border border-white/[0.06]">
+          <div className="overflow-hidden rounded-xl border border-[var(--op-line)]">
             <table className="w-full text-[12.5px]">
               <thead className="bg-white/[0.02]">
                 <tr className="text-left text-[11px] uppercase tracking-wider text-white/40">
@@ -542,7 +542,7 @@ function DashboardContent() {
                   <tr key={i} className="hover:bg-white/[0.03] transition group">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-[#5B7FFF]/40 to-[#a855f7]/40 ring-1 ring-white/10" />
+                        <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-[var(--op-brand)]/40 to-[#a855f7]/40 ring-1 ring-white/10" />
                         <span className="text-white/90">{p}</span>
                       </div>
                     </td>
@@ -598,7 +598,7 @@ function DashboardContent() {
             </button>
           </div>
 
-          <div className="mt-5 pt-5 border-t border-white/[0.06]">
+          <div className="mt-5 pt-5 border-t border-[var(--op-line)]">
             <div className="flex items-center justify-between text-[11.5px]">
               <span className="text-white/60">Storage</span>
               <span className="text-white/40">4.8 / 6.6 TB</span>
@@ -608,7 +608,7 @@ function DashboardContent() {
                 initial={{ width: 0 }}
                 animate={{ width: "72%" }}
                 transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-                className="h-full rounded-full bg-gradient-to-r from-[#5B7FFF] to-[#a855f7]"
+                className="h-full rounded-full bg-gradient-to-r from-[var(--op-brand)] to-[#a855f7]"
               />
             </div>
             <div className="mt-2 flex justify-between text-[10.5px] text-white/40">
@@ -625,7 +625,7 @@ function DashboardContent() {
       <Card>
         <CardHeader eyebrow="Empty state pattern" title="Deliveries" />
         <div className="py-12 text-center">
-          <div className="mx-auto h-14 w-14 rounded-2xl bg-white/[0.04] border border-white/[0.06] grid place-items-center">
+          <div className="mx-auto h-14 w-14 rounded-2xl bg-white/[0.04] border border-[var(--op-line)] grid place-items-center">
             <ImageIcon className="h-6 w-6 text-white/40" />
           </div>
           <h3 className="mt-4 text-[16px] font-medium">No deliveries yet</h3>
@@ -731,8 +731,8 @@ function Kpi({
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mt-2 h-10 w-full">
         <defs>
           <linearGradient id={`g-${label}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#5B7FFF" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="#5B7FFF" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--op-brand)" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="var(--op-brand)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <polyline points={points} fill="none" stroke="#a3b8ff" strokeWidth="1.5" />
@@ -756,7 +756,7 @@ function QuickButton({
       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12.5px] font-medium transition ${
         primary
           ? "bg-white text-black hover:bg-white/90"
-          : "border border-white/10 bg-white/[0.03] text-white/80 hover:bg-white/[0.06]"
+          : "border border-[var(--op-line-strong)] bg-white/[0.03] text-white/80 hover:bg-white/[0.06]"
       }`}
     >
       {icon}
@@ -777,7 +777,7 @@ function FilterPill({
       className={`text-[11.5px] rounded-full px-2.5 py-1 border transition ${
         active
           ? "bg-white text-black border-white"
-          : "border-white/10 text-white/60 hover:text-white hover:bg-white/5"
+          : "border-[var(--op-line-strong)] text-white/60 hover:text-white hover:bg-white/5"
       }`}
     >
       {children}
@@ -833,16 +833,16 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-2xl border border-white/10 bg-[#0f0f11]/95 backdrop-blur-2xl shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden"
+            className="w-full max-w-xl rounded-2xl border border-[var(--op-line-strong)] bg-[var(--op-panel)]/95 backdrop-blur-2xl shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)] overflow-hidden"
           >
-            <div className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-3.5">
+            <div className="flex items-center gap-3 border-b border-[var(--op-line)] px-4 py-3.5">
               <Command className="h-4 w-4 text-white/40" />
               <input
                 autoFocus
                 placeholder="Type a command or search…"
                 className="flex-1 bg-transparent text-[14px] placeholder:text-white/30 outline-none"
               />
-              <kbd className="text-[10px] text-white/40 border border-white/10 rounded px-1.5 py-0.5">
+              <kbd className="text-[10px] text-white/40 border border-[var(--op-line-strong)] rounded px-1.5 py-0.5">
                 ESC
               </kbd>
             </div>
