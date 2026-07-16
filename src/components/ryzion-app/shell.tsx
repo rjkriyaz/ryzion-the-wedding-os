@@ -1,7 +1,14 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useNavigate } from "@tanstack/react-router";
 import { OperatorThemeScope, useOperatorTheme } from "@/components/ryzion-app/theme-scope";
+import {
+  ModuleRegistryProvider,
+  useModuleRegistry,
+  BUSINESS_TYPES,
+  MODULES,
+  type BusinessType,
+} from "@/components/ryzion-app/modules";
 
 import { supabase } from "@/integrations/supabase/client";
 import {
