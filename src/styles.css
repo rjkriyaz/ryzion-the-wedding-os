@@ -222,3 +222,101 @@
   background-size: 200% 100%;
   animation: shimmer 2.5s linear infinite;
 }
+
+/* ============================================================
+   OPERATOR DESIGN SYSTEM — Phase 0
+   Scoped tokens for the studio workspace (/app/*).
+   Applied via <OperatorThemeScope> which renders class="op-scope".
+   Marketing site is untouched.
+   ============================================================ */
+.op-scope {
+  /* Surfaces (near-black, layered) */
+  --op-bg: oklch(0.14 0.005 260);
+  --op-bg-elevated: oklch(0.17 0.006 260);
+  --op-panel: oklch(0.19 0.007 260);
+  --op-panel-hover: oklch(0.22 0.008 260);
+  --op-overlay: oklch(0.11 0.005 260 / 0.72);
+
+  /* Ink */
+  --op-fg: oklch(0.98 0 0);
+  --op-fg-muted: oklch(0.72 0.01 260);
+  --op-fg-subtle: oklch(0.55 0.01 260);
+  --op-fg-faint: oklch(0.38 0.008 260);
+
+  /* Lines */
+  --op-line: oklch(1 0 0 / 0.06);
+  --op-line-strong: oklch(1 0 0 / 0.12);
+  --op-focus: oklch(0.72 0.16 265);
+
+  /* Brand (Ryzion blue → violet) */
+  --op-brand: oklch(0.7 0.16 265);
+  --op-brand-2: oklch(0.65 0.2 300);
+  --op-brand-ink: oklch(0.98 0 0);
+  --op-brand-soft: oklch(0.7 0.16 265 / 0.14);
+
+  /* Semantic */
+  --op-success: oklch(0.72 0.16 155);
+  --op-warning: oklch(0.78 0.15 75);
+  --op-danger:  oklch(0.66 0.22 25);
+  --op-info:    oklch(0.72 0.14 235);
+
+  /* Radii — tighter than marketing (Linear-style) */
+  --op-radius-sm: 6px;
+  --op-radius-md: 10px;
+  --op-radius-lg: 14px;
+  --op-radius-xl: 20px;
+
+  /* Density — 8pt system */
+  --op-density: 1;                /* multiplier for spacing (0.875 = compact, 1 = default) */
+  --op-row-h: calc(36px * var(--op-density));
+  --op-control-h: calc(32px * var(--op-density));
+
+  /* Elevation */
+  --op-shadow-1: 0 1px 0 0 oklch(1 0 0 / 0.04) inset, 0 1px 2px oklch(0 0 0 / 0.3);
+  --op-shadow-2: 0 1px 0 0 oklch(1 0 0 / 0.05) inset, 0 8px 24px -8px oklch(0 0 0 / 0.5);
+  --op-shadow-pop: 0 20px 50px -20px oklch(0 0 0 / 0.7), 0 8px 24px -8px oklch(0 0 0 / 0.4);
+
+  /* Fonts — same family, tighter operator rhythm */
+  --op-font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --op-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+.op-scope [data-density="compact"] { --op-density: 0.875; }
+.op-scope [data-density="comfortable"] { --op-density: 1.125; }
+
+/* Reusable operator primitives */
+@utility op-panel {
+  background: var(--op-panel);
+  border: 1px solid var(--op-line);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-shadow-1);
+}
+
+@utility op-panel-elevated {
+  background: var(--op-bg-elevated);
+  border: 1px solid var(--op-line-strong);
+  border-radius: var(--op-radius-lg);
+  box-shadow: var(--op-shadow-2);
+}
+
+@utility op-hairline {
+  border-color: var(--op-line);
+}
+
+@utility op-ring-focus {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px var(--op-bg), 0 0 0 4px var(--op-focus);
+}
+
+@utility op-brand-gradient {
+  background-image: linear-gradient(135deg, var(--op-brand) 0%, var(--op-brand-2) 100%);
+}
+
+@utility op-mono {
+  font-family: var(--op-font-mono);
+  font-feature-settings: "tnum", "zero";
+  letter-spacing: -0.005em;
+}
+
