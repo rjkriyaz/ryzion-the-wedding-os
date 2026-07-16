@@ -596,33 +596,45 @@ export type Database = {
           categories: Json
           company_type: string | null
           created_at: string
+          disabled_modules: Json
           email: string
           full_name: string | null
           id: string
           onboarded_at: string | null
+          recommended_plan: string | null
           studio: string | null
+          team_size: number | null
+          weddings_per_month: number | null
         }
         Insert: {
           avatar_url?: string | null
           categories?: Json
           company_type?: string | null
           created_at?: string
+          disabled_modules?: Json
           email: string
           full_name?: string | null
           id: string
           onboarded_at?: string | null
+          recommended_plan?: string | null
           studio?: string | null
+          team_size?: number | null
+          weddings_per_month?: number | null
         }
         Update: {
           avatar_url?: string | null
           categories?: Json
           company_type?: string | null
           created_at?: string
+          disabled_modules?: Json
           email?: string
           full_name?: string | null
           id?: string
           onboarded_at?: string | null
+          recommended_plan?: string | null
           studio?: string | null
+          team_size?: number | null
+          weddings_per_month?: number | null
         }
         Relationships: []
       }
