@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/ryzion-app/shell";
 
-export const Route = createFileRoute("/app")({
+export const Route = createFileRoute("/app/")({
   head: () => ({
     meta: [
       { title: "Ryzion Studio — App Redesign Reference" },
