@@ -409,6 +409,187 @@ export type Database = {
           },
         ]
       }
+      invoices: {
+        Row: {
+          amount: number
+          client_name: string
+          created_at: string
+          currency: string
+          due_date: string | null
+          id: string
+          issued_at: string
+          lead_id: string | null
+          metadata: Json
+          notes: string | null
+          number: string
+          owner_id: string
+          paid_at: string | null
+          status: string
+          tax_amount: number
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          client_name: string
+          created_at?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          issued_at?: string
+          lead_id?: string | null
+          metadata?: Json
+          notes?: string | null
+          number: string
+          owner_id: string
+          paid_at?: string | null
+          status?: string
+          tax_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          client_name?: string
+          created_at?: string
+          currency?: string
+          due_date?: string | null
+          id?: string
+          issued_at?: string
+          lead_id?: string | null
+          metadata?: Json
+          notes?: string | null
+          number?: string
+          owner_id?: string
+          paid_at?: string | null
+          status?: string
+          tax_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_vendors: {
+        Row: {
+          category: string
+          city: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          cover_tint: string | null
+          created_at: string
+          description: string | null
+          id: string
+          is_pro: boolean
+          is_verified: boolean
+          jobs_completed: number
+          name: string
+          owner_id: string
+          price_unit: string | null
+          rating: number | null
+          starting_price: number | null
+          status: string
+          tags: string[]
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          cover_tint?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_pro?: boolean
+          is_verified?: boolean
+          jobs_completed?: number
+          name: string
+          owner_id: string
+          price_unit?: string | null
+          rating?: number | null
+          starting_price?: number | null
+          status?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          cover_tint?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_pro?: boolean
+          is_verified?: boolean
+          jobs_completed?: number
+          name?: string
+          owner_id?: string
+          price_unit?: string | null
+          rating?: number | null
+          starting_price?: number | null
+          status?: string
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          client_name: string | null
+          created_at: string
+          currency: string
+          id: string
+          invoice_id: string | null
+          metadata: Json
+          method: string
+          owner_id: string
+          received_at: string
+          reference: string | null
+        }
+        Insert: {
+          amount: number
+          client_name?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_id?: string | null
+          metadata?: Json
+          method: string
+          owner_id: string
+          received_at?: string
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          client_name?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          invoice_id?: string | null
+          metadata?: Json
+          method?: string
+          owner_id?: string
+          received_at?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -853,6 +1034,47 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vendor_quotes: {
+        Row: {
+          budget: number | null
+          created_at: string
+          event_date: string | null
+          id: string
+          message: string | null
+          requester_id: string
+          status: string
+          vendor_id: string
+        }
+        Insert: {
+          budget?: number | null
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          message?: string | null
+          requester_id: string
+          status?: string
+          vendor_id: string
+        }
+        Update: {
+          budget?: number | null
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          message?: string | null
+          requester_id?: string
+          status?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_quotes_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_vendors"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
