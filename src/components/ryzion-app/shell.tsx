@@ -34,19 +34,27 @@ import {
    ============================================================ */
 
 const nav = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/studio", active: true },
-  { label: "CRM", icon: Users, href: "/studio/crm" },
-  { label: "Projects", icon: Briefcase, href: "/studio/projects" },
-  { label: "Calendar", icon: Calendar, href: "/studio/calendar" },
-  { label: "Gallery", icon: ImageIcon, href: "/studio/media" },
-  { label: "Tasks", icon: CheckSquare, href: "/studio/tasks" },
-  { label: "Finance", icon: Wallet, href: "/studio/finance" },
-  { label: "Analytics", icon: BarChart3, href: "/studio/analytics" },
-  { label: "AI Copilot", icon: Sparkles, href: "/studio/ai" },
-  { label: "Website", icon: Globe, href: "/studio/builder" },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/app" },
+  { label: "CRM", icon: Users, href: "/app/crm" },
+  { label: "Projects", icon: Briefcase, href: "/app/projects" },
+  { label: "Calendar", icon: Calendar, href: "/app/calendar" },
+  { label: "Gallery", icon: ImageIcon, href: "/app/gallery" },
+  { label: "Tasks", icon: CheckSquare, href: "/app/tasks" },
+  { label: "Finance", icon: Wallet, href: "/app/finance" },
+  { label: "Analytics", icon: BarChart3, href: "/app/analytics" },
+  { label: "AI Copilot", icon: Sparkles, href: "/app/ai" },
+  { label: "Website", icon: Globe, href: "/app/builder" },
 ];
 
-export function AppShell() {
+export function Layout({
+  children,
+  activePath = "/app",
+  breadcrumb = ["Studio", "Dashboard"],
+}: {
+  children: ReactNode;
+  activePath?: string;
+  breadcrumb?: string[];
+}) {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [dark, setDark] = useState(true);
 
@@ -65,25 +73,35 @@ export function AppShell() {
   return (
     <div className={dark ? "dark" : ""}>
       <div className="min-h-screen bg-[#0a0a0b] text-white/90 dark:bg-[#0a0a0b] antialiased selection:bg-[#5B7FFF]/30">
-        {/* Ambient glow */}
         <div className="pointer-events-none fixed inset-0 opacity-70">
           <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-[radial-gradient(closest-side,rgba(91,127,255,0.18),transparent)]" />
           <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,0.14),transparent)]" />
         </div>
 
         <div className="relative flex">
-          <Sidebar />
+          <Sidebar activePath={activePath} />
           <div className="flex-1 min-w-0 flex flex-col">
-            <Topbar onCmd={() => setCmdOpen(true)} dark={dark} setDark={setDark} />
-            <main className="flex-1 px-6 sm:px-8 pb-24">
-              <DashboardContent />
-            </main>
+            <Topbar
+              onCmd={() => setCmdOpen(true)}
+              dark={dark}
+              setDark={setDark}
+              breadcrumb={breadcrumb}
+            />
+            <main className="flex-1 px-6 sm:px-8 pb-24">{children}</main>
           </div>
         </div>
 
         <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
       </div>
     </div>
+  );
+}
+
+export function AppShell() {
+  return (
+    <Layout activePath="/app" breadcrumb={["Studio", "Dashboard"]}>
+      <DashboardContent />
+    </Layout>
   );
 }
 
