@@ -39,30 +39,62 @@ const chats = [
 ];
 
 export function ClientPortalPage() {
+  const upcomingFn = useServerFn(getUpcomingWeddings);
+  const { data: upcoming } = useQuery({
+    queryKey: ["client-upcoming"],
+    queryFn: () => upcomingFn(),
+  });
+  const featured = upcoming?.[0];
+  const coupleName = featured?.couple_name ?? "Aarav × Sneha";
+  const [first, second] = coupleName.split(/\s*[×&]\s*/);
+  const weddingDate = featured?.wedding_date ?? "2026-12-14";
+  const cd = useCountdown(weddingDate);
+  const cityLabel = featured?.city ?? "ITC Grand Chola, Chennai";
+
   return (
-    <Layout activePath="/app/client" breadcrumb={["Portal", "Aarav × Sneha"]}>
+    <Layout activePath="/app/client" breadcrumb={["Portal", coupleName]}>
       <div className="mb-8 overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/15 via-purple-500/10 to-rose-400/10 p-8 backdrop-blur-xl">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] backdrop-blur">
               <Heart className="h-3 w-3 fill-rose-400 text-rose-400" /> Your wedding
             </div>
-            <h1 className="text-5xl font-semibold tracking-tight md:text-6xl">Aarav <span className="text-white/50">&</span> Sneha</h1>
+            <h1 className="text-5xl font-semibold tracking-tight md:text-6xl">
+              {first} {second && <><span className="text-white/50">&</span> {second}</>}
+            </h1>
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-white/60">
-              <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" />Dec 14, 2026</span>
-              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" />ITC Grand Chola, Chennai</span>
+              <span className="inline-flex items-center gap-1.5"><Calendar className="h-4 w-4" />{new Date(weddingDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</span>
+              <span className="inline-flex items-center gap-1.5"><MapPin className="h-4 w-4" />{cityLabel}</span>
               <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" />412 guests</span>
             </div>
           </div>
           <div className="text-right">
             <div className="text-[11px] uppercase tracking-widest text-white/40">Countdown</div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-6xl font-semibold tracking-tight">148</span>
-              <span className="text-sm text-white/50">days to go</span>
-            </div>
+            {cd ? (
+              <div className="mt-2 flex items-start gap-3 tabular-nums">
+                {[
+                  { v: cd.days, l: "days" },
+                  { v: cd.hours, l: "hrs" },
+                  { v: cd.mins, l: "min" },
+                  { v: cd.secs, l: "sec" },
+                ].map((u) => (
+                  <div key={u.l}>
+                    <div className="text-4xl md:text-5xl font-semibold leading-none">
+                      {String(u.v).padStart(2, "0")}
+                    </div>
+                    <div className="mt-1 text-[10px] uppercase tracking-widest text-white/40">
+                      {u.l}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-1 text-sm text-white/50">No wedding date set</div>
+            )}
           </div>
         </div>
       </div>
+
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
