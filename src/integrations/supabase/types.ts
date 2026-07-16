@@ -213,6 +213,164 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_leads: {
+        Row: {
+          budget_amount: number | null
+          city: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          couple_name: string
+          created_at: string
+          currency: string
+          event_type: string | null
+          id: string
+          last_activity_at: string | null
+          notes: string | null
+          owner_id: string
+          pipeline_id: string
+          position: number
+          score: number
+          source: string | null
+          stage_id: string
+          status: string
+          updated_at: string
+          wedding_date: string | null
+        }
+        Insert: {
+          budget_amount?: number | null
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          couple_name: string
+          created_at?: string
+          currency?: string
+          event_type?: string | null
+          id?: string
+          last_activity_at?: string | null
+          notes?: string | null
+          owner_id: string
+          pipeline_id: string
+          position?: number
+          score?: number
+          source?: string | null
+          stage_id: string
+          status?: string
+          updated_at?: string
+          wedding_date?: string | null
+        }
+        Update: {
+          budget_amount?: number | null
+          city?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          couple_name?: string
+          created_at?: string
+          currency?: string
+          event_type?: string | null
+          id?: string
+          last_activity_at?: string | null
+          notes?: string | null
+          owner_id?: string
+          pipeline_id?: string
+          position?: number
+          score?: number
+          source?: string | null
+          stage_id?: string
+          status?: string
+          updated_at?: string
+          wedding_date?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_pipeline_id_fkey"
+            columns: ["pipeline_id"]
+            isOneToOne: false
+            referencedRelation: "crm_pipelines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_leads_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "crm_stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_pipelines: {
+        Row: {
+          created_at: string
+          id: string
+          is_default: boolean
+          name: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          name: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          name?: string
+          owner_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      crm_stages: {
+        Row: {
+          color: string
+          created_at: string
+          id: string
+          is_lost: boolean
+          is_won: boolean
+          name: string
+          owner_id: string
+          pipeline_id: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          color?: string
+          created_at?: string
+          id?: string
+          is_lost?: boolean
+          is_won?: boolean
+          name: string
+          owner_id: string
+          pipeline_id: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string
+          created_at?: string
+          id?: string
+          is_lost?: boolean
+          is_won?: boolean
+          name?: string
+          owner_id?: string
+          pipeline_id?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_stages_pipeline_id_fkey"
+            columns: ["pipeline_id"]
+            isOneToOne: false
+            referencedRelation: "crm_pipelines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       domains: {
         Row: {
           created_at: string
@@ -651,6 +809,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ensure_default_pipeline: { Args: { _user: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
