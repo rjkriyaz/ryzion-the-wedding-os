@@ -116,9 +116,9 @@ export const completeOnboarding = createServerFn({ method: "POST" })
         .single();
       if (piErr) throw piErr;
       pipelineId = pipe.id as string;
-
+      const pid = pipelineId;
       const stages = stagesForType(data.company_type).map((s, i) => ({
-        pipeline_id: pipelineId,
+        pipeline_id: pid,
         owner_id: userId,
         name: s.name,
         color: s.color,
