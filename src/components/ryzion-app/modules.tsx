@@ -106,7 +106,7 @@ export const MODULES: ModuleDef[] = [
   // Creative
   { id: "gallery", label: "Gallery", href: "/app/gallery", icon: ImageIcon, section: "Creative", roles: ["admin","owner","manager","photographer","editor","client"], businessTypes: ["photography","planner"] },
   { id: "builder", label: "Website Builder", href: "/app/builder", icon: Globe, section: "Creative", roles: ["admin","owner","manager"] },
-  { id: "invitation", label: "Invitation Builder", href: "/app/invitation", icon: Palette, section: "Creative", roles: ["admin","owner","manager","client"], businessTypes: ["invitation","planner"] },
+  { id: "invitation", label: "Invitation Builder", href: "/app/invites", icon: Palette, section: "Creative", roles: ["admin","owner","manager","client"], businessTypes: ["invitation","planner"] },
   { id: "ai", label: "AI Copilot", href: "/app/ai", icon: Sparkles, section: "Creative", roles: ["admin","owner","manager","staff","photographer","editor"], badge: "New" },
 
   // Finance
