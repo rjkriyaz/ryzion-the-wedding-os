@@ -184,16 +184,27 @@ export function ModuleRegistryProvider({ children }: { children: ReactNode }) {
     setDisabled(new Set(p.disabled));
   }, []);
 
-  // Resolve user role from Supabase.
+  // Resolve user role + workspace prefs from Supabase.
   useEffect(() => {
     let active = true;
     async function load() {
       const { data: s } = await supabase.auth.getSession();
       const uid = s.session?.user?.id;
       if (!uid) { if (active) setRole(null); return; }
-      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", uid);
+      const [{ data: roles }, { data: profile }] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+        supabase
+          .from("profiles")
+          .select("company_type,disabled_modules")
+          .eq("id", uid)
+          .maybeSingle(),
+      ]);
       if (!active) return;
       setRole((roles?.[0]?.role as Role) ?? "staff");
+      const ct = profile?.company_type as BusinessType | undefined;
+      if (ct) setBTState(ct);
+      const dm = profile?.disabled_modules as unknown;
+      if (Array.isArray(dm)) setDisabled(new Set(dm as string[]));
     }
     load();
     const { data: sub } = supabase.auth.onAuthStateChange(() => load());
