@@ -70,18 +70,8 @@ function useSessionUser() {
    tailwind.config.ts theme.extend for the Next.js app.
    ============================================================ */
 
-const nav = [
-  { label: "Dashboard", icon: LayoutDashboard, href: "/app" },
-  { label: "CRM", icon: Users, href: "/app/crm" },
-  { label: "Projects", icon: Briefcase, href: "/app/projects" },
-  { label: "Calendar", icon: Calendar, href: "/app/calendar" },
-  { label: "Gallery", icon: ImageIcon, href: "/app/gallery" },
-  { label: "Tasks", icon: CheckSquare, href: "/app/tasks" },
-  { label: "Finance", icon: Wallet, href: "/app/finance" },
-  { label: "Analytics", icon: BarChart3, href: "/app/analytics" },
-  { label: "AI Copilot", icon: Sparkles, href: "/app/ai" },
-  { label: "Website", icon: Globe, href: "/app/builder" },
-];
+// Nav registry has moved to `modules.tsx` (Wedding OS module registry).
+
 
 export function Layout({
   children,
