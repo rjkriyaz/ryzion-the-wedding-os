@@ -1,14 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const DEMO_PASSWORD = "Ryzion@2026";
+type Role = "superadmin" | "admin" | "staff" | "photographer" | "client" | "vendor";
 
-const USERS: Array<{ email: string; full_name: string; role: "superadmin" | "admin" | "staff" | "photographer" | "client" | "vendor"; studio: string }> = [
-  { email: "superadmin@ryzion.app", full_name: "Root Superadmin", role: "superadmin", studio: "Ryzion HQ" },
-  { email: "admin@ryzion.app", full_name: "Aarav Menon", role: "admin", studio: "Studio Kalki" },
-  { email: "staff@ryzion.app", full_name: "Priya Sharma", role: "staff", studio: "Studio Kalki" },
-  { email: "photographer@ryzion.app", full_name: "Rohan Verma", role: "photographer", studio: "Studio Kalki" },
-  { email: "client@ryzion.app", full_name: "Neha & Arjun", role: "client", studio: "Client Portal" },
-  { email: "vendor@ryzion.app", full_name: "Bloom & Co Florals", role: "vendor", studio: "Marketplace" },
+const USERS: Array<{ email: string; password: string; full_name: string; role: Role; studio: string; label: string }> = [
+  { email: "admin@eternalinvite.com", password: "Admin@12345", full_name: "Platform Admin", role: "superadmin", studio: "Eternal Invite HQ", label: "Platform Super Admin" },
+  { email: "studio@demo.com", password: "Studio@12345", full_name: "Lens & Light Owner", role: "admin", studio: "Lens & Light Studios", label: "Studio Owner" },
+  { email: "priya@demo.com", password: "Staff@12345", full_name: "Priya Nair", role: "admin", studio: "Lens & Light Studios", label: "Studio Manager" },
+  { email: "vikram@demo.com", password: "Staff@12345", full_name: "Vikram Rao", role: "photographer", studio: "Lens & Light Studios", label: "Photographer" },
+  { email: "suresh@demo.com", password: "Staff@12345", full_name: "Suresh Kumar", role: "staff", studio: "Lens & Light Studios", label: "Editor" },
+  { email: "couple@demo.com", password: "Couple@12345", full_name: "Asha & Rohan", role: "client", studio: "asha-weds-rohan", label: "Client (Couple)" },
 ];
 
 export const Route = createFileRoute("/api/public/seed-demo")({
@@ -24,15 +24,15 @@ async function handle() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const results: Array<{ email: string; role: string; status: string }> = [];
 
+  const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+
   for (const u of USERS) {
-    // Look for existing user
-    const { data: list } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
     let existing = list?.users?.find((x) => x.email?.toLowerCase() === u.email);
 
     if (!existing) {
       const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
         email: u.email,
-        password: DEMO_PASSWORD,
+        password: u.password,
         email_confirm: true,
         user_metadata: { full_name: u.full_name },
       });
@@ -41,9 +41,11 @@ async function handle() {
         continue;
       }
       existing = created.user!;
+    } else {
+      // Ensure password matches spec
+      await supabaseAdmin.auth.admin.updateUserById(existing.id, { password: u.password });
     }
 
-    // Ensure profile
     await supabaseAdmin.from("profiles").upsert({
       id: existing.id,
       email: u.email,
@@ -51,7 +53,6 @@ async function handle() {
       studio: u.studio,
     });
 
-    // Ensure role
     await supabaseAdmin.from("user_roles").upsert(
       { user_id: existing.id, role: u.role },
       { onConflict: "user_id,role" },
@@ -61,7 +62,7 @@ async function handle() {
   }
 
   return new Response(
-    JSON.stringify({ password: DEMO_PASSWORD, users: results }, null, 2),
+    JSON.stringify({ users: results }, null, 2),
     { headers: { "content-type": "application/json" } },
   );
 }
