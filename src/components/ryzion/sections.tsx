@@ -611,19 +611,16 @@ function FeatureVisual({ id, Icon }: { id: string; Icon: React.ElementType }) {
             72<span className="text-2xl text-white/50 ml-2">days</span>
           </div>
           <div className="mt-6 space-y-2">
-            {[
+            {([
               [Calendar, "Sangeet · Sat"],
               [MessageSquare, "3 new messages"],
               [FileText, "Final invoice ready"],
-            ].map(([I, l], i) => {
-              const Ico = I as React.ElementType;
-              return (
-                <div key={i} className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-[13px]">
-                  <Ico className="h-4 w-4 text-[#a5b8ff]" />
-                  {l}
-                </div>
-              );
-            })}
+            ] as const).map(([Ico, l], i) => (
+              <div key={i} className="flex items-center gap-3 rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-[13px]">
+                <Ico className="h-4 w-4 text-[#a5b8ff]" />
+                {l}
+              </div>
+            ))}
           </div>
         </div>
       </div>
