@@ -65,14 +65,15 @@ export const saveSite = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const patch: Record<string, unknown> = { content: data.content, updated_at: new Date().toISOString() };
-    if (data.title !== undefined) patch.title = data.title;
-    if (data.seoTitle !== undefined) patch.seo_title = data.seoTitle;
-    if (data.seoDescription !== undefined) patch.seo_description = data.seoDescription;
-
     const { data: site, error } = await supabase
       .from("builder_sites")
-      .update(patch)
+      .update({
+        content: data.content as never,
+        updated_at: new Date().toISOString(),
+        ...(data.title !== undefined ? { title: data.title } : {}),
+        ...(data.seoTitle !== undefined ? { seo_title: data.seoTitle } : {}),
+        ...(data.seoDescription !== undefined ? { seo_description: data.seoDescription } : {}),
+      })
       .eq("id", data.siteId)
       .eq("owner_id", userId)
       .select("*")
