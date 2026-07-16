@@ -293,6 +293,45 @@ function Topbar({
 }
 
 /* ---------- Dashboard Content ---------- */
+function UserChip() {
+  const user = useSessionUser();
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/login" });
+  }
+  if (!user) return null;
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((v) => !v)} className="flex items-center gap-2 rounded-full pl-1 pr-3 py-1 hover:bg-white/5">
+        <span className="h-7 w-7 rounded-full bg-gradient-to-br from-[#5B7FFF] to-[#a855f7] ring-2 ring-white/10 grid place-items-center text-[11px] font-semibold">
+          {user.initials}
+        </span>
+        <span className="hidden md:flex flex-col items-start leading-tight">
+          <span className="text-[12px] text-white/90">{user.full_name}</span>
+          <span className="text-[10px] uppercase tracking-widest text-[#8FA7FF]">{user.role}</span>
+        </span>
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-white/10 bg-[#0f0f11]/95 p-2 backdrop-blur-2xl shadow-2xl">
+          <div className="px-3 py-2">
+            <div className="text-[12px] font-medium text-white/90">{user.full_name}</div>
+            <div className="text-[11px] text-white/40">{user.email}</div>
+            <div className="mt-1.5 inline-flex rounded bg-[#5B7FFF]/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8FA7FF]">
+              {user.role}
+            </div>
+          </div>
+          <div className="my-1 h-px bg-white/5" />
+          <button onClick={signOut} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[12.5px] text-white/80 hover:bg-white/5">
+            <LogOut className="h-3.5 w-3.5" /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DashboardContent() {
   return (
     <div className="mx-auto max-w-7xl pt-8 space-y-6">
