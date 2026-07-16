@@ -275,13 +275,14 @@ function Topbar({
         </button>
 
         <div className="ml-auto flex items-center gap-1.5">
+          <DensityToggle />
           <button
             onClick={() => setDark(!dark)}
-            className="h-8 px-2.5 text-[11.5px] rounded-lg hover:bg-white/5 text-white/60"
+            className="h-8 px-2.5 text-[11.5px] rounded-lg hover:bg-[var(--op-panel-hover)] text-[var(--op-fg-muted)]"
           >
             {dark ? "Dark" : "Light"}
           </button>
-          <button className="h-8 w-8 grid place-items-center rounded-lg hover:bg-white/5 text-white/70 relative">
+          <button className="h-8 w-8 grid place-items-center rounded-lg hover:bg-[var(--op-panel-hover)] text-[var(--op-fg-muted)] relative">
             <Bell className="h-4 w-4" />
             <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[var(--op-brand)]" />
           </button>
@@ -292,6 +293,48 @@ function Topbar({
           <UserChip />
 
         </div>
+      </div>
+    </header>
+  );
+}
+
+function DensityToggle() {
+  const { density, setDensity } = useOperatorTheme();
+  const opts: { key: "compact" | "cozy" | "comfortable"; label: string }[] = [
+    { key: "compact", label: "S" },
+    { key: "cozy", label: "M" },
+    { key: "comfortable", label: "L" },
+  ];
+  return (
+    <div
+      role="radiogroup"
+      aria-label="UI density"
+      className="hidden sm:flex items-center gap-0.5 rounded-lg border border-[var(--op-line)] bg-[var(--op-panel)] p-0.5"
+    >
+      {opts.map((o) => {
+        const active = density === o.key;
+        return (
+          <button
+            key={o.key}
+            role="radio"
+            aria-checked={active}
+            aria-label={`Density ${o.key}`}
+            title={`Density: ${o.key}`}
+            onClick={() => setDensity(o.key)}
+            className={`h-6 w-6 rounded-md text-[10.5px] font-medium tracking-tight transition ${
+              active
+                ? "bg-[var(--op-fg)] text-[var(--op-bg)]"
+                : "text-[var(--op-fg-subtle)] hover:text-[var(--op-fg)]"
+            }`}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
       </div>
     </header>
   );
