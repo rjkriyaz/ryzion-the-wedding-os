@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard,
   Users,
@@ -24,7 +26,33 @@ import {
   Zap,
   Clock,
   CheckCircle2,
+  LogOut,
 } from "lucide-react";
+
+function useSessionUser() {
+  const [user, setUser] = useState<{ email: string; full_name: string; role: string; initials: string } | null>(null);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data: s } = await supabase.auth.getSession();
+      const authUser = s.session?.user;
+      if (!authUser) { if (active) setUser(null); return; }
+      const [{ data: profile }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("full_name,email").eq("id", authUser.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", authUser.id),
+      ]);
+      const name = profile?.full_name || authUser.email || "";
+      const role = roles?.[0]?.role || "member";
+      const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase() || "R";
+      if (active) setUser({ email: profile?.email || authUser.email || "", full_name: name, role, initials });
+    }
+    load();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    return () => { active = false; sub.subscription.unsubscribe(); };
+  }, []);
+  return user;
+}
+
 
 /* ============================================================
    RYZION APP SHELL — Studio workspace redesign reference.
