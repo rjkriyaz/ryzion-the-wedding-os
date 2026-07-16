@@ -5,6 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   Camera, Heart, Building2, Palette, Mail, FileText, Sparkles,
   Check, ChevronRight, ChevronLeft, Loader2, ShieldCheck, Users, Briefcase,
+  Image as ImageIcon, Globe, Store, BarChart3, HardDrive, UserCog,
+  Wallet, Zap, Rocket, Crown,
 } from "lucide-react";
 import { OperatorThemeScope } from "@/components/ryzion-app/theme-scope";
 import { getOnboardingStatus, completeOnboarding } from "@/lib/onboarding.functions";
@@ -12,6 +14,7 @@ import { getOnboardingStatus, completeOnboarding } from "@/lib/onboarding.functi
 type CompanyType =
   | "photography" | "planner" | "venue" | "decor" | "invitation" | "catering" | "makeup";
 type RoleId = "admin" | "staff" | "photographer" | "vendor";
+type PlanId = "starter" | "pro" | "business";
 
 const COMPANY_TYPES: { id: CompanyType; label: string; blurb: string; Icon: any }[] = [
   { id: "photography", label: "Photography Studio", blurb: "Weddings, pre-wedding, portraits", Icon: Camera },
@@ -50,7 +53,38 @@ const STAGE_PREVIEW: Record<CompanyType, string[]> = {
   makeup:      ["New Enquiry", "Trial Booked", "Quote Sent", "Advance Pending", "Confirmed", "Lost"],
 };
 
-const STEPS = ["Company", "Role", "Services", "Pipeline"] as const;
+/** Optional modules the operator can toggle. Core modules (Dashboard, CRM, Projects,
+ *  Calendar, Tasks, Finance, Team, Settings) are never toggleable here. */
+type OptModule = {
+  id: string; label: string; blurb: string; Icon: any;
+  suggestedFor?: CompanyType[]; // pre-check when company matches
+};
+const OPTIONAL_MODULES: OptModule[] = [
+  { id: "clients",    label: "Client Portal",       blurb: "Give couples a branded space for updates, files, payments.", Icon: Heart },
+  { id: "gallery",    label: "Photo Galleries",     blurb: "Deliver shoots with password-gated albums & downloads.", Icon: ImageIcon, suggestedFor: ["photography","planner"] },
+  { id: "builder",    label: "Website Builder",     blurb: "Public studio site with SEO & lead capture.", Icon: Globe },
+  { id: "invitation", label: "Invitation Builder",  blurb: "Digital invites, RSVP tracking, guest lists.", Icon: Palette, suggestedFor: ["invitation","planner"] },
+  { id: "guests",     label: "Guest Portal",        blurb: "RSVP, meal choices, transport for guests.", Icon: Mail, suggestedFor: ["planner","invitation","venue"] },
+  { id: "marketplace",label: "Vendor Marketplace",  blurb: "Discover & request quotes from cross-tenant vendors.", Icon: Store },
+  { id: "ai",         label: "AI Copilot",          blurb: "Draft proposals, replies, SEO copy.", Icon: Sparkles },
+  { id: "analytics",  label: "Analytics",           blurb: "Revenue, funnel, storage insights.", Icon: BarChart3 },
+  { id: "storage",    label: "Storage Console",     blurb: "Tiered storage, WebP/AVIF, cost tracking.", Icon: HardDrive, suggestedFor: ["photography"] },
+  { id: "vendors",    label: "Vendor Portal",       blurb: "Only if you operate as a marketplace vendor.", Icon: Building2 },
+];
+
+const PLAN_DETAILS: Record<PlanId, { label: string; price: string; blurb: string; Icon: any }> = {
+  starter:  { label: "Starter",  price: "₹0",     blurb: "Solo operators, up to 3 weddings/mo",   Icon: Zap },
+  pro:      { label: "Pro",      price: "₹1,999", blurb: "Growing teams, up to 15 weddings/mo",   Icon: Rocket },
+  business: { label: "Business", price: "₹4,999", blurb: "Large studios, unlimited volume",       Icon: Crown },
+};
+
+function recommendPlan(teamSize: number, weddings: number): PlanId {
+  if (teamSize <= 2 && weddings <= 3) return "starter";
+  if (teamSize <= 10 && weddings <= 15) return "pro";
+  return "business";
+}
+
+const STEPS = ["Company", "Role", "Services", "Team", "Modules", "Plan"] as const;
 
 export function OnboardingWizard() {
   const navigate = useNavigate();
@@ -68,6 +102,10 @@ export function OnboardingWizard() {
   const [role, setRole] = useState<RoleId | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
   const [customCat, setCustomCat] = useState("");
+  const [teamSize, setTeamSize] = useState<number>(1);
+  const [weddingsPerMonth, setWeddingsPerMonth] = useState<number>(2);
+  const [enabledMods, setEnabledMods] = useState<Set<string>>(new Set());
+  const [modsInitialized, setModsInitialized] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -88,15 +126,32 @@ export function OnboardingWizard() {
     return () => { active = false; };
   }, [getStatus, navigate]);
 
+  // Auto-suggest modules when company type first resolves.
+  useEffect(() => {
+    if (!companyType || modsInitialized) return;
+    const suggested = new Set<string>();
+    OPTIONAL_MODULES.forEach((m) => {
+      // suggest by default unless it's explicitly niche (vendors)
+      if (m.id === "vendors") return;
+      if (!m.suggestedFor || m.suggestedFor.includes(companyType)) suggested.add(m.id);
+      else if (["clients","builder","ai","analytics","marketplace"].includes(m.id)) suggested.add(m.id);
+    });
+    setEnabledMods(suggested);
+    setModsInitialized(true);
+  }, [companyType, modsInitialized]);
+
   const canNext = useMemo(() => {
     if (step === 0) return studio.trim().length >= 2 && !!companyType;
     if (step === 1) return !!role;
     if (step === 2) return true;
+    if (step === 3) return teamSize >= 1 && weddingsPerMonth >= 0;
+    if (step === 4) return true;
     return true;
-  }, [step, studio, companyType, role]);
+  }, [step, studio, companyType, role, teamSize, weddingsPerMonth]);
 
   const presetCats = companyType ? CATEGORY_PRESETS[companyType] : [];
   const stagePreview = companyType ? STAGE_PREVIEW[companyType] : [];
+  const plan = recommendPlan(teamSize, weddingsPerMonth);
 
   function toggleCat(c: string) {
     setCategories((prev) => prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]);
@@ -107,12 +162,22 @@ export function OnboardingWizard() {
     setCategories((prev) => [...prev, v]);
     setCustomCat("");
   }
+  function toggleMod(id: string) {
+    setEnabledMods((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  }
 
   async function submit() {
     if (!companyType || !role) return;
     setSubmitting(true);
     setError(null);
     try {
+      const disabled = OPTIONAL_MODULES
+        .filter((m) => !enabledMods.has(m.id))
+        .map((m) => m.id);
       await complete({
         data: {
           studio: studio.trim(),
@@ -120,6 +185,10 @@ export function OnboardingWizard() {
           company_type: companyType,
           role,
           categories,
+          team_size: teamSize,
+          weddings_per_month: weddingsPerMonth,
+          disabled_modules: disabled,
+          recommended_plan: plan,
         },
       });
       navigate({ to: "/app" });
@@ -204,7 +273,7 @@ export function OnboardingWizard() {
                         return (
                           <button
                             key={id}
-                            onClick={() => setCompanyType(id)}
+                            onClick={() => { setCompanyType(id); setModsInitialized(false); }}
                             className={`text-left rounded-xl border p-4 transition-all ${
                               active
                                 ? "border-[var(--op-accent)] bg-[var(--op-accent)]/10"
@@ -319,10 +388,130 @@ export function OnboardingWizard() {
 
               {step === 3 && (
                 <section>
-                  <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Your default pipeline</h1>
-                  <p className="mt-2 opacity-70">Tuned to your business type. You can edit stages later.</p>
+                  <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Team & volume</h1>
+                  <p className="mt-2 opacity-70">This helps us recommend the right plan and dashboard layout.</p>
 
-                  <div className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                  <div className="mt-8 grid gap-6">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="text-sm opacity-70 flex items-center gap-2">
+                          <UserCog className="w-4 h-4" /> Team members
+                        </div>
+                        <div className="text-2xl font-semibold tabular-nums">{teamSize}</div>
+                      </div>
+                      <input
+                        type="range"
+                        min={1}
+                        max={50}
+                        value={teamSize}
+                        onChange={(e) => setTeamSize(Number(e.target.value))}
+                        className="w-full accent-[var(--op-accent)]"
+                      />
+                      <div className="mt-1 flex justify-between text-[11px] opacity-50">
+                        <span>Solo</span><span>10</span><span>25</span><span>50+</span>
+                      </div>
+                    </div>
+
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="text-sm opacity-70 flex items-center gap-2">
+                          <Heart className="w-4 h-4" /> Weddings per month
+                        </div>
+                        <div className="text-2xl font-semibold tabular-nums">{weddingsPerMonth}</div>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={50}
+                        value={weddingsPerMonth}
+                        onChange={(e) => setWeddingsPerMonth(Number(e.target.value))}
+                        className="w-full accent-[var(--op-accent)]"
+                      />
+                      <div className="mt-1 flex justify-between text-[11px] opacity-50">
+                        <span>0</span><span>10</span><span>25</span><span>50+</span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {step === 4 && (
+                <section>
+                  <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Turn on the modules you need</h1>
+                  <p className="mt-2 opacity-70">Only enabled modules appear in the sidebar. You can change this anytime in Settings.</p>
+
+                  <div className="mt-8 grid sm:grid-cols-2 gap-3">
+                    {OPTIONAL_MODULES.map(({ id, label, blurb, Icon, suggestedFor }) => {
+                      const active = enabledMods.has(id);
+                      const suggested = suggestedFor && companyType && suggestedFor.includes(companyType);
+                      return (
+                        <button
+                          key={id}
+                          onClick={() => toggleMod(id)}
+                          className={`text-left rounded-xl border p-4 transition-all ${
+                            active
+                              ? "border-[var(--op-accent)] bg-[var(--op-accent)]/10"
+                              : "border-white/10 bg-white/[0.03] hover:bg-white/[0.06]"
+                          }`}
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className={`h-9 w-9 rounded-lg grid place-items-center ${active ? "bg-[var(--op-accent)] text-black" : "bg-white/5"}`}>
+                              <Icon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <div className="font-medium">{label}</div>
+                                {suggested && !active && (
+                                  <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-white/10 opacity-70">Suggested</span>
+                                )}
+                              </div>
+                              <div className="text-xs opacity-60 mt-0.5">{blurb}</div>
+                            </div>
+                            <div className={`ml-auto h-5 w-9 rounded-full transition-colors ${active ? "bg-[var(--op-accent)]" : "bg-white/10"} relative`}>
+                              <div className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${active ? "left-[calc(100%-1.125rem)]" : "left-0.5"}`} />
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {step === 5 && (
+                <section>
+                  <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">You're all set</h1>
+                  <p className="mt-2 opacity-70">Based on your inputs, here's what we've tuned for you.</p>
+
+                  {/* Recommended plan */}
+                  <div className="mt-8 grid sm:grid-cols-3 gap-3">
+                    {(Object.keys(PLAN_DETAILS) as PlanId[]).map((p) => {
+                      const info = PLAN_DETAILS[p];
+                      const active = plan === p;
+                      const Icon = info.Icon;
+                      return (
+                        <div
+                          key={p}
+                          className={`rounded-2xl border p-4 ${
+                            active
+                              ? "border-[var(--op-accent)] bg-[var(--op-accent)]/10"
+                              : "border-white/10 bg-white/[0.03] opacity-70"
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Icon className="w-4 h-4" />
+                            <div className="font-medium">{info.label}</div>
+                            {active && <span className="ml-auto text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-[var(--op-accent)] text-black font-medium">Recommended</span>}
+                          </div>
+                          <div className="mt-2 text-xl font-semibold">{info.price}<span className="text-xs opacity-60 font-normal">/mo</span></div>
+                          <div className="text-xs opacity-60 mt-1">{info.blurb}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Pipeline preview */}
+                  <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
                     <div className="text-xs uppercase tracking-wide opacity-60 mb-3">
                       {studio || "Studio"} — Sales pipeline
                     </div>
@@ -336,13 +525,25 @@ export function OnboardingWizard() {
                     </div>
                   </div>
 
-                  <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm">
-                    <div className="opacity-70 mb-2">Summary</div>
-                    <ul className="space-y-1.5">
-                      <li><span className="opacity-60">Business:</span> {COMPANY_TYPES.find((c) => c.id === companyType)?.label}</li>
-                      <li><span className="opacity-60">Role:</span> {ROLES.find((r) => r.id === role)?.label}</li>
-                      <li><span className="opacity-60">Services:</span> {categories.length ? categories.join(", ") : "None selected"}</li>
-                    </ul>
+                  {/* Summary */}
+                  <div className="mt-6 grid sm:grid-cols-2 gap-3 text-sm">
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                      <div className="opacity-60 text-xs uppercase tracking-wide mb-2">Workspace</div>
+                      <ul className="space-y-1.5">
+                        <li><span className="opacity-60">Business:</span> {COMPANY_TYPES.find((c) => c.id === companyType)?.label}</li>
+                        <li><span className="opacity-60">Role:</span> {ROLES.find((r) => r.id === role)?.label}</li>
+                        <li><span className="opacity-60">Team:</span> {teamSize} · <span className="opacity-60">Weddings/mo:</span> {weddingsPerMonth}</li>
+                      </ul>
+                    </div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+                      <div className="opacity-60 text-xs uppercase tracking-wide mb-2">Enabled modules</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {OPTIONAL_MODULES.filter((m) => enabledMods.has(m.id)).map((m) => (
+                          <span key={m.id} className="text-[11px] px-2 py-0.5 rounded-full bg-white/10">{m.label}</span>
+                        ))}
+                        {enabledMods.size === 0 && <span className="text-xs opacity-60">Core modules only</span>}
+                      </div>
+                    </div>
                   </div>
 
                   {error && <div className="mt-4 text-sm text-red-400">{error}</div>}
