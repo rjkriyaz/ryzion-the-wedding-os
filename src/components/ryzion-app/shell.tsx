@@ -106,7 +106,7 @@ export function AppShell() {
 }
 
 /* ---------- Sidebar ---------- */
-function Sidebar() {
+function Sidebar({ activePath }: { activePath: string }) {
   return (
     <aside className="hidden lg:flex sticky top-0 h-screen w-[248px] shrink-0 flex-col border-r border-white/[0.06] bg-white/[0.02] backdrop-blur-xl">
       <div className="px-5 pt-5 pb-4 flex items-center gap-2">
@@ -140,7 +140,7 @@ function Sidebar() {
             key={item.label}
             href={item.href}
             className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition ${
-              item.active
+              activePath === item.href
                 ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
                 : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
             }`}
@@ -186,18 +186,23 @@ function Topbar({
   onCmd,
   dark,
   setDark,
+  breadcrumb,
 }: {
   onCmd: () => void;
   dark: boolean;
   setDark: (v: boolean) => void;
+  breadcrumb: string[];
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0a0a0b]/70 backdrop-blur-xl">
       <div className="flex h-14 items-center gap-3 px-6 sm:px-8">
         <div className="flex items-center gap-2 text-[13px] text-white/40">
-          <span>Studio</span>
-          <span className="text-white/20">/</span>
-          <span className="text-white">Dashboard</span>
+          {breadcrumb.map((b, i) => (
+            <span key={i} className="flex items-center gap-2">
+              {i > 0 && <span className="text-white/20">/</span>}
+              <span className={i === breadcrumb.length - 1 ? "text-white" : ""}>{b}</span>
+            </span>
+          ))}
         </div>
 
         <button
