@@ -3,8 +3,8 @@ import { motion } from "motion/react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Layout } from "./shell";
-import { HardDrive, Cloud, Snowflake, Zap, TrendingDown, Sparkles, Image as ImageIcon, FileVideo, FileArchive, ArrowRightLeft, Shield, Wand2, Link2, Loader2 } from "lucide-react";
-import { listStorageOverview, issueSignedUrl, retierAsset } from "@/lib/storage.functions";
+import { HardDrive, Cloud, Snowflake, Zap, TrendingDown, Sparkles, Image as ImageIcon, FileVideo, FileArchive, ArrowRightLeft, Shield, Wand2, Link2, Loader2, Wand } from "lucide-react";
+import { listStorageOverview, issueSignedUrl, retierAsset, enqueuePipeline } from "@/lib/storage.functions";
 
 const tierMeta: Record<string, { label: string; tint: string; icon: any; desc: string }> = {
   hot: { label: "Hot · R2", tint: "from-rose-400 to-orange-300", icon: Zap, desc: "Active projects" },
@@ -30,6 +30,7 @@ export function StoragePage() {
   const list = useServerFn(listStorageOverview);
   const sign = useServerFn(issueSignedUrl);
   const retier = useServerFn(retierAsset);
+  const encode = useServerFn(enqueuePipeline);
   const qc = useQueryClient();
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -40,16 +41,25 @@ export function StoragePage() {
   });
 
   const signMut = useMutation({
-    mutationFn: (assetId: string) => sign({ data: { assetId, ttl: 3600 } }),
+    mutationFn: (v: { assetId: string; variant: "original" | "thumb" | "webp" | "avif" }) =>
+      sign({ data: { assetId: v.assetId, ttl: 3600, variant: v.variant } }),
     onSuccess: (r) => {
       navigator.clipboard?.writeText(r.url).catch(() => {});
-      setFlash("Signed URL copied · expires " + new Date(r.expiresAt).toLocaleTimeString());
-      setTimeout(() => setFlash(null), 3000);
+      setFlash(`${r.variant} URL copied · ${r.provider} · expires ${new Date(r.expiresAt).toLocaleTimeString()}`);
+      setTimeout(() => setFlash(null), 3500);
     },
   });
   const retierMut = useMutation({
     mutationFn: (v: { assetId: string; toTier: "hot" | "warm" | "cold" }) => retier({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["storage-overview"] }),
+  });
+  const encodeMut = useMutation({
+    mutationFn: (assetId: string) => encode({ data: { assetId } }),
+    onSuccess: (r) => {
+      setFlash(`Pipeline queued · thumb + webp + avif ready`);
+      setTimeout(() => setFlash(null), 3000);
+      qc.invalidateQueries({ queryKey: ["storage-overview"] });
+    },
   });
 
   const buckets = data?.buckets ?? [];
@@ -159,18 +169,25 @@ export function StoragePage() {
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-1">
-                          <span title="Thumbnail" className={`h-1.5 w-1.5 rounded-full ${a.thumb_status === "ready" ? "bg-emerald-400" : a.thumb_status === "failed" ? "bg-rose-400" : "bg-white/30"}`} />
-                          <span title="WebP" className={`h-1.5 w-1.5 rounded-full ${a.avif_status === "ready" ? "bg-emerald-400" : "bg-white/30"}`} />
-                          <span title="AVIF" className={`h-1.5 w-1.5 rounded-full ${a.avif_status === "ready" ? "bg-emerald-400" : "bg-white/30"}`} />
-                          <span className="ml-1 text-[10px] text-white/40">{a.thumb_status}</span>
+                          <span title="Thumbnail" className={`h-1.5 w-1.5 rounded-full ${a.thumb_status === "ready" ? "bg-emerald-400" : a.thumb_status === "failed" ? "bg-rose-400" : a.thumb_status === "queued" ? "bg-amber-300" : "bg-white/30"}`} />
+                          <span title="WebP" className={`h-1.5 w-1.5 rounded-full ${a.webp_status === "ready" ? "bg-emerald-400" : a.webp_status === "queued" ? "bg-amber-300" : "bg-white/30"}`} />
+                          <span title="AVIF" className={`h-1.5 w-1.5 rounded-full ${a.avif_status === "ready" ? "bg-emerald-400" : a.avif_status === "queued" ? "bg-amber-300" : "bg-white/30"}`} />
+                          <span className="ml-1 text-[10px] text-white/40">
+                            {a.thumb_status === "ready" && a.webp_status === "ready" && a.avif_status === "ready" ? "ready" : a.thumb_status}
+                          </span>
                         </div>
                       </td>
                       <td className="px-5 py-3 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
-                            onClick={() => signMut.mutate(a.id)}
+                            onClick={() => signMut.mutate({ assetId: a.id, variant: "original" })}
                             className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px] hover:bg-white/10"
                           ><Link2 className="h-3 w-3" />Sign</button>
+                          <button
+                            disabled={encodeMut.isPending}
+                            onClick={() => encodeMut.mutate(a.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px] hover:bg-white/10 disabled:opacity-50"
+                          ><Wand className="h-3 w-3" />Encode</button>
                           <button
                             onClick={() => retierMut.mutate({ assetId: a.id, toTier: nextTier })}
                             className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px] hover:bg-white/10"

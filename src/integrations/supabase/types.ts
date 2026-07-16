@@ -443,6 +443,7 @@ export type Database = {
           bytes: number
           checksum: string | null
           created_at: string
+          derivatives: Json
           id: string
           last_accessed_at: string | null
           metadata: Json
@@ -463,6 +464,7 @@ export type Database = {
           bytes?: number
           checksum?: string | null
           created_at?: string
+          derivatives?: Json
           id?: string
           last_accessed_at?: string | null
           metadata?: Json
@@ -483,6 +485,7 @@ export type Database = {
           bytes?: number
           checksum?: string | null
           created_at?: string
+          derivatives?: Json
           id?: string
           last_accessed_at?: string | null
           metadata?: Json
@@ -545,6 +548,53 @@ export type Database = {
           tier?: string
         }
         Relationships: []
+      }
+      storage_pipeline_jobs: {
+        Row: {
+          asset_id: string
+          attempts: number
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          output_path: string | null
+          owner_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          asset_id: string
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          output_path?: string | null
+          owner_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          asset_id?: string
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          output_path?: string | null
+          owner_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_pipeline_jobs_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "storage_assets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       storage_tier_rules: {
         Row: {
@@ -809,6 +859,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      enqueue_derivative_jobs: {
+        Args: { _asset: string }
+        Returns: {
+          asset_id: string
+          attempts: number
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          output_path: string | null
+          owner_id: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "storage_pipeline_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       ensure_default_pipeline: { Args: { _user: string }; Returns: string }
       has_role: {
         Args: {
