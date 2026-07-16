@@ -22,11 +22,11 @@ export function ProjectsPage() {
           <p className="mt-2 text-sm text-white/50">6 active weddings · ₹1.05Cr in flight · 28 team members allocated</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-xl border border-white/10 bg-white/5 p-1">
+          <div className="flex rounded-xl border border-[var(--op-line-strong)] bg-white/5 p-1">
             <button onClick={() => setView("grid")} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs ${view === "grid" ? "bg-white text-black" : "text-white/60"}`}><LayoutGrid className="h-3.5 w-3.5" />Board</button>
             <button onClick={() => setView("list")} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs ${view === "list" ? "bg-white text-black" : "text-white/60"}`}><List className="h-3.5 w-3.5" />List</button>
           </div>
-          <button className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70"><Filter className="h-3.5 w-3.5" />Filter</button>
+          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs text-white/70"><Filter className="h-3.5 w-3.5" />Filter</button>
           <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Plus className="h-3.5 w-3.5" />New project</button>
         </div>
       </div>
@@ -35,7 +35,7 @@ export function ProjectsPage() {
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {projects.map((p, i) => (
             <motion.div key={p.name} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl transition hover:border-white/20 hover:bg-white/[0.05]">
+              className="group relative overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl transition hover:border-white/20 hover:bg-white/[0.05]">
               <div className={`absolute -top-24 -right-24 h-56 w-56 rounded-full bg-gradient-to-br ${p.accent} opacity-20 blur-3xl transition group-hover:opacity-40`} />
               <div className="relative">
                 <div className="flex items-start justify-between">
@@ -64,14 +64,14 @@ export function ProjectsPage() {
                 </div>
                 <div className="mt-5 flex items-center justify-between border-t border-white/5 pt-4">
                   <span className="text-xs text-white/50">{p.budget} budget</span>
-                  <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-white/70">{p.status}</span>
+                  <span className="rounded-full border border-[var(--op-line-strong)] bg-white/5 px-2 py-0.5 text-[10px] text-white/70">{p.status}</span>
                 </div>
               </div>
             </motion.div>
           ))}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl">
+        <div className="overflow-hidden rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl">
           <table className="w-full text-sm">
             <thead className="bg-white/[0.03] text-[11px] uppercase tracking-widest text-white/40">
               <tr>
@@ -103,7 +103,7 @@ export function ProjectsPage() {
                   </td>
                   <td className="px-5 py-3 text-white/60">{p.team}</td>
                   <td className="px-5 py-3 text-white/60">{p.budget}</td>
-                  <td className="px-5 py-3"><span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px]">{p.status}</span></td>
+                  <td className="px-5 py-3"><span className="rounded-full border border-[var(--op-line-strong)] bg-white/5 px-2 py-0.5 text-[10px]">{p.status}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -117,8 +117,8 @@ export function ProjectsPage() {
           { icon: Camera, title: "Shoot readiness", body: "12 shoots in next 30 days · 4 need equipment lock · 2 pending payments" },
           { icon: Users, title: "Team load", body: "Ravi 92% · Neha 78% · Arjun 61% · Kavya 40% — reassign to balance week 41." },
         ].map((c) => (
-          <div key={c.title} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
-            <c.icon className="h-4 w-4 text-[#5B7FFF]" />
+          <div key={c.title} className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
+            <c.icon className="h-4 w-4 text-[var(--op-brand)]" />
             <div className="mt-3 text-sm font-medium">{c.title}</div>
             <div className="mt-1 text-xs leading-relaxed text-white/50">{c.body}</div>
           </div>

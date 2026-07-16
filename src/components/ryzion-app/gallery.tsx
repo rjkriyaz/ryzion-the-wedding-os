@@ -27,8 +27,8 @@ export function GalleryPage() {
           <p className="mt-2 text-sm text-white/50">7,320 photos · 214 GB used · AI culled 68% duplicates this month</p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70"><Sparkles className="h-3.5 w-3.5 text-[#5B7FFF]" />AI Cull</button>
-          <button className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/70"><Share2 className="h-3.5 w-3.5" />Share album</button>
+          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs text-white/70"><Sparkles className="h-3.5 w-3.5 text-[var(--op-brand)]" />AI Cull</button>
+          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs text-white/70"><Share2 className="h-3.5 w-3.5" />Share album</button>
           <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Upload className="h-3.5 w-3.5" />Upload</button>
         </div>
       </div>
@@ -40,7 +40,7 @@ export function GalleryPage() {
           { label: "Client selects", value: "1,842", sub: "68% approved" },
           { label: "Delivery ready", value: "12", sub: "albums queued" },
         ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl">
+          <div key={s.label} className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-4 backdrop-blur-xl">
             <div className="text-[11px] uppercase tracking-widest text-white/40">{s.label}</div>
             <div className="mt-2 text-2xl font-semibold">{s.value}</div>
             <div className="mt-1 text-[11px] text-white/40">{s.sub}</div>
@@ -58,7 +58,7 @@ export function GalleryPage() {
       <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {albums.map((a, i) => (
           <motion.div key={a.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-            className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl transition hover:border-white/20">
+            className="group relative overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-4 backdrop-blur-xl transition hover:border-white/20">
             <div className={`relative h-40 overflow-hidden rounded-2xl bg-gradient-to-br ${a.cover}`}>
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.35),transparent_60%)]" />
               <div className="absolute inset-0 grid grid-cols-3 gap-1 p-2">
@@ -104,15 +104,15 @@ export function GalleryPage() {
       </div>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#5B7FFF]/30 bg-[#5B7FFF]/5 p-5">
-          <div className="flex items-center gap-2 text-sm font-medium"><Sparkles className="h-4 w-4 text-[#5B7FFF]" />AI Highlight Reel ready</div>
+        <div className="rounded-2xl border border-[var(--op-brand)]/30 bg-[var(--op-brand)]/5 p-5">
+          <div className="flex items-center gap-2 text-sm font-medium"><Sparkles className="h-4 w-4 text-[var(--op-brand)]" />AI Highlight Reel ready</div>
           <p className="mt-2 text-xs leading-relaxed text-white/60">We picked 84 hero shots from Rohan × Priya using face grouping, eye-open detection and emotion scoring. Preview before delivery.</p>
           <button className="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-black">Preview reel</button>
         </div>
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
           <div className="flex items-center gap-2 text-sm font-medium"><Layers className="h-4 w-4 text-white/70" />Storage optimization</div>
           <p className="mt-2 text-xs leading-relaxed text-white/60">Move 1,204 archived RAWs (48 GB) to cold tier. Saves ₹1,240/mo. Serves at 3× cost only on client access.</p>
-          <button className="mt-3 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs">Auto-tier</button>
+          <button className="mt-3 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-1.5 text-xs">Auto-tier</button>
         </div>
       </div>
     </Layout>

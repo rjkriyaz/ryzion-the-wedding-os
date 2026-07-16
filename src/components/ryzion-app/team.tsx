@@ -29,12 +29,12 @@ export function TeamPage() {
           <p className="mt-2 text-sm text-white/50">28 members · 22 present today · ₹18.4L monthly payroll</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/50"><Search className="h-3.5 w-3.5" />Find member…</div>
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs text-white/50"><Search className="h-3.5 w-3.5" />Find member…</div>
           <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Plus className="h-3.5 w-3.5" />Invite</button>
         </div>
       </div>
 
-      <div className="mb-6 flex gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1 text-xs">
+      <div className="mb-6 flex gap-1 rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-1 text-xs">
         {(["staff", "attendance", "payroll"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`flex-1 rounded-xl py-2 capitalize ${tab === t ? "bg-white text-black" : "text-white/60 hover:text-white"}`}>{t}</button>
         ))}
@@ -44,7 +44,7 @@ export function TeamPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {staff.map((s, i) => (
             <motion.div key={s.name} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
-              className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-white/20">
+              className="group relative overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl transition hover:border-white/20">
               <div className={`absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br ${s.tint} opacity-20 blur-2xl`} />
               <div className="relative flex items-start gap-3">
                 <div className={`h-12 w-12 flex-shrink-0 rounded-2xl bg-gradient-to-br ${s.tint}`} />
@@ -63,7 +63,7 @@ export function TeamPage() {
               </div>
               <div className="mt-4 flex items-center justify-between border-t border-white/5 pt-3 text-[11px] text-white/50">
                 <span><TrendingUp className="mb-0.5 mr-1 inline h-3 w-3" />{s.jobs} weddings</span>
-                <button className="rounded-lg border border-white/10 px-2 py-0.5 text-[10px]">Profile →</button>
+                <button className="rounded-lg border border-[var(--op-line-strong)] px-2 py-0.5 text-[10px]">Profile →</button>
               </div>
             </motion.div>
           ))}
@@ -74,13 +74,13 @@ export function TeamPage() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             {[["Present", 22, "text-emerald-300"], ["On leave", 3, "text-amber-300"], ["Late", 2, "text-rose-300"], ["On shoot", 8, "text-[#a8bcff]"]].map(([k, v, c]: any) => (
-              <div key={k} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+              <div key={k} className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
                 <div className="text-[11px] uppercase tracking-widest text-white/40">{k}</div>
                 <div className={`mt-2 text-3xl font-semibold ${c}`}>{v}</div>
               </div>
             ))}
           </div>
-          <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl">
+          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <h2 className="mb-4 inline-flex items-center gap-2 text-sm font-medium"><Fingerprint className="h-4 w-4" />Today's log · Oct 16</h2>
             <div className="space-y-2">
               {staff.map((s) => (
@@ -101,14 +101,14 @@ export function TeamPage() {
       )}
 
       {tab === "payroll" && (
-        <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-xl">
+        <div className="overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl">
           <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
             <div>
               <h2 className="text-sm font-medium">October 2026 · Payroll</h2>
               <div className="mt-0.5 text-[11px] text-white/40">Cutoff Oct 25 · Payout Nov 1 via Razorpay Payouts</div>
             </div>
             <div className="flex items-center gap-2">
-              <button className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs">Export</button>
+              <button className="rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs">Export</button>
               <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><DollarSign className="h-3.5 w-3.5" />Run payroll</button>
             </div>
           </div>
@@ -126,7 +126,7 @@ export function TeamPage() {
                   <td className="px-5 py-3 text-right font-semibold">₹{p.net.toLocaleString("en-IN")}</td>
                 </tr>
               ))}
-              <tr className="border-t border-white/10 bg-white/[0.02]">
+              <tr className="border-t border-[var(--op-line-strong)] bg-white/[0.02]">
                 <td className="px-5 py-3 text-xs uppercase tracking-widest text-white/40">Total</td>
                 <td colSpan={3} />
                 <td className="px-5 py-3 text-right text-lg font-semibold">₹{payroll.reduce((a, b) => a + b.net, 0).toLocaleString("en-IN")}</td>
