@@ -1,6 +1,26 @@
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Layout } from "./shell";
 import { Heart, CheckCircle2, Clock, MessageCircle, FileText, Image as ImageIcon, CreditCard, Users, MapPin, Calendar, Download } from "lucide-react";
+import { getUpcomingWeddings } from "@/lib/crm.functions";
+
+function useCountdown(date: string | null | undefined) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  if (!date) return null;
+  const target = new Date(date + "T00:00:00").getTime();
+  const diff = Math.max(0, target - now);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  return { days, hours, mins, secs };
+}
 
 const milestones = [
   { title: "Contract signed", date: "Jul 12", done: true },
