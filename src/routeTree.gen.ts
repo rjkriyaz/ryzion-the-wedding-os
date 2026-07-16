@@ -11,7 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppProjectsRouteImport } from './routes/app.projects'
+import { Route as AppLoginRouteImport } from './routes/app.login'
+import { Route as AppGalleryRouteImport } from './routes/app.gallery'
 import { Route as AppCrmRouteImport } from './routes/app.crm'
+import { Route as AppClientRouteImport } from './routes/app.client'
+import { Route as AppCalendarRouteImport } from './routes/app.calendar'
+import { Route as AppBuilderRouteImport } from './routes/app.builder'
+import { Route as AppAdminRouteImport } from './routes/app.admin'
 
 const AppRoute = AppRouteImport.update({
   id: '/app',
@@ -23,34 +30,121 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppProjectsRoute = AppProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLoginRoute = AppLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGalleryRoute = AppGalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCrmRoute = AppCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientRoute = AppClientRouteImport.update({
+  id: '/client',
+  path: '/client',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBuilderRoute = AppBuilderRouteImport.update({
+  id: '/builder',
+  path: '/builder',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminRoute = AppAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/app/admin': typeof AppAdminRoute
+  '/app/builder': typeof AppBuilderRoute
+  '/app/calendar': typeof AppCalendarRoute
+  '/app/client': typeof AppClientRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/gallery': typeof AppGalleryRoute
+  '/app/login': typeof AppLoginRoute
+  '/app/projects': typeof AppProjectsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/app/admin': typeof AppAdminRoute
+  '/app/builder': typeof AppBuilderRoute
+  '/app/calendar': typeof AppCalendarRoute
+  '/app/client': typeof AppClientRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/gallery': typeof AppGalleryRoute
+  '/app/login': typeof AppLoginRoute
+  '/app/projects': typeof AppProjectsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
+  '/app/admin': typeof AppAdminRoute
+  '/app/builder': typeof AppBuilderRoute
+  '/app/calendar': typeof AppCalendarRoute
+  '/app/client': typeof AppClientRoute
   '/app/crm': typeof AppCrmRoute
+  '/app/gallery': typeof AppGalleryRoute
+  '/app/login': typeof AppLoginRoute
+  '/app/projects': typeof AppProjectsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/app' | '/app/crm'
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/app/admin'
+    | '/app/builder'
+    | '/app/calendar'
+    | '/app/client'
+    | '/app/crm'
+    | '/app/gallery'
+    | '/app/login'
+    | '/app/projects'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app' | '/app/crm'
-  id: '__root__' | '/' | '/app' | '/app/crm'
+  to:
+    | '/'
+    | '/app'
+    | '/app/admin'
+    | '/app/builder'
+    | '/app/calendar'
+    | '/app/client'
+    | '/app/crm'
+    | '/app/gallery'
+    | '/app/login'
+    | '/app/projects'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/app/admin'
+    | '/app/builder'
+    | '/app/calendar'
+    | '/app/client'
+    | '/app/crm'
+    | '/app/gallery'
+    | '/app/login'
+    | '/app/projects'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -74,6 +168,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/projects': {
+      id: '/app/projects'
+      path: '/projects'
+      fullPath: '/app/projects'
+      preLoaderRoute: typeof AppProjectsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/login': {
+      id: '/app/login'
+      path: '/login'
+      fullPath: '/app/login'
+      preLoaderRoute: typeof AppLoginRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/gallery': {
+      id: '/app/gallery'
+      path: '/gallery'
+      fullPath: '/app/gallery'
+      preLoaderRoute: typeof AppGalleryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/crm': {
       id: '/app/crm'
       path: '/crm'
@@ -81,15 +196,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCrmRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/client': {
+      id: '/app/client'
+      path: '/client'
+      fullPath: '/app/client'
+      preLoaderRoute: typeof AppClientRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/calendar': {
+      id: '/app/calendar'
+      path: '/calendar'
+      fullPath: '/app/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/builder': {
+      id: '/app/builder'
+      path: '/builder'
+      fullPath: '/app/builder'
+      preLoaderRoute: typeof AppBuilderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin': {
+      id: '/app/admin'
+      path: '/admin'
+      fullPath: '/app/admin'
+      preLoaderRoute: typeof AppAdminRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppAdminRoute: typeof AppAdminRoute
+  AppBuilderRoute: typeof AppBuilderRoute
+  AppCalendarRoute: typeof AppCalendarRoute
+  AppClientRoute: typeof AppClientRoute
   AppCrmRoute: typeof AppCrmRoute
+  AppGalleryRoute: typeof AppGalleryRoute
+  AppLoginRoute: typeof AppLoginRoute
+  AppProjectsRoute: typeof AppProjectsRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAdminRoute: AppAdminRoute,
+  AppBuilderRoute: AppBuilderRoute,
+  AppCalendarRoute: AppCalendarRoute,
+  AppClientRoute: AppClientRoute,
   AppCrmRoute: AppCrmRoute,
+  AppGalleryRoute: AppGalleryRoute,
+  AppLoginRoute: AppLoginRoute,
+  AppProjectsRoute: AppProjectsRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
