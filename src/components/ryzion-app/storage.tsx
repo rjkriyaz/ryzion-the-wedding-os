@@ -3,8 +3,8 @@ import { motion } from "motion/react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Layout } from "./shell";
-import { HardDrive, Cloud, Snowflake, Zap, TrendingDown, Sparkles, Image as ImageIcon, FileVideo, FileArchive, ArrowRightLeft, Shield, Wand2, Link2, Loader2 } from "lucide-react";
-import { listStorageOverview, issueSignedUrl, retierAsset } from "@/lib/storage.functions";
+import { HardDrive, Cloud, Snowflake, Zap, TrendingDown, Sparkles, Image as ImageIcon, FileVideo, FileArchive, ArrowRightLeft, Shield, Wand2, Link2, Loader2, Wand } from "lucide-react";
+import { listStorageOverview, issueSignedUrl, retierAsset, enqueuePipeline } from "@/lib/storage.functions";
 
 const tierMeta: Record<string, { label: string; tint: string; icon: any; desc: string }> = {
   hot: { label: "Hot · R2", tint: "from-rose-400 to-orange-300", icon: Zap, desc: "Active projects" },
