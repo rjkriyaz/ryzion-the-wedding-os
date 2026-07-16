@@ -169,18 +169,25 @@ export function StoragePage() {
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-1">
-                          <span title="Thumbnail" className={`h-1.5 w-1.5 rounded-full ${a.thumb_status === "ready" ? "bg-emerald-400" : a.thumb_status === "failed" ? "bg-rose-400" : "bg-white/30"}`} />
-                          <span title="WebP" className={`h-1.5 w-1.5 rounded-full ${a.avif_status === "ready" ? "bg-emerald-400" : "bg-white/30"}`} />
-                          <span title="AVIF" className={`h-1.5 w-1.5 rounded-full ${a.avif_status === "ready" ? "bg-emerald-400" : "bg-white/30"}`} />
-                          <span className="ml-1 text-[10px] text-white/40">{a.thumb_status}</span>
+                          <span title="Thumbnail" className={`h-1.5 w-1.5 rounded-full ${a.thumb_status === "ready" ? "bg-emerald-400" : a.thumb_status === "failed" ? "bg-rose-400" : a.thumb_status === "queued" ? "bg-amber-300" : "bg-white/30"}`} />
+                          <span title="WebP" className={`h-1.5 w-1.5 rounded-full ${a.webp_status === "ready" ? "bg-emerald-400" : a.webp_status === "queued" ? "bg-amber-300" : "bg-white/30"}`} />
+                          <span title="AVIF" className={`h-1.5 w-1.5 rounded-full ${a.avif_status === "ready" ? "bg-emerald-400" : a.avif_status === "queued" ? "bg-amber-300" : "bg-white/30"}`} />
+                          <span className="ml-1 text-[10px] text-white/40">
+                            {a.thumb_status === "ready" && a.webp_status === "ready" && a.avif_status === "ready" ? "ready" : a.thumb_status}
+                          </span>
                         </div>
                       </td>
                       <td className="px-5 py-3 text-right">
                         <div className="inline-flex items-center gap-1">
                           <button
-                            onClick={() => signMut.mutate(a.id)}
+                            onClick={() => signMut.mutate({ assetId: a.id, variant: "original" })}
                             className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px] hover:bg-white/10"
                           ><Link2 className="h-3 w-3" />Sign</button>
+                          <button
+                            disabled={encodeMut.isPending}
+                            onClick={() => encodeMut.mutate(a.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px] hover:bg-white/10 disabled:opacity-50"
+                          ><Wand className="h-3 w-3" />Encode</button>
                           <button
                             onClick={() => retierMut.mutate({ assetId: a.id, toTier: nextTier })}
                             className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px] hover:bg-white/10"
