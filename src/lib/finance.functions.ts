@@ -121,8 +121,9 @@ export const updateInvoiceStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string; status: Invoice["status"] }) => d)
   .handler(async ({ data, context }) => {
-    const patch: Record<string, unknown> = { status: data.status };
-    if (data.status === "paid") patch.paid_at = new Date().toISOString();
+    const patch = data.status === "paid"
+      ? { status: data.status, paid_at: new Date().toISOString() }
+      : { status: data.status };
     const { error } = await context.supabase.from("invoices").update(patch).eq("id", data.id).eq("owner_id", context.userId);
     if (error) throw new Error(error.message);
     return { ok: true };
