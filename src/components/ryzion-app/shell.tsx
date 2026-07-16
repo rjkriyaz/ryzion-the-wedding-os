@@ -12,7 +12,6 @@ import {
 
 import { supabase } from "@/integrations/supabase/client";
 import {
-  LayoutDashboard,
   Users,
   Briefcase,
   Calendar,
