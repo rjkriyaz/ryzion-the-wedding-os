@@ -13,6 +13,7 @@ const COMPANY_TYPES = [
 ] as const;
 
 const ROLES = ["admin", "staff", "photographer", "vendor"] as const;
+const PLANS = ["starter", "pro", "business"] as const;
 
 const completeInput = z.object({
   studio: z.string().min(2).max(120),
@@ -20,6 +21,10 @@ const completeInput = z.object({
   company_type: z.enum(COMPANY_TYPES),
   role: z.enum(ROLES),
   categories: z.array(z.string().min(1).max(60)).max(20),
+  team_size: z.number().int().min(1).max(500),
+  weddings_per_month: z.number().int().min(0).max(500),
+  disabled_modules: z.array(z.string().min(1).max(60)).max(50),
+  recommended_plan: z.enum(PLANS),
 });
 
 /** Preset stages per company type. Keeps 6-column shape; renames + colors. */
@@ -54,7 +59,9 @@ export const getOnboardingStatus = createServerFn({ method: "GET" })
     const [{ data: profile }, { data: roles }] = await Promise.all([
       supabase
         .from("profiles")
-        .select("full_name,email,studio,company_type,categories,onboarded_at")
+        .select(
+          "full_name,email,studio,company_type,categories,onboarded_at,team_size,weddings_per_month,disabled_modules,recommended_plan"
+        )
         .eq("id", userId)
         .maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", userId),
@@ -80,6 +87,10 @@ export const completeOnboarding = createServerFn({ method: "POST" })
         studio: data.studio,
         company_type: data.company_type,
         categories: data.categories,
+        team_size: data.team_size,
+        weddings_per_month: data.weddings_per_month,
+        disabled_modules: data.disabled_modules,
+        recommended_plan: data.recommended_plan,
         onboarded_at: new Date().toISOString(),
       })
       .eq("id", userId);
@@ -89,7 +100,6 @@ export const completeOnboarding = createServerFn({ method: "POST" })
     const safeRole = ROLES.includes(data.role as (typeof ROLES)[number])
       ? data.role
       : "staff";
-    // Clean existing non-superadmin rows to keep single-role invariant
     await supabase
       .from("user_roles")
       .delete()
