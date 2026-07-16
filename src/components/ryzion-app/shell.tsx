@@ -126,31 +126,34 @@ export function Layout({
 
 
   return (
-    <div className={dark ? "dark" : ""}>
-      <div className="min-h-screen bg-[#0a0a0b] text-white/90 dark:bg-[#0a0a0b] antialiased selection:bg-[#5B7FFF]/30">
-        <div className="pointer-events-none fixed inset-0 opacity-70">
-          <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-[radial-gradient(closest-side,rgba(91,127,255,0.18),transparent)]" />
-          <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,rgba(168,85,247,0.14),transparent)]" />
-        </div>
-
-        <div className="relative flex">
-          <Sidebar activePath={activePath} />
-          <div className="flex-1 min-w-0 flex flex-col">
-            <Topbar
-              onCmd={() => setCmdOpen(true)}
-              dark={dark}
-              setDark={setDark}
-              breadcrumb={breadcrumb}
-            />
-            <main className="flex-1 px-6 sm:px-8 pb-24">{children}</main>
+    <OperatorThemeScope>
+      <div className={dark ? "dark" : ""}>
+        <div className="min-h-screen bg-[var(--op-bg)] text-[var(--op-fg)] antialiased selection:bg-[color-mix(in_oklab,var(--op-brand)_35%,transparent)]">
+          <div className="pointer-events-none fixed inset-0 opacity-70">
+            <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--op-brand)_22%,transparent),transparent)]" />
+            <div className="absolute top-1/3 -right-40 h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--op-brand-2)_18%,transparent),transparent)]" />
           </div>
-        </div>
 
-        <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+          <div className="relative flex">
+            <Sidebar activePath={activePath} />
+            <div className="flex-1 min-w-0 flex flex-col">
+              <Topbar
+                onCmd={() => setCmdOpen(true)}
+                dark={dark}
+                setDark={setDark}
+                breadcrumb={breadcrumb}
+              />
+              <main className="flex-1 px-6 sm:px-8 pb-24">{children}</main>
+            </div>
+          </div>
+
+          <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+        </div>
       </div>
-    </div>
+    </OperatorThemeScope>
   );
 }
+
 
 export function AppShell() {
   return (
