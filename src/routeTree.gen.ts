@@ -18,6 +18,7 @@ import { Route as AppTasksRouteImport } from './routes/app.tasks'
 import { Route as AppStorageRouteImport } from './routes/app.storage'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppProjectsRouteImport } from './routes/app.projects'
+import { Route as AppOnboardingRouteImport } from './routes/app.onboarding'
 import { Route as AppMarketplaceRouteImport } from './routes/app.marketplace'
 import { Route as AppLoginRouteImport } from './routes/app.login'
 import { Route as AppInvitesRouteImport } from './routes/app.invites'
@@ -76,6 +77,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
 const AppProjectsRoute = AppProjectsRouteImport.update({
   id: '/app/projects',
   path: '/app/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppOnboardingRoute = AppOnboardingRouteImport.update({
+  id: '/app/onboarding',
+  path: '/app/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppMarketplaceRoute = AppMarketplaceRouteImport.update({
@@ -165,6 +171,7 @@ export interface FileRoutesByFullPath {
   '/app/invites': typeof AppInvitesRoute
   '/app/login': typeof AppLoginRoute
   '/app/marketplace': typeof AppMarketplaceRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/projects': typeof AppProjectsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/storage': typeof AppStorageRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/app/invites': typeof AppInvitesRoute
   '/app/login': typeof AppLoginRoute
   '/app/marketplace': typeof AppMarketplaceRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/projects': typeof AppProjectsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/storage': typeof AppStorageRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/app/invites': typeof AppInvitesRoute
   '/app/login': typeof AppLoginRoute
   '/app/marketplace': typeof AppMarketplaceRoute
+  '/app/onboarding': typeof AppOnboardingRoute
   '/app/projects': typeof AppProjectsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/storage': typeof AppStorageRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/app/invites'
     | '/app/login'
     | '/app/marketplace'
+    | '/app/onboarding'
     | '/app/projects'
     | '/app/settings'
     | '/app/storage'
@@ -268,6 +278,7 @@ export interface FileRouteTypes {
     | '/app/invites'
     | '/app/login'
     | '/app/marketplace'
+    | '/app/onboarding'
     | '/app/projects'
     | '/app/settings'
     | '/app/storage'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/app/invites'
     | '/app/login'
     | '/app/marketplace'
+    | '/app/onboarding'
     | '/app/projects'
     | '/app/settings'
     | '/app/storage'
@@ -319,6 +331,7 @@ export interface RootRouteChildren {
   AppInvitesRoute: typeof AppInvitesRoute
   AppLoginRoute: typeof AppLoginRoute
   AppMarketplaceRoute: typeof AppMarketplaceRoute
+  AppOnboardingRoute: typeof AppOnboardingRoute
   AppProjectsRoute: typeof AppProjectsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStorageRoute: typeof AppStorageRoute
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       path: '/app/projects'
       fullPath: '/app/projects'
       preLoaderRoute: typeof AppProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/onboarding': {
+      id: '/app/onboarding'
+      path: '/app/onboarding'
+      fullPath: '/app/onboarding'
+      preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/marketplace': {
@@ -511,6 +531,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppInvitesRoute: AppInvitesRoute,
   AppLoginRoute: AppLoginRoute,
   AppMarketplaceRoute: AppMarketplaceRoute,
+  AppOnboardingRoute: AppOnboardingRoute,
   AppProjectsRoute: AppProjectsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStorageRoute: AppStorageRoute,

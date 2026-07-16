@@ -593,26 +593,35 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          categories: Json
+          company_type: string | null
           created_at: string
           email: string
           full_name: string | null
           id: string
+          onboarded_at: string | null
           studio: string | null
         }
         Insert: {
           avatar_url?: string | null
+          categories?: Json
+          company_type?: string | null
           created_at?: string
           email: string
           full_name?: string | null
           id: string
+          onboarded_at?: string | null
           studio?: string | null
         }
         Update: {
           avatar_url?: string | null
+          categories?: Json
+          company_type?: string | null
           created_at?: string
           email?: string
           full_name?: string | null
           id?: string
+          onboarded_at?: string | null
           studio?: string | null
         }
         Relationships: []
