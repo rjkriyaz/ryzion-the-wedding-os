@@ -172,77 +172,204 @@ export function AppShell() {
   );
 }
 
-/* ---------- Sidebar ---------- */
+/* ---------- Sidebar (Wedding OS module registry) ---------- */
 function Sidebar({ activePath }: { activePath: string }) {
+  const { grouped, businessType, setBusinessType, disabled, toggleModule, role } = useModuleRegistry();
+  const [btOpen, setBtOpen] = useState(false);
+  const [modOpen, setModOpen] = useState(false);
+  const [q, setQ] = useState("");
+
+  const activeBt = BUSINESS_TYPES.find((b) => b.id === businessType) ?? BUSINESS_TYPES[0];
+
+  const filteredGrouped = useMemo(() => {
+    if (!q.trim()) return grouped;
+    const needle = q.toLowerCase();
+    return grouped
+      .map((g) => ({ ...g, items: g.items.filter((m) => m.label.toLowerCase().includes(needle)) }))
+      .filter((g) => g.items.length > 0);
+  }, [grouped, q]);
+
+  // Modules the current role can see, for the toggle drawer.
+  const toggleable = useMemo(
+    () => MODULES.filter((m) => role && m.roles.includes(role) && !m.core),
+    [role],
+  );
+
   return (
-    <aside className="hidden lg:flex sticky top-0 h-screen w-[248px] shrink-0 flex-col border-r border-[var(--op-line)] bg-white/[0.02] backdrop-blur-xl">
-      <div className="px-5 pt-5 pb-4 flex items-center gap-2">
-        <div className="relative h-8 w-8 rounded-xl bg-black flex items-center justify-center overflow-hidden ring-1 ring-white/10">
-          <div className="absolute inset-0 bg-[conic-gradient(from_180deg_at_50%_50%,var(--op-brand)_0deg,#a855f7_180deg,var(--op-brand)_360deg)] opacity-60 blur-sm" />
-          <span className="relative text-white text-[14px] font-black tracking-tighter">R</span>
+    <aside className="hidden lg:flex sticky top-0 h-screen w-[256px] shrink-0 flex-col border-r border-[var(--op-line)] bg-white/[0.02] backdrop-blur-xl">
+      {/* Brand + business type switcher */}
+      <div className="px-4 pt-5 pb-3">
+        <div className="flex items-center gap-2">
+          <div className="relative h-8 w-8 rounded-xl bg-black flex items-center justify-center overflow-hidden ring-1 ring-white/10">
+            <div className="absolute inset-0 bg-[conic-gradient(from_180deg_at_50%_50%,var(--op-brand)_0deg,#a855f7_180deg,var(--op-brand)_360deg)] opacity-60 blur-sm" />
+            <span className="relative text-white text-[14px] font-black tracking-tighter">R</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-[13.5px] font-semibold tracking-tight truncate">Ryzion Studio</div>
+            <div className="text-[10.5px] text-white/40 uppercase tracking-widest truncate">{role ?? "…"}</div>
+          </div>
         </div>
-        <div className="min-w-0">
-          <div className="text-[13.5px] font-semibold tracking-tight">Ryzion Studio</div>
-          <div className="text-[11px] text-white/40">Aperture Weddings</div>
-        </div>
-        <button className="ml-auto h-7 w-7 grid place-items-center rounded-lg hover:bg-white/5 text-white/50">
-          <ChevronDown className="h-3.5 w-3.5" />
+
+        {/* Business type pill */}
+        <button
+          onClick={() => setBtOpen((v) => !v)}
+          className="mt-3 w-full flex items-center gap-2 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] px-2.5 py-2 text-[12px] hover:bg-white/[0.06] transition"
+        >
+          <activeBt.icon className="h-3.5 w-3.5 text-[#a3b8ff]" />
+          <span className="text-white/85 tracking-tight">{activeBt.label}</span>
+          <span className="ml-auto text-[10px] text-white/40">Wedding OS</span>
+          <ChevronDown className={`h-3 w-3 text-white/40 transition ${btOpen ? "rotate-180" : ""}`} />
         </button>
+
+        <AnimatePresence>
+          {btOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              className="mt-2 rounded-xl border border-[var(--op-line-strong)] bg-[var(--op-panel)]/95 p-1 backdrop-blur-xl"
+            >
+              {BUSINESS_TYPES.map((b) => {
+                const active = b.id === businessType;
+                return (
+                  <button
+                    key={b.id}
+                    onClick={() => { setBusinessType(b.id as BusinessType); setBtOpen(false); }}
+                    className={`w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] text-left transition ${
+                      active ? "bg-white/[0.08] text-white" : "text-white/65 hover:bg-white/[0.05] hover:text-white"
+                    }`}
+                  >
+                    <b.icon className="h-3.5 w-3.5" />
+                    <span className="tracking-tight">{b.label}</span>
+                    {active && <Circle className="ml-auto h-2 w-2 fill-[var(--op-brand)] text-[var(--op-brand)]" />}
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
+      {/* Module search */}
       <div className="px-3">
-        <button className="w-full flex items-center gap-2 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] px-3 py-2 text-[13px] text-white/50 hover:text-white/80 hover:bg-white/[0.06] transition">
-          <Search className="h-3.5 w-3.5" />
-          <span>Search…</span>
-          <span className="ml-auto flex items-center gap-1 text-[10.5px] text-white/40">
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5">⌘</kbd>
-            <kbd className="rounded bg-white/10 px-1.5 py-0.5">K</kbd>
-          </span>
-        </button>
+        <div className="flex items-center gap-2 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] px-3 py-1.5">
+          <Search className="h-3.5 w-3.5 text-white/40" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Filter modules…"
+            className="flex-1 bg-transparent text-[12.5px] text-white/85 placeholder:text-white/35 outline-none"
+          />
+        </div>
       </div>
 
-      <nav className="mt-4 px-2 space-y-0.5 overflow-y-auto">
-        {nav.map((item) => (
-          <a
-            key={item.label}
-            href={item.href}
-            className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition ${
-              activePath === item.href
-                ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
-                : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
-            }`}
-          >
-            <item.icon className="h-4 w-4" />
-            <span className="tracking-tight">{item.label}</span>
-            {item.label === "CRM" && (
-              <span className="ml-auto rounded-full bg-[var(--op-brand)]/15 text-[#a3b8ff] text-[10px] px-1.5 py-0.5">
-                12
-              </span>
-            )}
-          </a>
+      {/* Grouped nav */}
+      <nav className="mt-3 px-2 flex-1 overflow-y-auto space-y-3 pb-3">
+        {filteredGrouped.map((group) => (
+          <div key={group.section}>
+            <div className="px-2 pt-1 pb-1 text-[10px] uppercase tracking-[0.18em] text-white/35">
+              {group.section}
+            </div>
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const isActive = activePath === item.href;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    className={`group flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] transition ${
+                      isActive
+                        ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+                        : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
+                    }`}
+                  >
+                    <item.icon className="h-4 w-4" />
+                    <span className="tracking-tight">{item.label}</span>
+                    {item.badge && (
+                      <span className="ml-auto rounded-full bg-[var(--op-brand)]/15 text-[#a3b8ff] text-[10px] px-1.5 py-0.5">
+                        {item.badge}
+                      </span>
+                    )}
+                  </a>
+                );
+              })}
+            </div>
+          </div>
         ))}
+        {filteredGrouped.length === 0 && (
+          <div className="px-3 py-6 text-center text-[11.5px] text-white/40">
+            No modules match "{q}".
+          </div>
+        )}
       </nav>
 
-      <div className="mt-auto p-3">
-        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/15 via-transparent to-[#a855f7]/10 p-4">
+      {/* Modules manager */}
+      <div className="border-t border-[var(--op-line)] p-3 space-y-2">
+        <button
+          onClick={() => setModOpen((v) => !v)}
+          className="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] text-white/70 hover:bg-white/5 hover:text-white transition"
+        >
+          <Zap className="h-3.5 w-3.5" />
+          <span className="tracking-tight">Manage modules</span>
+          <span className="ml-auto text-[10px] text-white/40">
+            {MODULES.length - disabled.size}/{MODULES.length}
+          </span>
+        </button>
+
+        <AnimatePresence>
+          {modOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden rounded-xl border border-[var(--op-line-strong)] bg-[var(--op-panel)]/80"
+            >
+              <div className="max-h-64 overflow-y-auto p-1">
+                {toggleable.length === 0 && (
+                  <div className="px-3 py-4 text-[11px] text-white/40">No optional modules for this role.</div>
+                )}
+                {toggleable.map((m) => {
+                  const on = !disabled.has(m.id);
+                  return (
+                    <button
+                      key={m.id}
+                      onClick={() => toggleModule(m.id)}
+                      className="w-full flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] text-left hover:bg-white/5 transition"
+                    >
+                      <m.icon className={`h-3.5 w-3.5 ${on ? "text-[#a3b8ff]" : "text-white/30"}`} />
+                      <span className={`tracking-tight ${on ? "text-white/90" : "text-white/45"}`}>{m.label}</span>
+                      <span
+                        aria-hidden
+                        className={`ml-auto h-4 w-7 rounded-full relative transition ${
+                          on ? "bg-[var(--op-brand)]" : "bg-white/10"
+                        }`}
+                      >
+                        <span
+                          className={`absolute top-0.5 h-3 w-3 rounded-full bg-white transition-all ${
+                            on ? "left-3.5" : "left-0.5"
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/15 via-transparent to-[#a855f7]/10 p-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#a3b8ff]" />
-            <span className="text-[12px] font-medium">Ryzion AI Pro</span>
+            <Sparkles className="h-3.5 w-3.5 text-[#a3b8ff]" />
+            <span className="text-[11.5px] font-medium">Ryzion AI Pro</span>
           </div>
-          <p className="mt-1.5 text-[11.5px] text-white/50 leading-relaxed">
+          <p className="mt-1 text-[10.5px] text-white/50 leading-relaxed">
             Unlock unlimited AI culling, chat, and forecasting.
           </p>
-          <button className="mt-3 w-full rounded-lg bg-white text-black text-[12px] font-medium py-1.5 hover:bg-white/90 transition">
+          <button className="mt-2 w-full rounded-lg bg-white text-black text-[11.5px] font-medium py-1.5 hover:bg-white/90 transition">
             Upgrade
           </button>
         </div>
-        <a
-          href="/studio/settings"
-          className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-white/60 hover:bg-white/[0.04] hover:text-white/90"
-        >
-          <Settings className="h-4 w-4" />
-          Settings
-        </a>
       </div>
     </aside>
   );
