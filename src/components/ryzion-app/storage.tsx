@@ -30,6 +30,7 @@ export function StoragePage() {
   const list = useServerFn(listStorageOverview);
   const sign = useServerFn(issueSignedUrl);
   const retier = useServerFn(retierAsset);
+  const encode = useServerFn(enqueuePipeline);
   const qc = useQueryClient();
   const [flash, setFlash] = useState<string | null>(null);
 
@@ -40,16 +41,25 @@ export function StoragePage() {
   });
 
   const signMut = useMutation({
-    mutationFn: (assetId: string) => sign({ data: { assetId, ttl: 3600 } }),
+    mutationFn: (v: { assetId: string; variant: "original" | "thumb" | "webp" | "avif" }) =>
+      sign({ data: { assetId: v.assetId, ttl: 3600, variant: v.variant } }),
     onSuccess: (r) => {
       navigator.clipboard?.writeText(r.url).catch(() => {});
-      setFlash("Signed URL copied · expires " + new Date(r.expiresAt).toLocaleTimeString());
-      setTimeout(() => setFlash(null), 3000);
+      setFlash(`${r.variant} URL copied · ${r.provider} · expires ${new Date(r.expiresAt).toLocaleTimeString()}`);
+      setTimeout(() => setFlash(null), 3500);
     },
   });
   const retierMut = useMutation({
     mutationFn: (v: { assetId: string; toTier: "hot" | "warm" | "cold" }) => retier({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["storage-overview"] }),
+  });
+  const encodeMut = useMutation({
+    mutationFn: (assetId: string) => encode({ data: { assetId } }),
+    onSuccess: (r) => {
+      setFlash(`Pipeline queued · thumb + webp + avif ready`);
+      setTimeout(() => setFlash(null), 3000);
+      qc.invalidateQueries({ queryKey: ["storage-overview"] });
+    },
   });
 
   const buckets = data?.buckets ?? [];
