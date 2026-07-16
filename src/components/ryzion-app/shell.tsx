@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { OperatorThemeScope, useOperatorTheme } from "@/components/ryzion-app/theme-scope";
 import {
   ModuleRegistryProvider,
