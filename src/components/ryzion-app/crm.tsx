@@ -1,70 +1,158 @@
-import { useState } from "react";
-import { motion } from "motion/react";
+import { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Plus,
-  Filter,
   LayoutGrid,
   List,
   Search,
-  MoreHorizontal,
-  Phone,
-  Mail,
-  MessageCircle,
-  Calendar as CalIcon,
-  MapPin,
   IndianRupee,
-  Sparkles,
+  MapPin,
+  Calendar as CalIcon,
   X,
+  Sparkles,
+  Heart,
+  Trash2,
   ChevronRight,
-  Star,
-  TrendingUp,
 } from "lucide-react";
-import { Layout } from "@/components/ryzion-app/shell";
+import {
+  createLead,
+  deleteLead,
+  getCrmBoard,
+  moveLead,
+  updateLead,
+} from "@/lib/crm.functions";
 
-type Deal = {
+type Stage = {
   id: string;
   name: string;
-  partner?: string;
-  stage: "new" | "qualified" | "proposal" | "won" | "lost";
-  value: number;
-  eventDate: string;
-  city: string;
-  source: string;
+  color: string;
+  position: number;
+  is_won: boolean;
+  is_lost: boolean;
+};
+type Lead = {
+  id: string;
+  couple_name: string;
+  contact_email: string | null;
+  contact_phone: string | null;
+  city: string | null;
+  event_type: string | null;
+  wedding_date: string | null;
+  budget_amount: number | null;
+  currency: string;
+  source: string | null;
+  notes: string | null;
   score: number;
-  owner: string;
-  updated: string;
-  tags: string[];
+  stage_id: string;
+  position: number;
+  status: string;
+  updated_at: string;
 };
 
-const deals: Deal[] = [
-  { id: "L-1042", name: "Priya × Arjun", stage: "new", value: 320000, eventDate: "Nov 22", city: "Bangalore", source: "Instagram", score: 78, owner: "RK", updated: "12m", tags: ["Wedding", "3-day"] },
-  { id: "L-1041", name: "Meera Reception", stage: "new", value: 145000, eventDate: "Aug 10", city: "Chennai", source: "Referral", score: 62, owner: "AV", updated: "1h", tags: ["Reception"] },
-  { id: "L-1040", name: "Rohan Sangeet", stage: "new", value: 95000, eventDate: "Feb 14", city: "Mumbai", source: "Website", score: 55, owner: "RK", updated: "2h", tags: ["Sangeet"] },
-  { id: "L-1039", name: "Kavya × Rahul", stage: "qualified", value: 480000, eventDate: "Dec 3", city: "Goa", source: "Referral", score: 88, owner: "RK", updated: "30m", tags: ["Destination", "4-day"] },
-  { id: "L-1038", name: "Ananya Haldi", stage: "qualified", value: 165000, eventDate: "Oct 5", city: "Delhi", source: "Instagram", score: 71, owner: "PS", updated: "3h", tags: ["Haldi"] },
-  { id: "L-1037", name: "Nisha × Vikram", stage: "proposal", value: 620000, eventDate: "Jan 18", city: "Udaipur", source: "Referral", score: 92, owner: "RK", updated: "5h", tags: ["Destination", "5-day"] },
-  { id: "L-1036", name: "Divya Engagement", stage: "proposal", value: 210000, eventDate: "Sep 20", city: "Hyderabad", source: "Website", score: 74, owner: "AV", updated: "1d", tags: ["Engagement"] },
-  { id: "L-1035", name: "Aditya × Sara", stage: "proposal", value: 380000, eventDate: "Mar 8", city: "Pune", source: "Instagram", score: 81, owner: "PS", updated: "2d", tags: ["Wedding"] },
-  { id: "L-1034", name: "Neha Reception", stage: "won", value: 240000, eventDate: "Jul 19", city: "Bangalore", source: "Referral", score: 95, owner: "RK", updated: "6h", tags: ["Reception"] },
-  { id: "L-1033", name: "Kavya Sangeet", stage: "won", value: 175000, eventDate: "Jul 18", city: "Goa", source: "Referral", score: 90, owner: "AV", updated: "1d", tags: ["Sangeet"] },
-];
+function daysUntil(date: string | null): number | null {
+  if (!date) return null;
+  const diff = new Date(date + "T00:00:00").getTime() - Date.now();
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
 
-const stages = [
-  { key: "new", label: "New", tone: "from-white/8" },
-  { key: "qualified", label: "Qualified", tone: "from-[var(--op-brand)]/25" },
-  { key: "proposal", label: "Proposal", tone: "from-[#a855f7]/25" },
-  { key: "won", label: "Won", tone: "from-emerald-500/25" },
-] as const;
+function fmtBudget(n: number | null | undefined) {
+  if (!n) return "—";
+  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
+  return `₹${(n / 1000).toFixed(0)}K`;
+}
 
 export function CRMContent() {
+  const qc = useQueryClient();
+  const board = useServerFn(getCrmBoard);
+  const create = useServerFn(createLead);
+  const move = useServerFn(moveLead);
+  const patch = useServerFn(updateLead);
+  const remove = useServerFn(deleteLead);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["crm-board"],
+    queryFn: () => board(),
+  });
+
   const [view, setView] = useState<"kanban" | "list">("kanban");
-  const [selected, setSelected] = useState<Deal | null>(null);
-  const totalValue = deals.reduce((s, d) => s + d.value, 0);
-  const wonValue = deals.filter((d) => d.stage === "won").reduce((s, d) => s + d.value, 0);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Lead | null>(null);
+  const [creating, setCreating] = useState(false);
+
+  const stages: Stage[] = data?.stages ?? [];
+  const allLeads: Lead[] = data?.leads ?? [];
+  const leads = useMemo(
+    () =>
+      query
+        ? allLeads.filter((l) =>
+            l.couple_name.toLowerCase().includes(query.toLowerCase()),
+          )
+        : allLeads,
+    [allLeads, query],
+  );
+
+  const totalValue = leads.reduce((s, l) => s + (l.budget_amount ?? 0), 0);
+  const wonValue = leads
+    .filter((l) => stages.find((s) => s.id === l.stage_id)?.is_won)
+    .reduce((s, l) => s + (l.budget_amount ?? 0), 0);
+
+  const moveMut = useMutation({
+    mutationFn: async (v: { lead_id: string; stage_id: string; position: number }) =>
+      move({ data: v }),
+    onMutate: async (v) => {
+      await qc.cancelQueries({ queryKey: ["crm-board"] });
+      const prev = qc.getQueryData<any>(["crm-board"]);
+      qc.setQueryData<any>(["crm-board"], (old: any) => {
+        if (!old) return old;
+        return {
+          ...old,
+          leads: old.leads.map((l: Lead) =>
+            l.id === v.lead_id
+              ? { ...l, stage_id: v.stage_id, position: v.position }
+              : l,
+          ),
+        };
+      });
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(["crm-board"], ctx.prev),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["crm-board"] }),
+  });
+
+  const createMut = useMutation({
+    mutationFn: async (v: any) => create({ data: v }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["crm-board"] });
+      setCreating(false);
+    },
+  });
+
+  const patchMut = useMutation({
+    mutationFn: async (v: any) => patch({ data: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["crm-board"] }),
+  });
+
+  const removeMut = useMutation({
+    mutationFn: async (id: string) => remove({ data: { id } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["crm-board"] });
+      setSelected(null);
+    },
+  });
+
+  const handleDrop = (stageId: string) => (e: React.DragEvent) => {
+    e.preventDefault();
+    const leadId = e.dataTransfer.getData("text/lead-id");
+    if (!leadId) return;
+    const stageLeads = allLeads.filter((l) => l.stage_id === stageId);
+    const nextPos = stageLeads.length;
+    moveMut.mutate({ lead_id: leadId, stage_id: stageId, position: nextPos });
+  };
 
   return (
     <div className="mx-auto max-w-[1400px] pt-8">
-      {/* Header */}
       <div className="flex items-end justify-between gap-6 flex-wrap">
         <div>
           <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">CRM</p>
@@ -72,9 +160,13 @@ export function CRMContent() {
             Pipeline
           </h1>
           <p className="mt-1.5 text-[13.5px] text-white/50">
-            <span className="text-white">{deals.length} leads</span> ·{" "}
+            <span className="text-white">{leads.length} leads</span> ·{" "}
             <span className="text-white">₹{(totalValue / 100000).toFixed(1)}L</span> in
-            pipeline · <span className="text-emerald-400">₹{(wonValue / 100000).toFixed(1)}L</span> won
+            pipeline ·{" "}
+            <span className="text-emerald-400">
+              ₹{(wonValue / 100000).toFixed(1)}L
+            </span>{" "}
+            booked
           </p>
         </div>
 
@@ -83,7 +175,9 @@ export function CRMContent() {
             <button
               onClick={() => setView("kanban")}
               className={`h-7 px-2.5 flex items-center gap-1 text-[11.5px] rounded ${
-                view === "kanban" ? "bg-white/10 text-white" : "text-white/50 hover:text-white"
+                view === "kanban"
+                  ? "bg-white/10 text-white"
+                  : "text-white/50 hover:text-white"
               }`}
             >
               <LayoutGrid className="h-3 w-3" /> Board
@@ -91,135 +185,241 @@ export function CRMContent() {
             <button
               onClick={() => setView("list")}
               className={`h-7 px-2.5 flex items-center gap-1 text-[11.5px] rounded ${
-                view === "list" ? "bg-white/10 text-white" : "text-white/50 hover:text-white"
+                view === "list"
+                  ? "bg-white/10 text-white"
+                  : "text-white/50 hover:text-white"
               }`}
             >
               <List className="h-3 w-3" /> List
             </button>
           </div>
-          <button className="h-8 px-3 flex items-center gap-1.5 rounded-lg border border-[var(--op-line-strong)] bg-white/[0.03] text-[12.5px] text-white/80 hover:bg-white/[0.06]">
-            <Filter className="h-3.5 w-3.5" /> Filters
-          </button>
-          <button className="h-8 flex items-center gap-1.5 rounded-lg bg-white text-black text-[12.5px] font-medium px-3 hover:bg-white/90">
+          <div className="relative">
+            <Search className="h-3 w-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search leads…"
+              className="h-8 pl-7 pr-2 rounded-md bg-white/[0.04] border border-[var(--op-line-strong)] text-[12px] placeholder:text-white/30 outline-none focus:border-white/20 w-52"
+            />
+          </div>
+          <button
+            onClick={() => setCreating(true)}
+            className="h-8 flex items-center gap-1.5 rounded-lg bg-white text-black text-[12.5px] font-medium px-3 hover:bg-white/90"
+          >
             <Plus className="h-3.5 w-3.5" /> New lead
           </button>
         </div>
       </div>
 
-      {/* Saved views tabs */}
-      <div className="mt-6 flex items-center gap-1 border-b border-[var(--op-line)]">
-        {["All leads", "My leads", "Hot (score ≥ 80)", "This month", "+ New view"].map(
-          (t, i) => (
-            <button
-              key={t}
-              className={`px-3 py-2.5 text-[12.5px] border-b-2 -mb-px transition ${
-                i === 0
-                  ? "border-white text-white"
-                  : "border-transparent text-white/50 hover:text-white/90"
-              }`}
-            >
-              {t}
-            </button>
-          )
-        )}
-        <div className="ml-auto flex items-center gap-2 pb-2">
-          <div className="relative">
-            <Search className="h-3 w-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-white/40" />
-            <input
-              placeholder="Search leads…"
-              className="h-7 pl-7 pr-2 rounded-md bg-white/[0.04] border border-[var(--op-line-strong)] text-[12px] placeholder:text-white/30 outline-none focus:border-white/20 w-52"
-            />
-          </div>
-        </div>
-      </div>
+      {/* Countdown ribbon */}
+      <CountdownRibbon leads={allLeads} />
 
-      {/* Content */}
       <div className="mt-5">
-        {view === "kanban" ? (
-          <Kanban onSelect={setSelected} />
+        {isLoading ? (
+          <div className="grid grid-cols-6 gap-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-72 rounded-xl border border-[var(--op-line)] bg-white/[0.02] animate-pulse"
+              />
+            ))}
+          </div>
+        ) : view === "kanban" ? (
+          <div
+            className="grid gap-3"
+            style={{ gridTemplateColumns: `repeat(${Math.max(stages.length, 1)}, minmax(0, 1fr))` }}
+          >
+            {stages.map((stage) => {
+              const items = leads
+                .filter((l) => l.stage_id === stage.id)
+                .sort((a, b) => a.position - b.position);
+              const total = items.reduce(
+                (s, l) => s + (l.budget_amount ?? 0),
+                0,
+              );
+              return (
+                <div
+                  key={stage.id}
+                  className="min-w-0"
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDrop(stage.id)}
+                >
+                  <div
+                    className="rounded-t-xl border border-[var(--op-line-strong)] border-b-0 px-3.5 py-2.5 flex items-center justify-between"
+                    style={{
+                      background: `linear-gradient(180deg, ${stage.color}22, transparent)`,
+                    }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ background: stage.color }}
+                      />
+                      <span className="text-[12.5px] font-medium text-white/90">
+                        {stage.name}
+                      </span>
+                      <span className="text-[10.5px] text-white/40 rounded-full bg-white/[0.06] px-1.5 py-0.5">
+                        {items.length}
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-white/50 tabular-nums">
+                      {fmtBudget(total)}
+                    </span>
+                  </div>
+                  <div className="rounded-b-xl border border-[var(--op-line-strong)] bg-white/[0.015] backdrop-blur-xl p-2 space-y-2 min-h-[360px]">
+                    {items.map((l, i) => (
+                      <motion.button
+                        key={l.id}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.24, delay: i * 0.03 }}
+                        draggable
+                        onDragStart={(e: any) =>
+                          e.dataTransfer.setData("text/lead-id", l.id)
+                        }
+                        onClick={() => setSelected(l)}
+                        className="group w-full text-left rounded-xl border border-[var(--op-line)] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/15 transition p-3 cursor-grab active:cursor-grabbing"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-[13px] font-medium text-white/95 truncate">
+                              {l.couple_name}
+                            </div>
+                            <div className="mt-0.5 text-[10.5px] text-white/40 flex items-center gap-1 truncate">
+                              <MapPin className="h-2.5 w-2.5" />
+                              {l.city ?? "—"} · {l.source ?? "Direct"}
+                            </div>
+                          </div>
+                          <ScorePill score={l.score} />
+                        </div>
+                        <div className="mt-2.5 flex items-center justify-between">
+                          <div className="text-[13.5px] font-semibold tabular-nums flex items-center">
+                            <IndianRupee className="h-3 w-3 text-white/50" />
+                            {fmtBudget(l.budget_amount).replace("₹", "")}
+                          </div>
+                          <CountdownBadge date={l.wedding_date} />
+                        </div>
+                      </motion.button>
+                    ))}
+                    <button
+                      onClick={() => {
+                        setCreating(true);
+                      }}
+                      className="w-full flex items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--op-line-strong)] py-2 text-[11.5px] text-white/40 hover:text-white/70 hover:border-white/20 transition"
+                    >
+                      <Plus className="h-3 w-3" /> Add lead
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         ) : (
-          <DealList onSelect={setSelected} />
+          <LeadTable leads={leads} stages={stages} onSelect={setSelected} />
         )}
       </div>
 
-      {/* Drawer */}
-      {selected && <DealDrawer deal={selected} onClose={() => setSelected(null)} />}
+      <AnimatePresence>
+        {selected && (
+          <LeadDrawer
+            lead={selected}
+            stages={stages}
+            onClose={() => setSelected(null)}
+            onPatch={(v) => patchMut.mutate({ id: selected.id, ...v })}
+            onDelete={() => removeMut.mutate(selected.id)}
+          />
+        )}
+        {creating && (
+          <CreateLeadDialog
+            stages={stages}
+            onClose={() => setCreating(false)}
+            onSubmit={(v) => createMut.mutate(v)}
+            submitting={createMut.isPending}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-/* ---------- Kanban ---------- */
-function Kanban({ onSelect }: { onSelect: (d: Deal) => void }) {
+function ScorePill({ score }: { score: number }) {
+  const tone =
+    score >= 80
+      ? "bg-emerald-400/15 text-emerald-300 border-emerald-400/25"
+      : score >= 60
+        ? "bg-amber-400/15 text-amber-300 border-amber-400/25"
+        : "bg-white/[0.06] text-white/60 border-white/10";
   return (
-    <div className="grid grid-cols-4 gap-4">
-      {stages.map((s) => {
-        const items = deals.filter((d) => d.stage === s.key);
-        const total = items.reduce((sum, d) => sum + d.value, 0);
+    <span className={`text-[10px] tabular-nums px-1.5 py-0.5 rounded-full border ${tone}`}>
+      {score}
+    </span>
+  );
+}
+
+function CountdownBadge({ date }: { date: string | null }) {
+  const d = daysUntil(date);
+  if (d === null) return <span className="text-[10px] text-white/30">no date</span>;
+  const tone =
+    d < 30
+      ? "text-rose-300 bg-rose-400/10"
+      : d < 90
+        ? "text-amber-300 bg-amber-400/10"
+        : "text-white/60 bg-white/[0.05]";
+  return (
+    <span
+      className={`text-[10.5px] px-1.5 py-0.5 rounded-full inline-flex items-center gap-1 ${tone}`}
+    >
+      <CalIcon className="h-2.5 w-2.5" />
+      {d < 0 ? "passed" : `${d}d`}
+    </span>
+  );
+}
+
+function CountdownRibbon({ leads }: { leads: Lead[] }) {
+  const upcoming = useMemo(
+    () =>
+      leads
+        .filter((l) => l.wedding_date && (daysUntil(l.wedding_date) ?? -1) >= 0)
+        .sort(
+          (a, b) =>
+            new Date(a.wedding_date!).getTime() -
+            new Date(b.wedding_date!).getTime(),
+        )
+        .slice(0, 5),
+    [leads],
+  );
+  if (!upcoming.length) return null;
+  return (
+    <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+      {upcoming.map((l) => {
+        const d = daysUntil(l.wedding_date)!;
         return (
-          <div key={s.key} className="min-w-0">
-            <div
-              className={`rounded-t-xl border border-[var(--op-line-strong)] border-b-0 bg-gradient-to-b ${s.tone} to-transparent px-3.5 py-2.5 flex items-center justify-between`}
-            >
-              <div className="flex items-center gap-2">
-                <span className="text-[12.5px] font-medium text-white/90">{s.label}</span>
-                <span className="text-[10.5px] text-white/40 rounded-full bg-white/[0.06] px-1.5 py-0.5">
-                  {items.length}
-                </span>
-              </div>
-              <span className="text-[11px] text-white/50 tabular-nums">
-                ₹{(total / 100000).toFixed(1)}L
-              </span>
+          <div
+            key={l.id}
+            className="shrink-0 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] px-3 py-2 flex items-center gap-2.5 min-w-[220px]"
+          >
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[var(--op-brand)]/40 to-[#a855f7]/40 grid place-items-center">
+              <Heart className="h-3.5 w-3.5 text-rose-300" />
             </div>
-            <div className="rounded-b-xl border border-[var(--op-line-strong)] bg-white/[0.015] backdrop-blur-xl p-2 space-y-2 min-h-[300px]">
-              {items.map((d, i) => (
-                <motion.button
-                  key={d.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: i * 0.04 }}
-                  onClick={() => onSelect(d)}
-                  className="group w-full text-left rounded-xl border border-[var(--op-line)] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/15 transition p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-white/95 truncate">
-                        {d.name}
-                      </div>
-                      <div className="mt-0.5 text-[10.5px] text-white/40 flex items-center gap-1">
-                        <MapPin className="h-2.5 w-2.5" /> {d.city} · {d.source}
-                      </div>
-                    </div>
-                    <ScorePill score={d.score} />
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between">
-                    <div className="text-[13.5px] font-semibold tabular-nums flex items-center">
-                      <IndianRupee className="h-3 w-3 text-white/50" />
-                      {(d.value / 1000).toFixed(0)}K
-                    </div>
-                    <div className="text-[10.5px] text-white/40 flex items-center gap-1">
-                      <CalIcon className="h-2.5 w-2.5" /> {d.eventDate}
-                    </div>
-                  </div>
-                  <div className="mt-2.5 flex items-center justify-between">
-                    <div className="flex gap-1">
-                      {d.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded bg-white/[0.05] text-[9.5px] text-white/60 px-1.5 py-0.5"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="h-5 w-5 rounded-full bg-gradient-to-br from-[var(--op-brand)] to-[#a855f7] text-[9px] font-semibold grid place-items-center">
-                      {d.owner}
-                    </div>
-                  </div>
-                </motion.button>
-              ))}
-              <button className="w-full flex items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--op-line-strong)] py-2 text-[11.5px] text-white/40 hover:text-white/70 hover:border-white/20 transition">
-                <Plus className="h-3 w-3" /> Add lead
-              </button>
+            <div className="min-w-0">
+              <div className="text-[12.5px] font-medium truncate">
+                {l.couple_name}
+              </div>
+              <div className="text-[10.5px] text-white/50">
+                {new Date(l.wedding_date!).toLocaleDateString(undefined, {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </div>
+            </div>
+            <div
+              className={`ml-auto tabular-nums text-[13px] font-semibold ${
+                d < 30 ? "text-rose-300" : d < 90 ? "text-amber-300" : "text-white/80"
+              }`}
+            >
+              {d}d
             </div>
           </div>
         );
@@ -228,70 +428,99 @@ function Kanban({ onSelect }: { onSelect: (d: Deal) => void }) {
   );
 }
 
-/* ---------- List view ---------- */
-function DealList({ onSelect }: { onSelect: (d: Deal) => void }) {
+function LeadTable({
+  leads,
+  stages,
+  onSelect,
+}: {
+  leads: Lead[];
+  stages: Stage[];
+  onSelect: (l: Lead) => void;
+}) {
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.015] backdrop-blur-xl">
       <table className="w-full text-[12.5px]">
         <thead className="bg-white/[0.02]">
           <tr className="text-left text-[10.5px] uppercase tracking-wider text-white/40">
-            <th className="px-4 py-2.5 font-medium">Lead</th>
+            <th className="px-4 py-2.5 font-medium">Couple</th>
             <th className="px-4 py-2.5 font-medium">Stage</th>
-            <th className="px-4 py-2.5 font-medium">Value</th>
-            <th className="px-4 py-2.5 font-medium">Event</th>
+            <th className="px-4 py-2.5 font-medium">Budget</th>
+            <th className="px-4 py-2.5 font-medium">Wedding</th>
             <th className="px-4 py-2.5 font-medium">Score</th>
-            <th className="px-4 py-2.5 font-medium">Owner</th>
-            <th className="px-4 py-2.5 font-medium">Updated</th>
             <th className="px-2 py-2.5" />
           </tr>
         </thead>
         <tbody className="divide-y divide-white/[0.05]">
-          {deals.map((d) => (
-            <tr
-              key={d.id}
-              onClick={() => onSelect(d)}
-              className="cursor-pointer hover:bg-white/[0.03] transition group"
-            >
-              <td className="px-4 py-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-[var(--op-brand)]/40 to-[#a855f7]/40 ring-1 ring-white/10" />
-                  <div>
-                    <div className="text-white/95">{d.name}</div>
-                    <div className="text-[10.5px] text-white/40">
-                      {d.city} · {d.source}
-                    </div>
+          {leads.map((l) => {
+            const stage = stages.find((s) => s.id === l.stage_id);
+            return (
+              <tr
+                key={l.id}
+                onClick={() => onSelect(l)}
+                className="cursor-pointer hover:bg-white/[0.03] transition"
+              >
+                <td className="px-4 py-3">
+                  <div className="text-white/95">{l.couple_name}</div>
+                  <div className="text-[10.5px] text-white/40">
+                    {l.city ?? "—"} · {l.source ?? "Direct"}
                   </div>
-                </div>
-              </td>
-              <td className="px-4 py-3">
-                <StagePill stage={d.stage} />
-              </td>
-              <td className="px-4 py-3 tabular-nums text-white/90">
-                ₹{(d.value / 1000).toFixed(0)}K
-              </td>
-              <td className="px-4 py-3 text-white/70">{d.eventDate}</td>
-              <td className="px-4 py-3">
-                <ScorePill score={d.score} />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-6 w-6 rounded-full bg-gradient-to-br from-[var(--op-brand)] to-[#a855f7] text-[9.5px] font-semibold grid place-items-center">
-                  {d.owner}
-                </div>
-              </td>
-              <td className="px-4 py-3 text-white/50">{d.updated} ago</td>
-              <td className="px-2 py-3 text-right">
-                <ChevronRight className="h-3.5 w-3.5 text-white/30 group-hover:text-white/70 inline" />
+                </td>
+                <td className="px-4 py-3">
+                  <span
+                    className="text-[10.5px] px-1.5 py-0.5 rounded-full inline-flex items-center gap-1 border"
+                    style={{
+                      borderColor: `${stage?.color}55`,
+                      color: stage?.color,
+                      background: `${stage?.color}12`,
+                    }}
+                  >
+                    {stage?.name ?? "—"}
+                  </span>
+                </td>
+                <td className="px-4 py-3 tabular-nums text-white/90">
+                  {fmtBudget(l.budget_amount)}
+                </td>
+                <td className="px-4 py-3">
+                  <CountdownBadge date={l.wedding_date} />
+                </td>
+                <td className="px-4 py-3">
+                  <ScorePill score={l.score} />
+                </td>
+                <td className="px-2 py-3 text-right">
+                  <ChevronRight className="h-3.5 w-3.5 text-white/30 inline" />
+                </td>
+              </tr>
+            );
+          })}
+          {leads.length === 0 && (
+            <tr>
+              <td colSpan={6} className="px-4 py-10 text-center text-white/40 text-[13px]">
+                No leads yet. Click "New lead" to add your first couple.
               </td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
     </div>
   );
 }
 
-/* ---------- Drawer ---------- */
-function DealDrawer({ deal, onClose }: { deal: Deal; onClose: () => void }) {
+function LeadDrawer({
+  lead,
+  stages,
+  onClose,
+  onPatch,
+  onDelete,
+}: {
+  lead: Lead;
+  stages: Stage[];
+  onClose: () => void;
+  onPatch: (v: Partial<Lead>) => void;
+  onDelete: () => void;
+}) {
+  const [notes, setNotes] = useState(lead.notes ?? "");
+  useEffect(() => setNotes(lead.notes ?? ""), [lead.id]);
+  const days = daysUntil(lead.wedding_date);
   return (
     <>
       <motion.div
@@ -308,156 +537,301 @@ function DealDrawer({ deal, onClose }: { deal: Deal; onClose: () => void }) {
         transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
         className="fixed top-0 right-0 z-50 h-screen w-full sm:w-[520px] bg-[#0d0d0f] border-l border-[var(--op-line-strong)] overflow-y-auto"
       >
-        {/* Cover */}
         <div className="relative h-32 bg-gradient-to-br from-[var(--op-brand)]/40 via-[#a855f7]/30 to-transparent">
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 h-8 w-8 grid place-items-center rounded-lg bg-black/30 hover:bg-black/50 backdrop-blur-md text-white/80"
+            className="absolute top-3 right-3 h-8 w-8 grid place-items-center rounded-lg bg-black/30 hover:bg-black/50 text-white/80"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-
-        <div className="px-6 -mt-8 relative">
+        <div className="px-6 -mt-8 relative pb-10">
           <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--op-brand)] to-[#a855f7] ring-4 ring-[#0d0d0f] grid place-items-center text-[22px] font-semibold">
-            {deal.name.slice(0, 1)}
+            {lead.couple_name.slice(0, 1)}
           </div>
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <div>
-              <h2 className="text-[22px] font-semibold tracking-tight">{deal.name}</h2>
-              <p className="text-[12.5px] text-white/50">
-                {deal.id} · {deal.city}
-              </p>
-            </div>
-            <StagePill stage={deal.stage} />
-          </div>
+          <h2 className="mt-3 text-[22px] font-semibold tracking-tight">
+            {lead.couple_name}
+          </h2>
+          <p className="text-[12.5px] text-white/50">
+            {lead.city ?? "—"} · {lead.source ?? "Direct"}
+          </p>
 
-          <div className="mt-5 grid grid-cols-3 gap-2">
-            <QuickAction icon={<Phone className="h-3.5 w-3.5" />} label="Call" />
-            <QuickAction icon={<Mail className="h-3.5 w-3.5" />} label="Email" />
-            <QuickAction icon={<MessageCircle className="h-3.5 w-3.5" />} label="WhatsApp" />
+          {days !== null && (
+            <div className="mt-5 rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-4 flex items-center justify-between">
+              <div>
+                <div className="text-[10.5px] uppercase tracking-widest text-white/40">
+                  Wedding countdown
+                </div>
+                <div className="text-[11.5px] text-white/70 mt-0.5">
+                  {new Date(lead.wedding_date!).toLocaleDateString(undefined, {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[34px] font-semibold tabular-nums leading-none">
+                  {days}
+                </div>
+                <div className="text-[10.5px] text-white/50 mt-1">
+                  {days === 1 ? "day" : "days"}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-5">
+            <label className="text-[10.5px] uppercase tracking-widest text-white/40">
+              Stage
+            </label>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {stages.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => onPatch({ stage_id: s.id })}
+                  className={`text-[11.5px] px-2.5 py-1 rounded-full border transition ${
+                    s.id === lead.stage_id
+                      ? "text-white"
+                      : "text-white/60 hover:text-white"
+                  }`}
+                  style={{
+                    borderColor: s.id === lead.stage_id ? s.color : "rgba(255,255,255,0.1)",
+                    background:
+                      s.id === lead.stage_id ? `${s.color}22` : "transparent",
+                  }}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <Stat label="Value" value={`₹${(deal.value / 1000).toFixed(0)}K`} />
-            <Stat label="Event date" value={deal.eventDate} />
-            <Stat label="Source" value={deal.source} />
-            <Stat
-              label="AI score"
-              value={
-                <span className="flex items-center gap-1.5">
-                  {deal.score}
-                  <span className="text-[10px] text-emerald-400 flex items-center">
-                    <TrendingUp className="h-2.5 w-2.5" />
-                  </span>
-                </span>
-              }
-            />
+            <Stat label="Budget" value={fmtBudget(lead.budget_amount)} />
+            <Stat label="Score" value={String(lead.score)} />
+            <Stat label="Email" value={lead.contact_email ?? "—"} />
+            <Stat label="Phone" value={lead.contact_phone ?? "—"} />
           </div>
 
-          {/* AI insight */}
           <div className="mt-6 rounded-xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/12 via-transparent to-[#a855f7]/8 p-4">
             <div className="flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-[#a3b8ff]" />
               <span className="text-[11.5px] font-medium">AI insight</span>
             </div>
             <p className="mt-2 text-[13px] text-white/80 leading-relaxed">
-              High-intent lead. Reply within{" "}
-              <span className="text-white">2 hours</span> — referral leads from{" "}
-              <span className="text-white">{deal.source}</span> convert{" "}
-              <span className="text-emerald-400">3.4×</span> faster with fast response.
-              Suggested next: send{" "}
-              <span className="text-white">3-day wedding package</span>.
+              {lead.score >= 80
+                ? "High-intent lead — respond within 2 hours to lock a 3× conversion boost."
+                : lead.score >= 60
+                  ? "Warm lead. Send a proposal within 24h and offer a site visit."
+                  : "Nurture with case studies. Re-score after next interaction."}
             </p>
-            <button className="mt-3 w-full rounded-lg bg-white text-black text-[12px] font-medium py-2 hover:bg-white/90">
-              Draft proposal
-            </button>
           </div>
 
-          {/* Timeline */}
           <div className="mt-6">
-            <div className="text-[10.5px] uppercase tracking-widest text-white/40 mb-3">
-              Timeline
-            </div>
-            <ul className="space-y-3 pb-8">
-              {[
-                { t: "Just now", e: "Lead created", by: "Instagram DM" },
-                { t: "12m", e: "Assigned to " + deal.owner, by: "Auto-round-robin" },
-                { t: "2h", e: "Opened proposal preview", by: "Client" },
-                { t: "1d", e: "Site visit scheduled", by: "Priya S." },
-              ].map((it, i) => (
-                <li key={i} className="flex gap-3">
-                  <div className="mt-1 h-1.5 w-1.5 rounded-full bg-[var(--op-brand)] shrink-0" />
-                  <div className="flex-1">
-                    <div className="text-[12.5px] text-white/90">{it.e}</div>
-                    <div className="text-[10.5px] text-white/40">
-                      {it.t} · {it.by}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <label className="text-[10.5px] uppercase tracking-widest text-white/40">
+              Notes
+            </label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              onBlur={() => notes !== (lead.notes ?? "") && onPatch({ notes })}
+              rows={4}
+              className="mt-2 w-full rounded-xl bg-white/[0.03] border border-[var(--op-line-strong)] p-3 text-[13px] outline-none focus:border-white/25"
+              placeholder="Add notes about the couple, venue, preferences…"
+            />
           </div>
+
+          <button
+            onClick={onDelete}
+            className="mt-6 flex items-center gap-1.5 text-[12px] text-rose-300 hover:text-rose-200"
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Delete lead
+          </button>
         </div>
       </motion.aside>
     </>
   );
 }
 
-/* ---------- Bits ---------- */
-function ScorePill({ score }: { score: number }) {
-  const tone =
-    score >= 85
-      ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/25"
-      : score >= 70
-      ? "bg-amber-500/15 text-amber-300 ring-amber-500/25"
-      : "bg-white/10 text-white/70 ring-white/15";
-  return (
-    <span className={`inline-flex items-center gap-1 rounded-full ring-1 px-1.5 py-0.5 text-[10px] tabular-nums ${tone}`}>
-      <Star className="h-2 w-2 fill-current" />
-      {score}
-    </span>
-  );
-}
-
-function StagePill({ stage }: { stage: Deal["stage"] }) {
-  const map = {
-    new: ["bg-white/10 text-white/80 ring-white/15", "New"],
-    qualified: ["bg-[var(--op-brand)]/15 text-[#a3b8ff] ring-[var(--op-brand)]/25", "Qualified"],
-    proposal: ["bg-purple-500/15 text-purple-300 ring-purple-500/25", "Proposal"],
-    won: ["bg-emerald-500/15 text-emerald-300 ring-emerald-500/25", "Won"],
-    lost: ["bg-red-500/10 text-red-300 ring-red-500/20", "Lost"],
-  } as const;
-  const [cls, label] = map[stage];
-  return (
-    <span className={`inline-flex items-center rounded-full ring-1 px-2 py-0.5 text-[10.5px] ${cls}`}>
-      {label}
-    </span>
-  );
-}
-
-function QuickAction({ icon, label }: { icon: React.ReactNode; label: string }) {
-  return (
-    <button className="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--op-line-strong)] bg-white/[0.03] text-[12px] py-2 hover:bg-white/[0.06]">
-      {icon}
-      {label}
-    </button>
-  );
-}
-
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
-      <div className="text-[10.5px] uppercase tracking-widest text-white/40">{label}</div>
-      <div className="mt-1 text-[15px] font-semibold text-white/95">{value}</div>
+    <div className="rounded-xl border border-[var(--op-line)] bg-white/[0.02] px-3 py-2.5">
+      <div className="text-[9.5px] uppercase tracking-widest text-white/40">
+        {label}
+      </div>
+      <div className="mt-1 text-[13.5px] text-white/90 truncate">{value}</div>
     </div>
   );
 }
 
-export function CRMPage() {
+function CreateLeadDialog({
+  stages,
+  onClose,
+  onSubmit,
+  submitting,
+}: {
+  stages: Stage[];
+  onClose: () => void;
+  onSubmit: (v: any) => void;
+  submitting: boolean;
+}) {
+  const [form, setForm] = useState({
+    couple_name: "",
+    contact_email: "",
+    contact_phone: "",
+    city: "",
+    wedding_date: "",
+    budget_amount: "",
+    source: "Instagram",
+    score: 60,
+    stage_id: stages[0]?.id ?? "",
+  });
   return (
-    <Layout activePath="/app/crm" breadcrumb={["Studio", "CRM", "Pipeline"]}>
-      <CRMContent />
-    </Layout>
+    <>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+      />
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 20, scale: 0.98 }}
+        className="fixed inset-0 z-50 grid place-items-center p-4"
+      >
+        <div className="w-full max-w-md rounded-2xl border border-[var(--op-line-strong)] bg-[#0d0d0f] p-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-[17px] font-semibold">New lead</h3>
+            <button
+              onClick={onClose}
+              className="h-8 w-8 grid place-items-center rounded-lg hover:bg-white/5"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <Field
+              label="Couple name"
+              value={form.couple_name}
+              onChange={(v) => setForm({ ...form, couple_name: v })}
+              placeholder="Priya × Arjun"
+              wide
+              required
+            />
+            <Field
+              label="Email"
+              value={form.contact_email}
+              onChange={(v) => setForm({ ...form, contact_email: v })}
+              placeholder="hello@example.com"
+            />
+            <Field
+              label="Phone"
+              value={form.contact_phone}
+              onChange={(v) => setForm({ ...form, contact_phone: v })}
+              placeholder="+91…"
+            />
+            <Field
+              label="City"
+              value={form.city}
+              onChange={(v) => setForm({ ...form, city: v })}
+              placeholder="Bangalore"
+            />
+            <Field
+              label="Source"
+              value={form.source}
+              onChange={(v) => setForm({ ...form, source: v })}
+              placeholder="Instagram"
+            />
+            <Field
+              label="Wedding date"
+              value={form.wedding_date}
+              onChange={(v) => setForm({ ...form, wedding_date: v })}
+              type="date"
+            />
+            <Field
+              label="Budget (₹)"
+              value={form.budget_amount}
+              onChange={(v) => setForm({ ...form, budget_amount: v })}
+              type="number"
+              placeholder="250000"
+            />
+            <div className="col-span-2">
+              <label className="text-[10.5px] uppercase tracking-widest text-white/40">
+                Stage
+              </label>
+              <select
+                value={form.stage_id}
+                onChange={(e) => setForm({ ...form, stage_id: e.target.value })}
+                className="mt-1.5 w-full h-9 rounded-lg bg-white/[0.03] border border-[var(--op-line-strong)] text-[13px] px-2 outline-none focus:border-white/25"
+              >
+                {stages.map((s) => (
+                  <option key={s.id} value={s.id} className="bg-[#0d0d0f]">
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <button
+            disabled={!form.couple_name || submitting}
+            onClick={() =>
+              onSubmit({
+                couple_name: form.couple_name,
+                contact_email: form.contact_email || null,
+                contact_phone: form.contact_phone || null,
+                city: form.city || null,
+                source: form.source || null,
+                wedding_date: form.wedding_date || null,
+                budget_amount: form.budget_amount
+                  ? Number(form.budget_amount)
+                  : null,
+                score: Number(form.score) || 60,
+                stage_id: form.stage_id || undefined,
+              })
+            }
+            className="mt-6 w-full h-10 rounded-xl bg-white text-black text-[13px] font-medium hover:bg-white/90 disabled:opacity-40"
+          >
+            {submitting ? "Creating…" : "Create lead"}
+          </button>
+        </div>
+      </motion.div>
+    </>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  wide,
+  required,
+}: {
+  label: string;
+  value: string | number;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: string;
+  wide?: boolean;
+  required?: boolean;
+}) {
+  return (
+    <div className={wide ? "col-span-2" : ""}>
+      <label className="text-[10.5px] uppercase tracking-widest text-white/40">
+        {label} {required && <span className="text-rose-400">*</span>}
+      </label>
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="mt-1.5 w-full h-9 rounded-lg bg-white/[0.03] border border-[var(--op-line-strong)] text-[13px] px-2.5 outline-none placeholder:text-white/25 focus:border-white/25"
+      />
+    </div>
   );
 }
