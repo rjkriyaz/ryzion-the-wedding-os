@@ -85,6 +85,22 @@ export function Layout({
 }) {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [dark, setDark] = useState(true);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authed, setAuthed] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setAuthed(!!data.session);
+      setAuthChecked(true);
+      if (!data.session) navigate({ to: "/login" });
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setAuthed(!!session);
+      if (!session) navigate({ to: "/login" });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [navigate]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -97,6 +113,15 @@ export function Layout({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  if (!authChecked || !authed) {
+    return (
+      <div className="min-h-screen grid place-items-center bg-[#0a0a0b] text-white/40 text-sm">
+        Loading workspace…
+      </div>
+    );
+  }
+
 
   return (
     <div className={dark ? "dark" : ""}>
