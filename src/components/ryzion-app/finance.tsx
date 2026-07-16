@@ -1,43 +1,117 @@
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
+import { useServerFn } from "@tanstack/react-start";
 import { Layout } from "./shell";
-import { Plus, Download, Send, Wallet, CreditCard, TrendingUp, Clock, CheckCircle2, AlertTriangle, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Plus, Download, Send, Wallet, CreditCard, TrendingUp, Clock, CheckCircle2, AlertTriangle, ArrowUpRight, ArrowDownRight, X, Loader2 } from "lucide-react";
+import { getFinanceOverview, createInvoice, updateInvoiceStatus, recordPayment, type FinanceOverview, type Invoice } from "@/lib/finance.functions";
 
-const invoices = [
-  { id: "INV-2026-0142", client: "Aarav × Sneha", amount: 460000, date: "Oct 30", status: "Sent", tint: "border-[var(--op-brand)]/30 bg-[var(--op-brand)]/10 text-[#a8bcff]" },
-  { id: "INV-2026-0141", client: "Rohan × Priya", amount: 240000, date: "Oct 22", status: "Paid", tint: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" },
-  { id: "INV-2026-0140", client: "Dev × Ananya", amount: 180000, date: "Oct 18", status: "Overdue", tint: "border-rose-400/30 bg-rose-400/10 text-rose-200" },
-  { id: "INV-2026-0139", client: "Ishan × Riya", amount: 96000, date: "Oct 12", status: "Paid", tint: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" },
-  { id: "INV-2026-0138", client: "Vikram × Tara", amount: 520000, date: "Oct 10", status: "Draft", tint: "border-[var(--op-line-strong)] bg-white/5 text-white/60" },
-];
+const fmtINR = (n: number) => {
+  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)}Cr`;
+  if (n >= 1e5) return `₹${(n / 1e5).toFixed(2)}L`;
+  if (n >= 1e3) return `₹${(n / 1e3).toFixed(1)}K`;
+  return `₹${n.toFixed(0)}`;
+};
 
-const payments = [
-  { method: "Razorpay UPI", amount: "₹1,20,000", client: "Rohan × Priya", time: "2h ago", icon: "UPI" },
-  { method: "NEFT", amount: "₹4,60,000", client: "Aarav × Sneha", time: "1d ago", icon: "NB" },
-  { method: "Razorpay Card", amount: "₹96,000", client: "Ishan × Riya", time: "3d ago", icon: "CC" },
-  { method: "Cash · logged", amount: "₹40,000", client: "Meera venue advance", time: "5d ago", icon: "$" },
-];
+const STATUS_TINT: Record<string, string> = {
+  draft: "border-[var(--op-line-strong)] bg-white/5 text-white/60",
+  sent: "border-[var(--op-brand)]/30 bg-[var(--op-brand)]/10 text-[#a8bcff]",
+  paid: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+  overdue: "border-rose-400/30 bg-rose-400/10 text-rose-200",
+  void: "border-white/10 bg-white/5 text-white/40",
+};
 
 export function FinancePage() {
+  const loadFn = useServerFn(getFinanceOverview);
+  const createFn = useServerFn(createInvoice);
+  const updateFn = useServerFn(updateInvoiceStatus);
+  const recordFn = useServerFn(recordPayment);
+
+  const [data, setData] = useState<FinanceOverview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"all" | "sent" | "paid" | "overdue">("all");
+  const [showNew, setShowNew] = useState(false);
+  const [form, setForm] = useState({ client_name: "", amount: "", due_date: "" });
+  const [saving, setSaving] = useState(false);
+
+  const reload = () => {
+    setLoading(true);
+    loadFn({})
+      .then((r) => setData(r as FinanceOverview))
+      .finally(() => setLoading(false));
+  };
+  useEffect(reload, [loadFn]);
+
+  const invoicesFiltered = useMemo(() => {
+    if (!data) return [];
+    if (filter === "all") return data.invoices;
+    return data.invoices.filter((i) => i.status === filter);
+  }, [data, filter]);
+
+  const submitInvoice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.client_name || !form.amount) return;
+    setSaving(true);
+    try {
+      await createFn({ data: { client_name: form.client_name, amount: Number(form.amount), due_date: form.due_date || undefined } });
+      setShowNew(false);
+      setForm({ client_name: "", amount: "", due_date: "" });
+      reload();
+    } finally { setSaving(false); }
+  };
+
+  const markPaid = async (inv: Invoice) => {
+    await recordFn({ data: { invoice_id: inv.id, amount: Number(inv.amount) + Number(inv.tax_amount), method: "manual", client_name: inv.client_name } });
+    reload();
+  };
+
+  const remind = async (inv: Invoice) => {
+    if (inv.status === "draft") await updateFn({ data: { id: inv.id, status: "sent" } });
+    reload();
+  };
+
+  const exportCsv = () => {
+    if (!data) return;
+    const rows = [["Invoice", "Client", "Amount", "Tax", "Status", "Due", "Issued"],
+      ...data.invoices.map((i) => [i.number, i.client_name, i.amount, i.tax_amount, i.status, i.due_date ?? "", i.issued_at])];
+    const csv = rows.map((r) => r.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "ryzion-gst-invoices.csv"; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const k = data;
+  const kpis = [
+    { icon: Wallet, label: "Collected (30d)", value: k ? fmtINR(k.collected30d) : "—", trend: k ? `${k.payments.length} payments` : "", up: true, tint: "from-emerald-400 to-teal-300" },
+    { icon: Clock, label: "Outstanding", value: k ? fmtINR(k.outstanding) : "—", trend: k ? `${k.outstandingCount} invoices` : "", up: null, tint: "from-amber-300 to-rose-300" },
+    { icon: AlertTriangle, label: "Overdue", value: k ? fmtINR(k.overdue) : "—", trend: k ? `${k.overdueCount} clients` : "", up: false, tint: "from-rose-400 to-orange-300" },
+    { icon: TrendingUp, label: "Avg. days to pay", value: k ? String(k.avgDaysToPay || "—") : "—", trend: "rolling avg", up: true, tint: "from-[var(--op-brand)] to-purple-500" },
+  ] as const;
+
   return (
     <Layout activePath="/app/finance" breadcrumb={["Studio", "Finance"]}>
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">Finance</h1>
-          <p className="mt-2 text-sm text-white/50">₹14.2L collected · ₹8.6L outstanding · 1 invoice overdue</p>
+          <p className="mt-2 text-sm text-white/50">
+            {loading ? "Loading…" : k
+              ? `${fmtINR(k.collected30d)} collected · ${fmtINR(k.outstanding)} outstanding · ${k.overdueCount} overdue`
+              : "No data yet"}
+          </p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs"><Download className="h-3.5 w-3.5" />Export GST</button>
-          <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Plus className="h-3.5 w-3.5" />New invoice</button>
+          <button onClick={exportCsv} disabled={!data}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs disabled:opacity-40">
+            <Download className="h-3.5 w-3.5" />Export GST
+          </button>
+          <button onClick={() => setShowNew(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black">
+            <Plus className="h-3.5 w-3.5" />New invoice
+          </button>
         </div>
       </div>
 
       <div className="mb-8 grid gap-4 md:grid-cols-4">
-        {[
-          { icon: Wallet, label: "Collected (30d)", value: "₹14.2L", trend: "+22%", up: true, tint: "from-emerald-400 to-teal-300" },
-          { icon: Clock, label: "Outstanding", value: "₹8.6L", trend: "12 invoices", up: null, tint: "from-amber-300 to-rose-300" },
-          { icon: AlertTriangle, label: "Overdue", value: "₹1.8L", trend: "1 client · 8d", up: false, tint: "from-rose-400 to-orange-300" },
-          { icon: TrendingUp, label: "Avg. days to pay", value: "6.4", trend: "−1.2d", up: true, tint: "from-[var(--op-brand)] to-purple-500" },
-        ].map((k, i) => (
+        {kpis.map((k, i) => (
           <motion.div key={k.label} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
             className="relative overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <div className={`absolute -right-12 -top-12 h-32 w-32 rounded-full bg-gradient-to-br ${k.tint} opacity-15 blur-2xl`} />
@@ -56,60 +130,123 @@ export function FinancePage() {
           <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
             <h2 className="text-sm font-medium">Invoices</h2>
             <div className="flex gap-1.5 text-[10px]">
-              {["All", "Sent", "Paid", "Overdue"].map((t, i) => <button key={t} className={`rounded-full px-2 py-0.5 ${i === 0 ? "bg-white text-black" : "border border-[var(--op-line-strong)]"}`}>{t}</button>)}
+              {(["all", "sent", "paid", "overdue"] as const).map((t) => (
+                <button key={t} onClick={() => setFilter(t)}
+                  className={`rounded-full px-2 py-0.5 capitalize ${filter === t ? "bg-white text-black" : "border border-[var(--op-line-strong)]"}`}>{t}</button>
+              ))}
             </div>
           </div>
-          <table className="w-full text-sm">
-            <thead className="bg-white/[0.02] text-[11px] uppercase tracking-widest text-white/40">
-              <tr><th className="px-5 py-3 text-left font-medium">Invoice</th><th className="px-5 py-3 text-left font-medium">Client</th><th className="px-5 py-3 text-right font-medium">Amount</th><th className="px-5 py-3 text-left font-medium">Due</th><th className="px-5 py-3 text-left font-medium">Status</th><th className="px-5 py-3"></th></tr>
-            </thead>
-            <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.id} className="border-t border-white/5 hover:bg-white/[0.03]">
-                  <td className="px-5 py-3 font-mono text-[11px]">{inv.id}</td>
-                  <td className="px-5 py-3 font-medium">{inv.client}</td>
-                  <td className="px-5 py-3 text-right">₹{inv.amount.toLocaleString("en-IN")}</td>
-                  <td className="px-5 py-3 text-white/60">{inv.date}</td>
-                  <td className="px-5 py-3"><span className={`rounded-full border px-2 py-0.5 text-[10px] ${inv.tint}`}>{inv.status}</span></td>
-                  <td className="px-5 py-3 text-right">
-                    <button className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px]"><Send className="h-3 w-3" />Remind</button>
-                  </td>
+          {loading ? (
+            <div className="flex items-center justify-center py-16"><Loader2 className="h-5 w-5 animate-spin text-white/40" /></div>
+          ) : invoicesFiltered.length === 0 ? (
+            <div className="py-16 text-center text-sm text-white/40">No invoices yet. Click <b className="text-white/70">New invoice</b> to create one.</div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="bg-white/[0.02] text-[11px] uppercase tracking-widest text-white/40">
+                <tr>
+                  <th className="px-5 py-3 text-left font-medium">Invoice</th>
+                  <th className="px-5 py-3 text-left font-medium">Client</th>
+                  <th className="px-5 py-3 text-right font-medium">Amount</th>
+                  <th className="px-5 py-3 text-left font-medium">Due</th>
+                  <th className="px-5 py-3 text-left font-medium">Status</th>
+                  <th className="px-5 py-3"></th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {invoicesFiltered.map((inv) => (
+                  <tr key={inv.id} className="border-t border-white/5 hover:bg-white/[0.03]">
+                    <td className="px-5 py-3 font-mono text-[11px]">{inv.number}</td>
+                    <td className="px-5 py-3 font-medium">{inv.client_name}</td>
+                    <td className="px-5 py-3 text-right">₹{(Number(inv.amount) + Number(inv.tax_amount)).toLocaleString("en-IN")}</td>
+                    <td className="px-5 py-3 text-white/60">{inv.due_date ? new Date(inv.due_date).toLocaleDateString("en-IN", { month: "short", day: "numeric" }) : "—"}</td>
+                    <td className="px-5 py-3"><span className={`rounded-full border px-2 py-0.5 text-[10px] capitalize ${STATUS_TINT[inv.status]}`}>{inv.status}</span></td>
+                    <td className="px-5 py-3 text-right">
+                      {inv.status === "paid" ? (
+                        <span className="text-[10px] text-emerald-300 inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />Paid</span>
+                      ) : (
+                        <div className="inline-flex gap-1">
+                          <button onClick={() => remind(inv)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-[10px]"><Send className="h-3 w-3" />Remind</button>
+                          <button onClick={() => markPaid(inv)} className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1 text-[10px] font-medium text-black">Mark paid</button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         <div className="space-y-6">
           <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
             <h2 className="mb-3 inline-flex items-center gap-2 text-sm font-medium"><CreditCard className="h-4 w-4" />Recent payments</h2>
             <div className="space-y-2">
-              {payments.map((p) => (
-                <div key={p.method + p.time} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
-                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400/25 to-teal-300/25 text-[11px] font-semibold text-emerald-200">{p.icon}</div>
+              {(data?.payments ?? []).slice(0, 5).map((p) => (
+                <div key={p.id} className="flex items-center gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400/25 to-teal-300/25 text-[10px] font-semibold uppercase text-emerald-200">{p.method.slice(0, 3)}</div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex justify-between text-sm"><span className="truncate">{p.method}</span><span className="font-medium">{p.amount}</span></div>
-                    <div className="mt-0.5 text-[11px] text-white/40">{p.client} · {p.time}</div>
+                    <div className="flex justify-between text-sm"><span className="truncate capitalize">{p.method.replace("_", " ")}</span><span className="font-medium">₹{Number(p.amount).toLocaleString("en-IN")}</span></div>
+                    <div className="mt-0.5 text-[11px] text-white/40">{p.client_name ?? "—"} · {new Date(p.received_at).toLocaleDateString()}</div>
                   </div>
                 </div>
               ))}
+              {!loading && !data?.payments.length && <div className="text-xs text-white/40">No payments recorded yet.</div>}
             </div>
           </div>
 
           <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
-            <h2 className="mb-4 text-sm font-medium">GST · Q3 FY26</h2>
+            <h2 className="mb-4 text-sm font-medium">GST snapshot</h2>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              {[["Output GST", "₹2.28L"], ["Input GST", "₹42K"], ["Net payable", "₹1.86L"], ["Return due", "Oct 20"]].map(([k, v]) => (
-                <div key={k} className="rounded-lg border border-white/5 bg-white/[0.02] p-3">
-                  <div className="text-white/40 text-[10px]">{k}</div>
+              {[
+                ["Output GST", fmtINR(data?.gst.output ?? 0)],
+                ["Input GST", fmtINR(data?.gst.input ?? 0)],
+                ["Net payable", fmtINR(data?.gst.net ?? 0)],
+                ["Return due", data?.gst.dueLabel ?? "—"],
+              ].map(([kk, v]) => (
+                <div key={kk} className="rounded-lg border border-white/5 bg-white/[0.02] p-3">
+                  <div className="text-white/40 text-[10px]">{kk}</div>
                   <div className="mt-1 font-medium">{v}</div>
                 </div>
               ))}
             </div>
-            <button className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-xs font-medium text-black"><CheckCircle2 className="h-3.5 w-3.5" />File GSTR-1</button>
+            <button onClick={exportCsv} className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-xs font-medium text-black">
+              <CheckCircle2 className="h-3.5 w-3.5" />Export GSTR-1 draft
+            </button>
           </div>
         </div>
       </div>
+
+      {showNew && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setShowNew(false)}>
+          <form onClick={(e) => e.stopPropagation()} onSubmit={submitInvoice}
+            className="w-full max-w-md rounded-3xl border border-[var(--op-line-strong)] bg-[#0b0b10] p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h3 className="text-lg font-semibold">New invoice</h3>
+              <button type="button" onClick={() => setShowNew(false)} className="text-white/40 hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="space-y-3">
+              <label className="block text-xs">
+                <span className="text-white/50">Client</span>
+                <input required value={form.client_name} onChange={(e) => setForm({ ...form, client_name: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm outline-none" placeholder="Aarav × Sneha" />
+              </label>
+              <label className="block text-xs">
+                <span className="text-white/50">Amount (₹, ex-GST)</span>
+                <input required type="number" min="0" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm outline-none" placeholder="250000" />
+              </label>
+              <label className="block text-xs">
+                <span className="text-white/50">Due date</span>
+                <input type="date" value={form.due_date} onChange={(e) => setForm({ ...form, due_date: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm outline-none" />
+              </label>
+            </div>
+            <button disabled={saving} className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white py-2 text-sm font-medium text-black disabled:opacity-50">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <><Plus className="h-4 w-4" />Create & send</>}
+            </button>
+          </form>
+        </div>
+      )}
     </Layout>
   );
 }
