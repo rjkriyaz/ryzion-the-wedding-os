@@ -14,6 +14,172 @@ export type Database = {
   }
   public: {
     Tables: {
+      builder_ai_generations: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          output: Json
+          owner_id: string
+          prompt: string
+          site_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          output: Json
+          owner_id: string
+          prompt: string
+          site_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          output?: Json
+          owner_id?: string
+          prompt?: string
+          site_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "builder_ai_generations_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "builder_sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      builder_sites: {
+        Row: {
+          body_font: string | null
+          content: Json
+          created_at: string
+          id: string
+          owner_id: string
+          palette: Json
+          primary_font: string | null
+          published: boolean
+          published_at: string | null
+          seo_description: string | null
+          seo_og_image: string | null
+          seo_title: string | null
+          slug: string
+          template_code: string | null
+          tenant_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body_font?: string | null
+          content?: Json
+          created_at?: string
+          id?: string
+          owner_id: string
+          palette?: Json
+          primary_font?: string | null
+          published?: boolean
+          published_at?: string | null
+          seo_description?: string | null
+          seo_og_image?: string | null
+          seo_title?: string | null
+          slug: string
+          template_code?: string | null
+          tenant_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          body_font?: string | null
+          content?: Json
+          created_at?: string
+          id?: string
+          owner_id?: string
+          palette?: Json
+          primary_font?: string | null
+          published?: boolean
+          published_at?: string | null
+          seo_description?: string | null
+          seo_og_image?: string | null
+          seo_title?: string | null
+          slug?: string
+          template_code?: string | null
+          tenant_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      builder_templates: {
+        Row: {
+          active: boolean
+          category: string
+          code: string
+          created_at: string
+          id: string
+          name: string
+          sections: Json
+          tint: string | null
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          code: string
+          created_at?: string
+          id?: string
+          name: string
+          sections?: Json
+          tint?: string | null
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string
+          sections?: Json
+          tint?: string | null
+        }
+        Relationships: []
+      }
+      builder_versions: {
+        Row: {
+          content: Json
+          created_at: string
+          id: string
+          label: string | null
+          owner_id: string
+          site_id: string
+        }
+        Insert: {
+          content: Json
+          created_at?: string
+          id?: string
+          label?: string | null
+          owner_id: string
+          site_id: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          id?: string
+          label?: string | null
+          owner_id?: string
+          site_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "builder_versions_site_id_fkey"
+            columns: ["site_id"]
+            isOneToOne: false
+            referencedRelation: "builder_sites"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coupons: {
         Row: {
           active: boolean
