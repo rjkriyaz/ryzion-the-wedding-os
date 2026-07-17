@@ -1,73 +1,155 @@
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { Layout } from "./shell";
-import { PreviewBanner } from "./preview-banner";
-import { ChevronLeft, ChevronRight, Plus, Video, Camera, Users, MapPin } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, MapPin, Loader2, Trash2, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  listEvents,
+  createEvent,
+  deleteEvent,
+  type CalendarEvent,
+} from "@/lib/calendar.functions";
 
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const events: Record<string, { title: string; time: string; type: string; color: string }[]> = {
-  "2": [{ title: "Client onboard · Sneha", time: "10:00", type: "call", color: "bg-[var(--op-brand)]/25 text-[#a8bcff] border-[var(--op-brand)]/40" }],
-  "5": [{ title: "Pre-wedding shoot · Priya", time: "06:30", type: "shoot", color: "bg-rose-400/20 text-rose-200 border-rose-400/30" }, { title: "Album review", time: "16:00", type: "meet", color: "bg-white/10 text-white/70 border-white/15" }],
-  "9": [{ title: "Sangeet — Rohan × Priya", time: "18:00", type: "event", color: "bg-violet-400/25 text-violet-100 border-violet-400/40" }],
-  "12": [{ title: "Venue recce — Meera", time: "11:00", type: "meet", color: "bg-emerald-400/25 text-emerald-100 border-emerald-400/40" }],
-  "14": [{ title: "Wedding · Aarav × Sneha", time: "All day", type: "event", color: "bg-amber-300/25 text-amber-100 border-amber-300/40" }],
-  "18": [{ title: "Team standup", time: "09:30", type: "meet", color: "bg-white/10 text-white/70 border-white/15" }],
-  "22": [{ title: "Reception · Dev × Ananya", time: "19:00", type: "event", color: "bg-sky-400/25 text-sky-100 border-sky-400/40" }],
-  "26": [{ title: "Delivery — Vikram album", time: "14:00", type: "delivery", color: "bg-fuchsia-400/20 text-fuchsia-100 border-fuchsia-400/30" }],
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const TYPE_COLOR: Record<CalendarEvent["event_type"], string> = {
+  wedding: "bg-amber-300/20 text-amber-100 border-amber-300/40",
+  shoot: "bg-rose-400/20 text-rose-100 border-rose-400/30",
+  meeting: "bg-[var(--op-brand)]/25 text-[#a8bcff] border-[var(--op-brand)]/40",
+  call: "bg-sky-400/20 text-sky-100 border-sky-400/40",
+  delivery: "bg-fuchsia-400/20 text-fuchsia-100 border-fuchsia-400/30",
+  other: "bg-white/10 text-white/70 border-white/15",
 };
 
-const timeline = [
-  { time: "07:00", title: "Pre-wedding shoot — Priya & Rohan", loc: "Lodhi Garden", icon: Camera, tint: "from-rose-400 to-orange-300" },
-  { time: "11:30", title: "Venue recce — Meera", loc: "ITC Grand, Goa", icon: MapPin, tint: "from-emerald-400 to-teal-300" },
-  { time: "14:00", title: "Album review with Aarav family", loc: "Studio · Room 2", icon: Users, tint: "from-violet-400 to-indigo-300" },
-  { time: "16:30", title: "Client call — Dev × Ananya", loc: "Zoom", icon: Video, tint: "from-sky-400 to-cyan-300" },
-];
+function startOfMonth(d: Date) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+function addMonths(d: Date, n: number) { return new Date(d.getFullYear(), d.getMonth() + n, 1); }
+function sameDay(a: Date, b: Date) { return a.toDateString() === b.toDateString(); }
+function fmtInputLocal(d: Date) {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 
 export function CalendarPage() {
+  const list = useServerFn(listEvents);
+  const create = useServerFn(createEvent);
+  const remove = useServerFn(deleteEvent);
+
+  const [cursor, setCursor] = useState<Date>(startOfMonth(new Date()));
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showNew, setShowNew] = useState(false);
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
+
+  const monthStart = cursor;
+  const monthEnd = useMemo(() => new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1), [cursor]);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    list({ data: { from: monthStart.toISOString(), to: monthEnd.toISOString() } })
+      .then((rows) => { if (alive) setEvents(rows); })
+      .finally(() => { if (alive) setLoading(false); });
+    return () => { alive = false; };
+  }, [list, monthStart, monthEnd]);
+
+  const grid = useMemo(() => {
+    // First cell = Monday. JS getDay(): Sun=0..Sat=6. Convert to Mon=0..Sun=6.
+    const firstDow = (monthStart.getDay() + 6) % 7;
+    const cells: (Date | null)[] = Array.from({ length: firstDow }, () => null);
+    const daysInMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+    for (let d = 1; d <= daysInMonth; d++) cells.push(new Date(cursor.getFullYear(), cursor.getMonth(), d));
+    while (cells.length % 7 !== 0) cells.push(null);
+    return cells;
+  }, [monthStart, cursor]);
+
+  const byDay = useMemo(() => {
+    const m = new Map<string, CalendarEvent[]>();
+    for (const e of events) {
+      const d = new Date(e.starts_at);
+      const k = d.toDateString();
+      const arr = m.get(k) ?? [];
+      arr.push(e);
+      m.set(k, arr);
+    }
+    return m;
+  }, [events]);
+
+  const today = new Date();
+  const todayEvents = events
+    .filter((e) => sameDay(new Date(e.starts_at), today))
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+
+  const monthLabel = cursor.toLocaleString(undefined, { month: "long", year: "numeric" });
+
+  async function handleCreate(payload: Parameters<typeof createEvent>[0] extends undefined ? never : {
+    title: string; event_type: CalendarEvent["event_type"]; starts_at: string; location?: string;
+  }) {
+    const row = await create({ data: payload });
+    setEvents((prev) => [...prev, row].sort((a, b) => a.starts_at.localeCompare(b.starts_at)));
+    setShowNew(false);
+  }
+
+  async function handleDelete(id: string) {
+    await remove({ data: { id } });
+    setEvents((prev) => prev.filter((e) => e.id !== id));
+  }
+
   return (
     <Layout activePath="/app/calendar" breadcrumb={["Studio", "Calendar"]}>
-      
-      <PreviewBanner />
-<div className="mb-8 flex items-end justify-between">
+      <div className="mb-8 flex items-end justify-between">
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight">October 2026</h1>
-          <p className="mt-2 text-sm text-white/50">14 events this month · 3 weddings · 6 shoots · 5 client meetings</p>
+          <h1 className="text-4xl font-semibold tracking-tight">{monthLabel}</h1>
+          <p className="mt-2 text-sm text-white/50">
+            {loading ? "Loading…" : `${events.length} event${events.length === 1 ? "" : "s"} this month`}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1 rounded-xl border border-[var(--op-line-strong)] bg-white/5 p-1">
-            <button className="rounded-lg p-1.5 text-white/60 hover:text-white"><ChevronLeft className="h-4 w-4" /></button>
-            <button className="rounded-lg px-2 py-1 text-xs text-white/70">Today</button>
-            <button className="rounded-lg p-1.5 text-white/60 hover:text-white"><ChevronRight className="h-4 w-4" /></button>
+            <button onClick={() => setCursor((c) => addMonths(c, -1))} className="rounded-lg p-1.5 text-white/60 hover:text-white"><ChevronLeft className="h-4 w-4" /></button>
+            <button onClick={() => setCursor(startOfMonth(new Date()))} className="rounded-lg px-2 py-1 text-xs text-white/70">Today</button>
+            <button onClick={() => setCursor((c) => addMonths(c, 1))} className="rounded-lg p-1.5 text-white/60 hover:text-white"><ChevronRight className="h-4 w-4" /></button>
           </div>
-          {["Month", "Week", "Day", "Agenda"].map((v, i) => (
-            <button key={v} className={`rounded-xl px-3 py-2 text-xs ${i === 0 ? "bg-white text-black" : "border border-[var(--op-line-strong)] bg-white/5 text-white/60"}`}>{v}</button>
-          ))}
-          <button className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"><Plus className="h-3.5 w-3.5" />Event</button>
+          <button
+            onClick={() => { setSelectedDay(new Date()); setShowNew(true); }}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-medium text-black"
+          >
+            <Plus className="h-3.5 w-3.5" />Event
+          </button>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl">
           <div className="grid grid-cols-7 border-b border-white/5 text-[11px] uppercase tracking-widest text-white/40">
-            {days.map((d) => <div key={d} className="px-3 py-3">{d}</div>)}
+            {DOW.map((d) => <div key={d} className="px-3 py-3">{d}</div>)}
           </div>
           <div className="grid grid-cols-7">
-            {Array.from({ length: 35 }).map((_, i) => {
-              const dayNum = i - 2;
-              const inMonth = dayNum >= 1 && dayNum <= 31;
-              const evts = events[String(dayNum)] ?? [];
-              const isToday = dayNum === 16;
+            {grid.map((day, i) => {
+              const isToday = day ? sameDay(day, today) : false;
+              const evts = day ? (byDay.get(day.toDateString()) ?? []) : [];
               return (
-                <motion.div key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.008 }}
-                  className={`min-h-[112px] border-b border-r border-white/5 p-2 ${!inMonth ? "bg-white/[0.01] text-white/20" : ""}`}>
-                  <div className={`mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday ? "bg-[var(--op-brand)] text-white" : "text-white/60"}`}>{inMonth ? dayNum : ""}</div>
-                  <div className="space-y-1">
-                    {evts.map((e) => (
-                      <div key={e.title} className={`truncate rounded-md border px-1.5 py-1 text-[10px] ${e.color}`}>
-                        <span className="opacity-70">{e.time}</span> · {e.title}
+                <motion.button
+                  key={i}
+                  disabled={!day}
+                  onClick={() => { if (day) { setSelectedDay(day); setShowNew(true); } }}
+                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.005 }}
+                  className={`min-h-[112px] border-b border-r border-white/5 p-2 text-left transition ${!day ? "bg-white/[0.01]" : "hover:bg-white/[0.04]"}`}
+                >
+                  {day && (
+                    <>
+                      <div className={`mb-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs ${isToday ? "bg-[var(--op-brand)] text-white" : "text-white/60"}`}>{day.getDate()}</div>
+                      <div className="space-y-1">
+                        {evts.slice(0, 3).map((e) => (
+                          <div key={e.id} className={`truncate rounded-md border px-1.5 py-1 text-[10px] ${TYPE_COLOR[e.event_type]}`}>
+                            <span className="opacity-70">
+                              {e.all_day ? "All day" : new Date(e.starts_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                            </span> · {e.title}
+                          </div>
+                        ))}
+                        {evts.length > 3 && <div className="text-[10px] text-white/40">+{evts.length - 3} more</div>}
                       </div>
-                    ))}
-                  </div>
-                </motion.div>
+                    </>
+                  )}
+                </motion.button>
               );
             })}
           </div>
@@ -78,35 +160,123 @@ export function CalendarPage() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <div className="text-xs uppercase tracking-widest text-white/40">Today</div>
-                <div className="text-lg font-medium">Fri, 16 Oct</div>
+                <div className="text-lg font-medium">{today.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div>
               </div>
-              <span className="rounded-full border border-[var(--op-line-strong)] bg-white/5 px-2 py-0.5 text-[10px]">4 events</span>
+              <span className="rounded-full border border-[var(--op-line-strong)] bg-white/5 px-2 py-0.5 text-[10px]">
+                {todayEvents.length} event{todayEvents.length === 1 ? "" : "s"}
+              </span>
             </div>
-            <div className="relative space-y-4">
-              <div className="absolute bottom-2 left-[52px] top-2 w-px bg-white/10" />
-              {timeline.map((t) => (
-                <div key={t.title} className="relative flex items-start gap-3">
-                  <div className="w-10 text-right text-[11px] text-white/40">{t.time}</div>
-                  <span className={`z-10 mt-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br ${t.tint} text-black/70`}><t.icon className="h-3 w-3" /></span>
-                  <div className="min-w-0 flex-1 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] p-3">
-                    <div className="truncate text-sm">{t.title}</div>
-                    <div className="mt-0.5 text-[11px] text-white/40">{t.loc}</div>
+            {loading ? (
+              <div className="flex items-center gap-2 text-xs text-white/40"><Loader2 className="h-3 w-3 animate-spin" /> Loading…</div>
+            ) : todayEvents.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/10 p-4 text-center text-xs text-white/40">
+                Nothing scheduled today.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {todayEvents.map((e) => (
+                  <div key={e.id} className="group flex items-start gap-3">
+                    <div className="w-12 text-right text-[11px] text-white/40">
+                      {e.all_day ? "All day" : new Date(e.starts_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </div>
+                    <div className="min-w-0 flex-1 rounded-xl border border-[var(--op-line-strong)] bg-white/[0.03] p-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="truncate text-sm">{e.title}</div>
+                        <button onClick={() => handleDelete(e.id)} className="opacity-0 transition group-hover:opacity-100" aria-label="Delete">
+                          <Trash2 className="h-3.5 w-3.5 text-white/40 hover:text-rose-300" />
+                        </button>
+                      </div>
+                      {e.location && (
+                        <div className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-white/40">
+                          <MapPin className="h-3 w-3" /> {e.location}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-5 backdrop-blur-xl">
-            <div className="text-xs uppercase tracking-widest text-white/40">AI suggestions</div>
-            <div className="mt-3 space-y-2">
-              {["Move Oct 18 standup to 10:00 — 3 members in shoot until 09:45", "Block Oct 21 09:00–13:00 for Aarav rehearsal", "Auto-invite florist to Meera venue recce"].map((s) => (
-                <button key={s} className="w-full rounded-xl border border-[var(--op-line-strong)] bg-white/[0.02] p-3 text-left text-xs text-white/70 transition hover:border-[var(--op-brand)]/40 hover:bg-[var(--op-brand)]/5">{s}</button>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      {showNew && (
+        <NewEventModal
+          initialDate={selectedDay ?? new Date()}
+          onClose={() => setShowNew(false)}
+          onSubmit={handleCreate}
+        />
+      )}
     </Layout>
+  );
+}
+
+function NewEventModal({
+  initialDate,
+  onClose,
+  onSubmit,
+}: {
+  initialDate: Date;
+  onClose: () => void;
+  onSubmit: (p: { title: string; event_type: CalendarEvent["event_type"]; starts_at: string; location?: string }) => Promise<void>;
+}) {
+  const seed = new Date(initialDate);
+  seed.setHours(10, 0, 0, 0);
+  const [title, setTitle] = useState("");
+  const [type, setType] = useState<CalendarEvent["event_type"]>("meeting");
+  const [when, setWhen] = useState(fmtInputLocal(seed));
+  const [location, setLocation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!title.trim()) return setErr("Title is required");
+    setBusy(true); setErr(null);
+    try {
+      await onSubmit({
+        title: title.trim(),
+        event_type: type,
+        starts_at: new Date(when).toISOString(),
+        location: location.trim() || undefined,
+      });
+    } catch (e2) {
+      setErr(e2 instanceof Error ? e2.message : "Failed to create");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
+      <form onClick={(e) => e.stopPropagation()} onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl border border-white/10 bg-[#0b0d12] p-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-medium">New event</h2>
+          <button type="button" onClick={onClose}><X className="h-4 w-4 text-white/50" /></button>
+        </div>
+        <div className="space-y-3">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-[var(--op-brand)]" />
+          <div className="grid grid-cols-2 gap-3">
+            <select value={type} onChange={(e) => setType(e.target.value as CalendarEvent["event_type"])} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
+              <option value="meeting">Meeting</option>
+              <option value="shoot">Shoot</option>
+              <option value="wedding">Wedding</option>
+              <option value="call">Call</option>
+              <option value="delivery">Delivery</option>
+              <option value="other">Other</option>
+            </select>
+            <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm" />
+          </div>
+          <input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location (optional)" className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-[var(--op-brand)]" />
+        </div>
+        {err && <div className="text-xs text-rose-300">{err}</div>}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-lg border border-white/10 px-3 py-2 text-xs text-white/70">Cancel</button>
+          <button disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-medium text-black disabled:opacity-50">
+            {busy && <Loader2 className="h-3 w-3 animate-spin" />} Create event
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }
