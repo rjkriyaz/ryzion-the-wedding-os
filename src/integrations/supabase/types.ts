@@ -371,6 +371,62 @@ export type Database = {
           },
         ]
       }
+      crm_tasks: {
+        Row: {
+          assignee: string | null
+          completed_at: string | null
+          created_at: string
+          due_date: string | null
+          id: string
+          lead_id: string | null
+          notes: string | null
+          owner_id: string
+          position: number
+          priority: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee?: string | null
+          completed_at?: string | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          owner_id: string
+          position?: number
+          priority?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee?: string | null
+          completed_at?: string | null
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          owner_id?: string
+          position?: number
+          priority?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_tasks_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       domains: {
         Row: {
           created_at: string
