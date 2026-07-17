@@ -521,6 +521,44 @@ export type Database = {
           },
         ]
       }
+      gallery_albums: {
+        Row: {
+          cover_tint: string
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          project_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          cover_tint?: string
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          project_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cover_tint?: string
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          project_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gallery_albums_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invoices: {
         Row: {
           amount: number
@@ -800,6 +838,7 @@ export type Database = {
       }
       storage_assets: {
         Row: {
+          album_id: string | null
           avif_status: string
           bucket_id: string | null
           bytes: number
@@ -814,6 +853,7 @@ export type Database = {
           owner_id: string | null
           path: string
           signed_url_ttl_seconds: number
+          starred: boolean
           tenant_id: string | null
           thumb_status: string
           tier: string
@@ -821,6 +861,7 @@ export type Database = {
           webp_status: string
         }
         Insert: {
+          album_id?: string | null
           avif_status?: string
           bucket_id?: string | null
           bytes?: number
@@ -835,6 +876,7 @@ export type Database = {
           owner_id?: string | null
           path: string
           signed_url_ttl_seconds?: number
+          starred?: boolean
           tenant_id?: string | null
           thumb_status?: string
           tier?: string
@@ -842,6 +884,7 @@ export type Database = {
           webp_status?: string
         }
         Update: {
+          album_id?: string | null
           avif_status?: string
           bucket_id?: string | null
           bytes?: number
@@ -856,6 +899,7 @@ export type Database = {
           owner_id?: string | null
           path?: string
           signed_url_ttl_seconds?: number
+          starred?: boolean
           tenant_id?: string | null
           thumb_status?: string
           tier?: string
@@ -863,6 +907,13 @@ export type Database = {
           webp_status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "storage_assets_album_id_fkey"
+            columns: ["album_id"]
+            isOneToOne: false
+            referencedRelation: "gallery_albums"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "storage_assets_bucket_id_fkey"
             columns: ["bucket_id"]
