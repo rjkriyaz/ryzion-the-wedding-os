@@ -55,7 +55,14 @@ export function TasksPage() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["tasks"] });
 
   const createMut = useMutation({
-    mutationFn: (v: Parameters<typeof createTask>[0]["data"]) => createFn({ data: v }),
+    mutationFn: (v: {
+      title: string;
+      priority: TaskPriority;
+      status: TaskStatus;
+      due_date?: string | null;
+      assignee?: string | null;
+      notes?: string | null;
+    }) => createFn({ data: v }),
     onSuccess: invalidate,
   });
   const moveMut = useMutation({
