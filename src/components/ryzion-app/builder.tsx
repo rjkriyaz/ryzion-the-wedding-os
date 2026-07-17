@@ -275,7 +275,8 @@ export function BuilderPage() {
               <div className="mb-2 flex items-center gap-1.5 text-[10px] uppercase tracking-widest text-white/40"><Layers className="h-3 w-3" />Page outline</div>
               <div className="max-h-[70vh] space-y-1 overflow-y-auto">
                 {content.sections.map((s, i) => {
-                  const spec = SECTION_CATALOG.find(c => c.type === s.type)!;
+                  const spec = SECTION_CATALOG.find(c => c.type === s.type);
+                  if (!spec) return null;
                   const isSel = s.id === selectedId;
                   return (
                     <div key={s.id}
