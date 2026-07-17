@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Users, Plus, Search, MapPin, Award, TrendingUp, Clock, CheckCircle2, XCircle, DollarSign, Calendar, Fingerprint } from "lucide-react";
 import { useState } from "react";
 
@@ -23,7 +24,9 @@ export function TeamPage() {
   const [tab, setTab] = useState<"staff" | "attendance" | "payroll">("staff");
   return (
     <Layout activePath="/app/team" breadcrumb={["Studio", "Team"]}>
-      <div className="mb-6 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-6 flex items-end justify-between">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">Team</h1>
           <p className="mt-2 text-sm text-white/50">28 members · 22 present today · ₹18.4L monthly payroll</p>

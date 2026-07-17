@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Plus, Filter, CheckCircle2, Circle, Clock, Flag, Sparkles, GripVertical } from "lucide-react";
 
 const columns = [
@@ -31,7 +32,9 @@ const prio = {
 export function TasksPage() {
   return (
     <Layout activePath="/app/tasks" breadcrumb={["Studio", "Tasks"]}>
-      <div className="mb-8 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">Tasks</h1>
           <p className="mt-2 text-sm text-white/50">28 tasks across 6 projects · 14 due this week · 3 overdue</p>

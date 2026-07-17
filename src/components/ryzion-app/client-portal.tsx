@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Heart, CheckCircle2, Clock, MessageCircle, FileText, Image as ImageIcon, CreditCard, Users, MapPin, Calendar, Download } from "lucide-react";
 import { getUpcomingWeddings } from "@/lib/crm.functions";
 
@@ -53,7 +54,9 @@ export function ClientPortalPage() {
 
   return (
     <Layout activePath="/app/client" breadcrumb={["Portal", coupleName]}>
-      <div className="mb-8 overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/15 via-purple-500/10 to-rose-400/10 p-8 backdrop-blur-xl">
+      
+      <PreviewBanner />
+<div className="mb-8 overflow-hidden rounded-3xl border border-[var(--op-line-strong)] bg-gradient-to-br from-[var(--op-brand)]/15 via-purple-500/10 to-rose-400/10 p-8 backdrop-blur-xl">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] backdrop-blur">

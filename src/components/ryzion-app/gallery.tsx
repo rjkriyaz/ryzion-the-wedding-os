@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Upload, Sparkles, Star, Heart, Download, Share2, Filter, Grid3x3, Layers, Image as ImageIcon } from "lucide-react";
 
 const albums = [
@@ -21,7 +22,9 @@ const gradients = [
 export function GalleryPage() {
   return (
     <Layout activePath="/app/gallery" breadcrumb={["Studio", "Gallery"]}>
-      <div className="mb-8 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">Gallery</h1>
           <p className="mt-2 text-sm text-white/50">7,320 photos · 214 GB used · AI culled 68% duplicates this month</p>

@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { ChevronLeft, ChevronRight, Plus, Video, Camera, Users, MapPin } from "lucide-react";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -24,7 +25,9 @@ const timeline = [
 export function CalendarPage() {
   return (
     <Layout activePath="/app/calendar" breadcrumb={["Studio", "Calendar"]}>
-      <div className="mb-8 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">October 2026</h1>
           <p className="mt-2 text-sm text-white/50">14 events this month · 3 weddings · 6 shoots · 5 client meetings</p>

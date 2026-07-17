@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Sparkles, Send, Wand2, Image as ImageIcon, FileText, Mic, MessageSquare, Zap, TrendingUp, Camera, Users } from "lucide-react";
 
 const chats = [
@@ -20,7 +21,9 @@ const skills = [
 export function AIPage() {
   return (
     <Layout activePath="/app/ai" breadcrumb={["Studio", "AI Copilot"]}>
-      <div className="mb-8 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-8 flex items-end justify-between">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--op-brand)]/40 bg-[var(--op-brand)]/10 px-3 py-1 text-[11px] text-[#a8bcff]">
             <Sparkles className="h-3 w-3" />Ryzion Copilot · Gemini 3 Flash

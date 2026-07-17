@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Sparkles, Type, Image as ImageIcon, Music, Send, Eye, Copy, Palette, Wand2, QrCode, Languages } from "lucide-react";
 
 const templates = [
@@ -12,7 +13,9 @@ const templates = [
 export function InvitesPage() {
   return (
     <Layout activePath="/app/invites" breadcrumb={["Studio", "Invitation Builder"]}>
-      <div className="mb-6 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-6 flex items-end justify-between">
         <div>
           <h1 className="text-3xl font-semibold tracking-tight">Invitation Builder</h1>
           <p className="mt-1 text-xs text-white/50">Aarav × Sneha · Draft v4 · Autosaved</p>
