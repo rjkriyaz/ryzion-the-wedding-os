@@ -80,7 +80,7 @@ export const updateTask = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => taskInput.partial().extend({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { id, ...patch } = data;
-    const clean: Record<string, unknown> = { ...patch };
+    const clean: Partial<Task> = { ...patch } as Partial<Task>;
     if (patch.status === "done") clean.completed_at = new Date().toISOString();
     if (patch.status && patch.status !== "done") clean.completed_at = null;
     const { error } = await context.supabase
