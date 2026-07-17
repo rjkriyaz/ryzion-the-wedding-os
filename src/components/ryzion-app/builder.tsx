@@ -336,7 +336,8 @@ export function BuilderPage() {
               {visibleSections.length === 0 ? (
                 <div className="flex h-96 items-center justify-center text-sm text-[#1a1730]/50">Add a section from the left to begin.</div>
               ) : visibleSections.map(s => {
-                const spec = SECTION_CATALOG.find(c => c.type === s.type)!;
+                const spec = SECTION_CATALOG.find(c => c.type === s.type);
+                if (!spec) return null;
                 const isSel = s.id === selectedId;
                 return (
                   <div key={s.id} data-sid={s.id} onClick={() => setSelectedId(s.id)}
