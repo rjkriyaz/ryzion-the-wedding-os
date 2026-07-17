@@ -50,7 +50,7 @@ export function InvitesPage() {
   const [newForm, setNewForm] = useState({ couple_a: "", couple_b: "", wedding_date: "", venue: "" });
 
   async function refresh(selectId?: string) {
-    const rows = (await list()) as Invite[];
+    const rows = (await list()) as unknown as Invite[];
     setInvites(rows);
     if (selectId) setActiveId(selectId);
     else if (!activeId && rows[0]) setActiveId(rows[0].id);
@@ -79,7 +79,7 @@ export function InvitesPage() {
       couple_b: newForm.couple_b.trim(),
       wedding_date: newForm.wedding_date || null,
       venue: newForm.venue,
-    } })) as Invite;
+    } })) as unknown as Invite;
     setShowNew(false);
     setNewForm({ couple_a: "", couple_b: "", wedding_date: "", venue: "" });
     await refresh(row.id);
