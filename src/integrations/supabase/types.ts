@@ -694,6 +694,54 @@ export type Database = {
         }
         Relationships: []
       }
+      projects: {
+        Row: {
+          accent: string
+          budget_inr: number
+          created_at: string
+          event_date: string | null
+          id: string
+          name: string
+          notes: string | null
+          owner_id: string
+          progress: number
+          status: string
+          team_size: number
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          accent?: string
+          budget_inr?: number
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          owner_id: string
+          progress?: number
+          status?: string
+          team_size?: number
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          accent?: string
+          budget_inr?: number
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          owner_id?: string
+          progress?: number
+          status?: string
+          team_size?: number
+          type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       storage_assets: {
         Row: {
           avif_status: string
