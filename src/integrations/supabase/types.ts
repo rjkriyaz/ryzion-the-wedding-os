@@ -1403,6 +1403,57 @@ export type Database = {
           },
         ]
       }
+      wedding_invites: {
+        Row: {
+          channels: Json
+          couple_a: string
+          couple_b: string
+          created_at: string
+          id: string
+          owner_id: string
+          recipient_count: number
+          rsvp_slug: string
+          status: string
+          template: string
+          updated_at: string
+          venue: string
+          version: number
+          wedding_date: string | null
+        }
+        Insert: {
+          channels?: Json
+          couple_a?: string
+          couple_b?: string
+          created_at?: string
+          id?: string
+          owner_id: string
+          recipient_count?: number
+          rsvp_slug?: string
+          status?: string
+          template?: string
+          updated_at?: string
+          venue?: string
+          version?: number
+          wedding_date?: string | null
+        }
+        Update: {
+          channels?: Json
+          couple_a?: string
+          couple_b?: string
+          created_at?: string
+          id?: string
+          owner_id?: string
+          recipient_count?: number
+          rsvp_slug?: string
+          status?: string
+          template?: string
+          updated_at?: string
+          venue?: string
+          version?: number
+          wedding_date?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
