@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
 import {
-  Upload, Star, Trash2, Grid3x3, Loader2, Plus, X, ImageIcon, ArrowLeft, FolderPlus,
+  Upload, Star, Trash2, Loader2, Plus, X, ImageIcon, ArrowLeft, FolderPlus,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
