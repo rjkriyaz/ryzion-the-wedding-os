@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Store, Star, Calendar, DollarSign, Camera, TrendingUp, Package, MessageCircle, CheckCircle2, Clock, Award } from "lucide-react";
 
 const bookings = [
@@ -11,7 +12,9 @@ const bookings = [
 export function VendorPortalPage() {
   return (
     <Layout activePath="/app/vendor" breadcrumb={["Vendor", "Frame & Feather"]}>
-      <div className="mb-8 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-8 flex items-end justify-between">
         <div>
           <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-[11px] text-amber-200">
             <Award className="h-3 w-3" />Verified Pro · Top 5% in Chennai

@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { Briefcase, Calendar, Users, MoreHorizontal, Plus, Filter, LayoutGrid, List, Heart, Camera, Sparkles, Clock } from "lucide-react";
 import { useState } from "react";
 
@@ -16,7 +17,9 @@ export function ProjectsPage() {
   const [view, setView] = useState<"grid" | "list">("grid");
   return (
     <Layout activePath="/app/projects" breadcrumb={["Studio", "Projects"]}>
-      <div className="mb-8 flex items-end justify-between">
+      
+      <PreviewBanner />
+<div className="mb-8 flex items-end justify-between">
         <div>
           <h1 className="text-4xl font-semibold tracking-tight">Projects</h1>
           <p className="mt-2 text-sm text-white/50">6 active weddings · ₹1.05Cr in flight · 28 team members allocated</p>

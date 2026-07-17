@@ -1,4 +1,5 @@
 import { Layout } from "./shell";
+import { PreviewBanner } from "./preview-banner";
 import { User, Building2, Bell, Shield, CreditCard, Palette, Plug, Users2, Key, Globe } from "lucide-react";
 import { useState } from "react";
 
@@ -19,7 +20,9 @@ export function SettingsPage() {
   const [active, setActive] = useState(0);
   return (
     <Layout activePath="/app/settings" breadcrumb={["Studio", "Settings"]}>
-      <div className="mb-8">
+      
+      <PreviewBanner />
+<div className="mb-8">
         <h1 className="text-4xl font-semibold tracking-tight">Settings</h1>
         <p className="mt-2 text-sm text-white/50">Manage your studio, team and workspace preferences</p>
       </div>
