@@ -165,8 +165,35 @@ export function BuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSite?.id, content]);
 
-  const hero = content.sections.find((s) => s.type === "hero")?.props ?? {};
-  const story = content.sections.find((s) => s.type === "story")?.props ?? {};
+  const hero = (content.sections.find((s) => s.type === "hero")?.props ?? {}) as Record<string, any>;
+  const story = (content.sections.find((s) => s.type === "story")?.props ?? {}) as Record<string, any>;
+
+  // Reference-style hero: split "A & B" headline into two names + joiner
+  const rawHead: string = hero.headline ?? title ?? "Asha & Rohan";
+  const parts = rawHead.split(/\s*&\s*|\s+and\s+/i);
+  const nameA = hero.nameA ?? parts[0] ?? "Asha";
+  const nameB = hero.nameB ?? parts[1] ?? "Rohan";
+  const joiner = hero.joiner ?? "&";
+  const eyebrow = hero.eyebrow ?? "Together with their families";
+  const tagline = hero.subheadline ?? hero.tagline ?? "Two families, one celebration";
+  const dateLabel = hero.dateLabel ?? "Thursday, 20 August 2026";
+  const venueLine = hero.venueLine ?? "The Leela Palace, Bengaluru";
+  const ctaLabel = hero.cta ?? "RSVP now";
+  const hashtag = hero.hashtag ?? `#${nameA}Weds${nameB}`.replace(/\s+/g, "");
+
+  // Live countdown to wedding_date if parseable, else 41d shell
+  const target = useMemo(() => {
+    const s = hero.weddingDate ?? activeSite?.wedding_date ?? "2026-08-20T18:00:00";
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? new Date(Date.now() + 41 * 864e5) : d;
+  }, [hero.weddingDate, activeSite?.wedding_date]);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
+  const diff = Math.max(0, target.getTime() - now);
+  const dd = Math.floor(diff / 864e5);
+  const hh = Math.floor((diff % 864e5) / 36e5);
+  const mm = Math.floor((diff % 36e5) / 6e4);
+  const ss = Math.floor((diff % 6e4) / 1e3);
 
   if (dataQ.isLoading) {
     return <Layout activePath="/app/builder" breadcrumb={["Studio", "Website Builder"]}>
