@@ -183,10 +183,10 @@ export function BuilderPage() {
 
   // Live countdown to wedding_date if parseable, else 41d shell
   const target = useMemo(() => {
-    const s = hero.weddingDate ?? activeSite?.wedding_date ?? "2026-08-20T18:00:00";
+    const s = hero.weddingDate ?? (activeSite as any)?.wedding_date ?? "2026-08-20T18:00:00";
     const d = new Date(s);
     return isNaN(d.getTime()) ? new Date(Date.now() + 41 * 864e5) : d;
-  }, [hero.weddingDate, activeSite?.wedding_date]);
+  }, [hero.weddingDate, (activeSite as any)?.wedding_date]);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
   const diff = Math.max(0, target.getTime() - now);
