@@ -101,3 +101,49 @@ export const upsertMyVendor = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return inserted as Vendor;
   });
+
+export const getMyVendor = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase
+      .from("marketplace_vendors")
+      .select("*")
+      .eq("owner_id", context.userId)
+      .maybeSingle();
+    return (data ?? null) as Vendor | null;
+  });
+
+export const listMyQuotes = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: mine } = await context.supabase
+      .from("marketplace_vendors")
+      .select("id")
+      .eq("owner_id", context.userId)
+      .maybeSingle();
+    if (!mine) return [] as Quote[];
+    const { data, error } = await context.supabase
+      .from("vendor_quotes")
+      .select("*")
+      .eq("vendor_id", mine.id)
+      .order("created_at", { ascending: false })
+      .limit(60);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as Quote[];
+  });
+
+export const updateQuoteStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { quote_id: string; status: "pending" | "accepted" | "declined" }) => d)
+  .handler(async ({ data, context }) => {
+    const { data: mine } = await context.supabase
+      .from("marketplace_vendors").select("id").eq("owner_id", context.userId).maybeSingle();
+    if (!mine) throw new Error("No vendor profile");
+    const { error } = await context.supabase
+      .from("vendor_quotes")
+      .update({ status: data.status })
+      .eq("id", data.quote_id)
+      .eq("vendor_id", mine.id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
