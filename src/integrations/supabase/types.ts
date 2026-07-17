@@ -1165,6 +1165,101 @@ export type Database = {
           },
         ]
       }
+      team_attendance: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          member_id: string
+          note: string | null
+          owner_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          id?: string
+          member_id: string
+          note?: string | null
+          owner_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          member_id?: string
+          note?: string | null
+          owner_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_attendance_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "team_members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      team_members: {
+        Row: {
+          base_salary: number | null
+          city: string | null
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          jobs_count: number
+          load_pct: number
+          notes: string | null
+          owner_id: string
+          phone: string | null
+          rating: number | null
+          role: string
+          status: string
+          tint: string | null
+          updated_at: string
+        }
+        Insert: {
+          base_salary?: number | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          jobs_count?: number
+          load_pct?: number
+          notes?: string | null
+          owner_id: string
+          phone?: string | null
+          rating?: number | null
+          role?: string
+          status?: string
+          tint?: string | null
+          updated_at?: string
+        }
+        Update: {
+          base_salary?: number | null
+          city?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          jobs_count?: number
+          load_pct?: number
+          notes?: string | null
+          owner_id?: string
+          phone?: string | null
+          rating?: number | null
+          role?: string
+          status?: string
+          tint?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       templates: {
         Row: {
           category: string
