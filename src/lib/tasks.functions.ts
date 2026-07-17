@@ -102,7 +102,7 @@ export const moveTask = createServerFn({ method: "POST" })
     }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const patch: Record<string, unknown> = { status: data.status, position: data.position };
+    const patch: Partial<Task> = { status: data.status, position: data.position };
     if (data.status === "done") patch.completed_at = new Date().toISOString();
     else patch.completed_at = null;
     const { error } = await context.supabase
