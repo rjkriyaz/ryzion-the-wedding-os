@@ -74,8 +74,15 @@ export function ProjectsPage() {
   const invalidate = () => qc.invalidateQueries({ queryKey: ["projects"] });
 
   const createMut = useMutation({
-    mutationFn: (input: Parameters<typeof createFn>[0] extends undefined ? never : Parameters<typeof createProject>[0]) =>
-      createFn({ data: input as never }),
+    mutationFn: (input: {
+      name: string;
+      type: string;
+      event_date: string | null;
+      team_size: number;
+      budget_inr: number;
+      status: string;
+      accent: string;
+    }) => createFn({ data: input }),
     onSuccess: () => {
       invalidate();
       setShowNew(false);
