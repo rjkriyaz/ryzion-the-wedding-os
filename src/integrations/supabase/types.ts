@@ -742,6 +742,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          address: string | null
           avatar_url: string | null
           categories: Json
           company_type: string | null
@@ -749,14 +750,20 @@ export type Database = {
           disabled_modules: Json
           email: string
           full_name: string | null
+          gstin: string | null
           id: string
+          legal_name: string | null
           onboarded_at: string | null
+          phone: string | null
+          preferences: Json
           recommended_plan: string | null
           studio: string | null
           team_size: number | null
+          website: string | null
           weddings_per_month: number | null
         }
         Insert: {
+          address?: string | null
           avatar_url?: string | null
           categories?: Json
           company_type?: string | null
@@ -764,14 +771,20 @@ export type Database = {
           disabled_modules?: Json
           email: string
           full_name?: string | null
+          gstin?: string | null
           id: string
+          legal_name?: string | null
           onboarded_at?: string | null
+          phone?: string | null
+          preferences?: Json
           recommended_plan?: string | null
           studio?: string | null
           team_size?: number | null
+          website?: string | null
           weddings_per_month?: number | null
         }
         Update: {
+          address?: string | null
           avatar_url?: string | null
           categories?: Json
           company_type?: string | null
@@ -779,11 +792,16 @@ export type Database = {
           disabled_modules?: Json
           email?: string
           full_name?: string | null
+          gstin?: string | null
           id?: string
+          legal_name?: string | null
           onboarded_at?: string | null
+          phone?: string | null
+          preferences?: Json
           recommended_plan?: string | null
           studio?: string | null
           team_size?: number | null
+          website?: string | null
           weddings_per_month?: number | null
         }
         Relationships: []
