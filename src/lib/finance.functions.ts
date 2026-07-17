@@ -74,7 +74,8 @@ export const getFinanceOverview = createServerFn({ method: "POST" })
       : 0;
 
     const output = invoices.reduce((a, i) => a + Number(i.tax_amount || 0), 0);
-    const input = output * 0.18; // rough placeholder for input credits
+    // Input tax credits are tracked separately once vendor bills ship; keep at 0 until then.
+    const input = 0;
     const nextQuarterEnd = new Date(new Date().getFullYear(), Math.floor(new Date().getMonth() / 3) * 3 + 3, 20);
 
     return {
