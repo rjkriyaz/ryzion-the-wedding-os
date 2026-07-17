@@ -165,8 +165,35 @@ export function BuilderPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeSite?.id, content]);
 
-  const hero = content.sections.find((s) => s.type === "hero")?.props ?? {};
-  const story = content.sections.find((s) => s.type === "story")?.props ?? {};
+  const hero = (content.sections.find((s) => s.type === "hero")?.props ?? {}) as Record<string, any>;
+  const story = (content.sections.find((s) => s.type === "story")?.props ?? {}) as Record<string, any>;
+
+  // Reference-style hero: split "A & B" headline into two names + joiner
+  const rawHead: string = hero.headline ?? title ?? "Asha & Rohan";
+  const parts = rawHead.split(/\s*&\s*|\s+and\s+/i);
+  const nameA = hero.nameA ?? parts[0] ?? "Asha";
+  const nameB = hero.nameB ?? parts[1] ?? "Rohan";
+  const joiner = hero.joiner ?? "&";
+  const eyebrow = hero.eyebrow ?? "Together with their families";
+  const tagline = hero.subheadline ?? hero.tagline ?? "Two families, one celebration";
+  const dateLabel = hero.dateLabel ?? "Thursday, 20 August 2026";
+  const venueLine = hero.venueLine ?? "The Leela Palace, Bengaluru";
+  const ctaLabel = hero.cta ?? "RSVP now";
+  const hashtag = hero.hashtag ?? `#${nameA}Weds${nameB}`.replace(/\s+/g, "");
+
+  // Live countdown to wedding_date if parseable, else 41d shell
+  const target = useMemo(() => {
+    const s = hero.weddingDate ?? (activeSite as any)?.wedding_date ?? "2026-08-20T18:00:00";
+    const d = new Date(s);
+    return isNaN(d.getTime()) ? new Date(Date.now() + 41 * 864e5) : d;
+  }, [hero.weddingDate, (activeSite as any)?.wedding_date]);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
+  const diff = Math.max(0, target.getTime() - now);
+  const dd = Math.floor(diff / 864e5);
+  const hh = Math.floor((diff % 864e5) / 36e5);
+  const mm = Math.floor((diff % 36e5) / 6e4);
+  const ss = Math.floor((diff % 6e4) / 1e3);
 
   if (dataQ.isLoading) {
     return <Layout activePath="/app/builder" breadcrumb={["Studio", "Website Builder"]}>
@@ -257,33 +284,80 @@ export function BuilderPage() {
             <span className="inline-flex items-center gap-1.5"><MousePointer2 className="h-3.5 w-3.5" />{content.sections.length} sections</span>
             <span>{device === "m" ? "375" : device === "t" ? "768" : "1440"} × auto</span>
           </div>
-          <motion.div layout className={`mx-auto overflow-hidden rounded-2xl border border-[var(--op-line-strong)] bg-white shadow-2xl ${device === "m" ? "max-w-[320px]" : device === "t" ? "max-w-[640px]" : "max-w-full"}`}>
-            <div className="relative min-h-72 bg-gradient-to-br from-rose-200 via-orange-100 to-amber-100 text-black">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(255,255,255,0.6),transparent_60%)]" />
+          <motion.div layout className={`mx-auto overflow-hidden rounded-2xl border border-black/5 shadow-2xl ${device === "m" ? "max-w-[320px]" : device === "t" ? "max-w-[640px]" : "max-w-full"}`}>
+            {/* Hero — eternal-invite reference aesthetic: cream canvas + floating pastel blobs */}
+            <div className="relative overflow-hidden bg-[#fbf7f2] text-[#1a1730]" style={{ minHeight: device === "m" ? 520 : 640 }}>
+              {/* soft pastel blobs */}
+              <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#ffe9c9] opacity-70 blur-3xl" />
+              <div className="pointer-events-none absolute -right-24 top-16 h-96 w-96 rounded-full bg-[#ffd9e0] opacity-60 blur-3xl" />
+              <div className="pointer-events-none absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#e7dcff] opacity-50 blur-3xl" />
+              {/* confetti dots */}
+              {[
+                ["left-[8%] top-[14%] bg-[#f5c37a]", 8],
+                ["left-[22%] top-[8%] bg-[#f4a6b6]", 6],
+                ["right-[16%] top-[10%] bg-[#f4c86a]", 7],
+                ["right-[8%] top-[26%] bg-[#f6b3c3]", 10],
+                ["left-[14%] bottom-[22%] bg-[#f7d281]", 6],
+                ["right-[20%] bottom-[14%] bg-[#efd0da]", 8],
+                ["left-[46%] top-[18%] bg-[#f2c1cf]", 5],
+                ["right-[34%] bottom-[8%] bg-[#f5d089]", 7],
+              ].map(([cls, sz], i) => (
+                <span key={i} className={`absolute rounded-full ${cls} opacity-80`} style={{ width: sz as number, height: sz as number }} />
+              ))}
+
               <div className="relative flex flex-col items-center justify-center px-6 py-16 text-center">
-                <div className="text-[11px] tracking-[0.3em] text-black/50">{new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric" }).toUpperCase()}</div>
-                <h2 className="mt-2 text-4xl font-semibold" style={{ fontFamily: "'Instrument Serif', serif" }}>
-                  {(hero as any).headline ?? title ?? "Your Headline"}
+                <div className="text-[10px] font-medium uppercase tracking-[0.32em] text-[#1a1730]/55">{eyebrow}</div>
+                <h2 className="mt-6 flex flex-wrap items-baseline justify-center gap-x-4 font-normal leading-[0.95]"
+                    style={{ fontFamily: "'Instrument Serif', serif", fontSize: device === "m" ? 56 : 96 }}>
+                  <span>{nameA}</span>
+                  <span className="italic text-[#c99a3d]">{joiner}</span>
+                  <span>{nameB}</span>
                 </h2>
-                <p className="mt-3 max-w-md text-xs text-black/60">{(hero as any).subheadline ?? "Two families, one story — write the next page with us."}</p>
-                <button className="mt-4 rounded-full bg-black px-4 py-1.5 text-[11px] text-white">{(hero as any).cta ?? "RSVP"}</button>
+                <p className="mt-4 italic text-[#1a1730]/60" style={{ fontFamily: "'Instrument Serif', serif", fontSize: device === "m" ? 15 : 18 }}>
+                  {tagline}
+                </p>
+
+                <div className="mt-8 text-[11px] font-medium uppercase tracking-[0.28em] text-[#1a1730]/75">{dateLabel}</div>
+                <div className="mt-1 text-[13px] text-[#1a1730]/55">{venueLine}</div>
+
+                {/* Countdown */}
+                <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-3">
+                  {[
+                    { n: dd, l: "Days" },
+                    { n: hh, l: "Hours" },
+                    { n: mm, l: "Minutes" },
+                    { n: ss, l: "Seconds" },
+                  ].map((b) => (
+                    <div key={b.l} className="min-w-[64px] rounded-xl bg-white/90 px-3 py-3 shadow-sm ring-1 ring-black/[0.04]">
+                      <div className="font-normal text-[#1a1730]" style={{ fontFamily: "'Instrument Serif', serif", fontSize: device === "m" ? 26 : 34 }}>
+                        {String(b.n).padStart(2, "0")}
+                      </div>
+                      <div className="mt-0.5 text-[9px] font-medium uppercase tracking-[0.22em] text-[#1a1730]/55">{b.l}</div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* CTAs */}
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <button className="inline-flex items-center gap-2 rounded-full bg-[#c99a3d] px-5 py-2.5 text-[13px] font-medium text-white shadow-sm hover:bg-[#b6862e]">
+                    <span className="text-base leading-none">♡</span>{ctaLabel}
+                  </button>
+                  <button className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[13px] font-medium text-[#1a1730] shadow-sm ring-1 ring-black/[0.06] hover:bg-black/[0.03]">
+                    <span>🗓</span>View schedule
+                  </button>
+                </div>
+
+                <div className="mt-10 text-[12px] font-medium tracking-wider text-[#c99a3d]">{hashtag}</div>
               </div>
             </div>
+
             {(story as any).body && (
-              <div className="border-t border-black/5 bg-white px-8 py-10 text-sm leading-relaxed text-black/70">
+              <div className="border-t border-black/5 bg-white px-8 py-10 text-center text-sm leading-relaxed text-black/70" style={{ fontFamily: "'Instrument Serif', serif" }}>
                 {(story as any).body}
               </div>
             )}
-            <div className="border-t border-black/5 bg-white p-6 text-black">
-              <div className="grid grid-cols-3 gap-4">
-                {["Haldi", "Sangeet", "Wedding"].map((e) => (
-                  <div key={e} className="rounded-xl border border-black/5 p-3 text-xs">
-                    <div className="text-black/50">Event</div><div className="mt-1 font-medium">{e}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
           </motion.div>
+
         </div>
 
         {/* Right */}
