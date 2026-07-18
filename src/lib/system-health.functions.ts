@@ -63,8 +63,8 @@ export const getSystemHealth = createServerFn({ method: "GET" })
         },
         rate_limits: { ok: true },
       },
-      queues: (qs ?? []).map((r: { kind: string; pending: number; running: number; failed: number; done: number }) => ({
-        kind: r.kind,
+      queues: (qs ?? []).map((r) => ({
+        kind: String(r.kind ?? "unknown"),
         pending: Number(r.pending ?? 0),
         running: Number(r.running ?? 0),
         failed: Number(r.failed ?? 0),
