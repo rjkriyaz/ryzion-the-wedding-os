@@ -173,7 +173,7 @@ export async function logSecurityEvent(input: {
       email: input.email ?? null,
       bucket: input.bucket ?? null,
       route: input.route ?? null,
-      detail: input.detail ?? {},
+      detail: (input.detail ?? {}) as never,
     });
   } catch (e) {
     // eslint-disable-next-line no-console
