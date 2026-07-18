@@ -74,6 +74,22 @@ export const issueSignedUrl = createServerFn({ method: "POST" })
     const objectPath =
       data.variant === "original" ? asset.path : derivatives[data.variant] ?? asset.path;
 
+    // Backblaze B2 (S3-compatible) — activates when STORAGE_PROVIDER=b2.
+    if (objectPath) {
+      const { isB2Enabled, signGetB2 } = await import("./storage-b2.server");
+      if (isB2Enabled()) {
+        const ttl = Math.min(data.ttl, 900);
+        const url = await signGetB2(objectPath, ttl);
+        return {
+          url,
+          expiresAt: new Date(Date.now() + ttl * 1000).toISOString(),
+          issuedBy: userId,
+          variant: data.variant,
+          provider: "b2",
+        };
+      }
+    }
+
     // Real signed URL when the file lives in Supabase storage.
     if (asset.bucket_id === "ryzion-media" && objectPath) {
       const signed = await supabase.storage
