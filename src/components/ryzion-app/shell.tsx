@@ -165,7 +165,9 @@ export function AppShell() {
 /* ---------- Sidebar (Wedding OS module registry) ---------- */
 function Sidebar({ activePath }: { activePath: string }) {
   const { grouped, businessType, setBusinessType, disabled, toggleModule, role } = useModuleRegistry();
+  const { orgs, active: activeOrg, switchOrg } = useOrganizations();
   const [btOpen, setBtOpen] = useState(false);
+  const [orgOpen, setOrgOpen] = useState(false);
   const [modOpen, setModOpen] = useState(false);
   const [q, setQ] = useState("");
 
