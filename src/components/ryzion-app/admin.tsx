@@ -940,3 +940,99 @@ function SecurityTab() {
     </div>
   );
 }
+
+/* ────────────────────────────────────────────────────────────── SYSTEM HEALTH */
+function SystemHealthTab() {
+  const fn = useServerFn(getSystemHealth);
+  const [data, setData] = useState<SystemHealth | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function refresh() {
+    setLoading(true);
+    try { setData(await fn()); }
+    catch (e: unknown) { toast.error(e instanceof Error ? e.message : "Failed to load"); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void refresh(); const id = setInterval(refresh, 15000); return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (!data) {
+    return <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-6 text-sm text-white/50">Loading system health…</div>;
+  }
+
+  const Pill = ({ ok, label }: { ok: boolean; label: string }) => (
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${ok ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" : "border-rose-400/30 bg-rose-400/10 text-rose-200"}`}>
+      {ok ? <CheckCircle2 className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />} {label}
+    </span>
+  );
+  const bytes = (n: number | null) => n == null ? "—" : `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Pill ok={data.checks.database.ok} label={`Database · ${data.checks.database.ms}ms`} />
+          <Pill ok={data.checks.auth.ok} label="Auth" />
+          <Pill ok={data.checks.storage.ok} label={`Storage · ${data.checks.storage.provider}`} />
+          <Pill ok={data.checks.rate_limits.ok} label="Rate limiter" />
+          <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-white/60">env: {data.env}</span>
+          <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-white/60">version: {data.version}</span>
+        </div>
+        <button onClick={() => void refresh()} disabled={loading}
+          className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2.5 py-1 text-xs text-white/70 hover:bg-white/10">
+          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-5">
+          <div className="text-xs text-white/50">Security events · 24h</div>
+          <div className="mt-2 text-3xl font-semibold">{data.recent_events}</div>
+          <div className="mt-1 text-xs text-white/40">Rate-limit violations: {data.rate_limit_violations_24h}</div>
+        </div>
+        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-5">
+          <div className="text-xs text-white/50">Storage in use</div>
+          <div className="mt-2 text-3xl font-semibold">{bytes(data.storage_bytes)}</div>
+          <div className="mt-1 text-xs text-white/40">Bucket: {data.checks.storage.bucket}</div>
+        </div>
+        <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02] p-5">
+          <div className="text-xs text-white/50">Queues</div>
+          <div className="mt-2 text-3xl font-semibold">{data.queues.reduce((a, q) => a + q.pending + q.running, 0)}</div>
+          <div className="mt-1 text-xs text-white/40">pending + running across all workers</div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02]">
+        <div className="border-b border-[var(--op-line-strong)] px-5 py-3 text-sm text-white/70">Queue status</div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="text-left text-white/40">
+              <tr>
+                <th className="px-5 py-2 font-medium">Kind</th>
+                <th className="px-3 py-2 font-medium">Pending</th>
+                <th className="px-3 py-2 font-medium">Running</th>
+                <th className="px-3 py-2 font-medium">Failed</th>
+                <th className="px-3 py-2 font-medium">Done</th>
+              </tr>
+            </thead>
+            <tbody className="text-white/80">
+              {data.queues.length === 0 && (
+                <tr><td colSpan={5} className="px-5 py-8 text-center text-white/40">No jobs have been enqueued yet.</td></tr>
+              )}
+              {data.queues.map((q) => (
+                <tr key={q.kind} className="border-t border-white/5">
+                  <td className="px-5 py-2">{q.kind}</td>
+                  <td className="px-3 py-2">{q.pending}</td>
+                  <td className="px-3 py-2">{q.running}</td>
+                  <td className={`px-3 py-2 ${q.failed ? "text-rose-300" : ""}`}>{q.failed}</td>
+                  <td className="px-3 py-2 text-white/50">{q.done}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
