@@ -338,6 +338,37 @@
   color-scheme: light;
 }
 
+/* Blanket remap: components across /app were authored with hardcoded
+   text-white/bg-white/border-white utilities. In light mode we flip those
+   to ink-on-light so text stays legible. Scoped to the light wrapper only. */
+.op-scope > div:not(.dark) [class*="text-white"] { color: var(--op-fg) !important; }
+.op-scope > div:not(.dark) [class*="text-white\\/9"],
+.op-scope > div:not(.dark) [class*="text-white\\/8"] { color: color-mix(in oklab, var(--op-fg) 92%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="text-white\\/7"],
+.op-scope > div:not(.dark) [class*="text-white\\/6"] { color: color-mix(in oklab, var(--op-fg) 70%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="text-white\\/5"],
+.op-scope > div:not(.dark) [class*="text-white\\/4"] { color: color-mix(in oklab, var(--op-fg) 55%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="text-white\\/3"],
+.op-scope > div:not(.dark) [class*="text-white\\/2"] { color: color-mix(in oklab, var(--op-fg) 42%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="text-white\\/1"] { color: color-mix(in oklab, var(--op-fg) 30%, transparent) !important; }
+
+.op-scope > div:not(.dark) [class*="bg-white\\/"] { background-color: color-mix(in oklab, oklch(0 0 0) 4%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="bg-white\\/1"] { background-color: color-mix(in oklab, oklch(0 0 0) 3%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="bg-white\\/2"],
+.op-scope > div:not(.dark) [class*="bg-white\\/3"] { background-color: color-mix(in oklab, oklch(0 0 0) 5%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="bg-white\\/4"],
+.op-scope > div:not(.dark) [class*="bg-white\\/5"] { background-color: color-mix(in oklab, oklch(0 0 0) 7%, transparent) !important; }
+
+.op-scope > div:not(.dark) [class*="border-white\\/"] { border-color: color-mix(in oklab, oklch(0 0 0) 10%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="divide-white\\/"] > * + * { border-color: color-mix(in oklab, oklch(0 0 0) 10%, transparent) !important; }
+.op-scope > div:not(.dark) [class*="ring-white\\/"] { --tw-ring-color: color-mix(in oklab, oklch(0 0 0) 10%, transparent) !important; }
+
+/* Hard-coded near-black backgrounds used as page/panel surfaces */
+.op-scope > div:not(.dark) [class*="bg-[#0a0a0b]"],
+.op-scope > div:not(.dark) [class*="bg-[#0b0b0c]"],
+.op-scope > div:not(.dark) [class*="bg-[#101012]"],
+.op-scope > div:not(.dark) [class*="bg-black"] { background-color: var(--op-bg) !important; }
+
 /* Reusable operator primitives */
 @utility op-panel {
   background: var(--op-panel);
