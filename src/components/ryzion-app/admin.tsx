@@ -2,10 +2,26 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Layout } from "./shell";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  adminListUsers,
+  adminCreateUser,
+  adminInviteUser,
+  adminSuspendUser,
+  adminUnsuspendUser,
+  adminResetPassword,
+  adminSetRole,
+  adminSoftDeleteUser,
+  adminRestoreUser,
+  adminForceLogout,
+  seedDevSuperAdmin,
+} from "@/lib/admin-users.functions";
+import { toast } from "sonner";
 import {
   Shield, Users, Building2, TrendingUp, Search, Activity, LayoutGrid,
   CreditCard, Ticket, Palette, Globe, HardDrive, LifeBuoy, Plus, Trash2,
   Pencil, Check, X, RefreshCw, Download, AlertTriangle, CheckCircle2,
+  UserPlus, Mail, KeyRound, Ban, LogOut, RotateCcw, MoreHorizontal, Sparkles,
 } from "lucide-react";
 
 /* ────────────────────────────────────────────────────────────── types */
@@ -23,11 +39,11 @@ const inr = (n: number) => "₹" + (n >= 100000 ? (n / 100000).toFixed(2) + "L" 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl ${className}`}>{children}</div>;
 }
-function Btn({ children, onClick, variant = "ghost", className = "" }: { children: ReactNode; onClick?: () => void; variant?: "ghost" | "primary" | "danger"; className?: string }) {
+function Btn({ children, onClick, variant = "ghost", className = "", title }: { children: ReactNode; onClick?: () => void; variant?: "ghost" | "primary" | "danger"; className?: string; title?: string }) {
   const v = variant === "primary" ? "border-[var(--op-brand)]/50 bg-[var(--op-brand)]/20 text-white hover:bg-[var(--op-brand)]/30"
     : variant === "danger" ? "border-rose-400/40 bg-rose-400/10 text-rose-200 hover:bg-rose-400/20"
     : "border-[var(--op-line-strong)] bg-white/5 text-white/70 hover:border-white/20 hover:text-white";
-  return <button onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${v} ${className}`}>{children}</button>;
+  return <button onClick={onClick} title={title} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${v} ${className}`}>{children}</button>;
 }
 function Pill({ tone, children }: { tone: "green" | "amber" | "rose" | "blue" | "gray"; children: ReactNode }) {
   const t = { green: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200", amber: "border-amber-400/30 bg-amber-400/10 text-amber-200", rose: "border-rose-400/30 bg-rose-400/10 text-rose-200", blue: "border-[var(--op-brand)]/30 bg-[var(--op-brand)]/10 text-[#a8bcff]", gray: "border-[var(--op-line-strong)] bg-white/5 text-white/60" }[tone];
@@ -287,52 +303,299 @@ function NewStudioRow({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 }
 
 /* ────────────────────────────────────────────────────────────── USERS */
+type AdminUser = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  studio: string | null;
+  phone?: string | null;
+  status?: string | null;
+  deleted_at?: string | null;
+  created_at: string;
+  role?: string | null;
+  banned_until?: string | null;
+  last_sign_in_at?: string | null;
+};
+
+type AppRole = "superadmin" | "admin" | "staff" | "photographer" | "vendor" | "client";
+const ROLES: AppRole[] = ["superadmin", "admin", "staff", "photographer", "vendor", "client"];
+
 function UsersTab({ query }: { query: string }) {
-  const [rows, setRows] = useState<(ProfileRow & { role?: string })[]>([]);
+  const listFn = useServerFn(adminListUsers);
+  const createFn = useServerFn(adminCreateUser);
+  const inviteFn = useServerFn(adminInviteUser);
+  const suspendFn = useServerFn(adminSuspendUser);
+  const unsuspendFn = useServerFn(adminUnsuspendUser);
+  const resetPwFn = useServerFn(adminResetPassword);
+  const setRoleFn = useServerFn(adminSetRole);
+  const softDeleteFn = useServerFn(adminSoftDeleteUser);
+  const restoreFn = useServerFn(adminRestoreUser);
+  const forceLogoutFn = useServerFn(adminForceLogout);
+  const seedFn = useServerFn(seedDevSuperAdmin);
+
+  const [rows, setRows] = useState<AdminUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const [showInvite, setShowInvite] = useState(false);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const data = (await listFn()) as AdminUser[];
+      setRows(data ?? []);
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    (async () => {
-      const [{ data: p }, { data: r }] = await Promise.all([
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-        supabase.from("user_roles").select("user_id,role"),
-      ]);
-      const roleMap = new Map((r || []).map((x: any) => [x.user_id, x.role]));
-      setRows((p || []).map((x: any) => ({ ...x, role: roleMap.get(x.id) })));
-    })();
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const filtered = rows.filter((r) => !query || r.email?.toLowerCase().includes(query.toLowerCase()) || r.full_name?.toLowerCase().includes(query.toLowerCase()));
+
+  const filtered = rows.filter(
+    (r) =>
+      !query ||
+      r.email?.toLowerCase().includes(query.toLowerCase()) ||
+      r.full_name?.toLowerCase().includes(query.toLowerCase()),
+  );
+
+  const runSeed = async () => {
+    try {
+      const res = (await seedFn()) as { ok: boolean; reason?: string; created?: boolean; email?: string };
+      if (!res.ok) toast.error(res.reason ?? "Seed failed");
+      else toast.success(res.created ? `Created ${res.email}` : `Ensured ${res.email}`);
+      load();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+
+  const changeRole = async (u: AdminUser, role: AppRole) => {
+    try {
+      await setRoleFn({ data: { userId: u.id, role } });
+      toast.success(`Role → ${role}`);
+      load();
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  };
+  const suspend = async (u: AdminUser) => {
+    if (!confirm(`Suspend ${u.email}?`)) return;
+    try { await suspendFn({ data: { userId: u.id } }); toast.success("Suspended"); load(); } catch (e) { toast.error((e as Error).message); }
+  };
+  const unsuspend = async (u: AdminUser) => {
+    try { await unsuspendFn({ data: { userId: u.id } }); toast.success("Reactivated"); load(); } catch (e) { toast.error((e as Error).message); }
+  };
+  const reset = async (u: AdminUser) => {
+    try { await resetPwFn({ data: { email: u.email } }); toast.success("Recovery link sent"); } catch (e) { toast.error((e as Error).message); }
+  };
+  const softDelete = async (u: AdminUser) => {
+    if (!confirm(`Soft-delete ${u.email}? User will be banned & flagged deleted.`)) return;
+    try { await softDeleteFn({ data: { userId: u.id } }); toast.success("Deleted"); load(); } catch (e) { toast.error((e as Error).message); }
+  };
+  const restore = async (u: AdminUser) => {
+    try { await restoreFn({ data: { userId: u.id } }); toast.success("Restored"); load(); } catch (e) { toast.error((e as Error).message); }
+  };
+  const forceLogout = async (u: AdminUser) => {
+    try { await forceLogoutFn({ data: { userId: u.id } }); toast.success("Sessions revoked"); } catch (e) { toast.error((e as Error).message); }
+  };
+
   return (
     <Card>
-      <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
-        <h2 className="text-sm font-medium">Users <span className="ml-2 text-xs text-white/40">{filtered.length}</span></h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-5 py-4">
+        <h2 className="text-sm font-medium">
+          Users <span className="ml-2 text-xs text-white/40">{filtered.length}</span>
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <Btn onClick={load}><RefreshCw className="h-3 w-3" />Refresh</Btn>
+          <Btn onClick={runSeed}><Sparkles className="h-3 w-3" />Seed DEV super admin</Btn>
+          <Btn onClick={() => setShowInvite(true)}><Mail className="h-3 w-3" />Invite</Btn>
+          <Btn variant="primary" onClick={() => setShowCreate(true)}><UserPlus className="h-3 w-3" />Create user</Btn>
+        </div>
       </div>
+
+      {showCreate && (
+        <CreateUserForm
+          onCancel={() => setShowCreate(false)}
+          onSubmit={async (payload) => {
+            try {
+              await createFn({ data: payload });
+              toast.success(`Created ${payload.email}`);
+              setShowCreate(false);
+              load();
+            } catch (e) {
+              toast.error((e as Error).message);
+            }
+          }}
+        />
+      )}
+      {showInvite && (
+        <InviteUserForm
+          onCancel={() => setShowInvite(false)}
+          onSubmit={async (email, role) => {
+            try {
+              await inviteFn({ data: { email, role } });
+              toast.success(`Invite sent to ${email}`);
+              setShowInvite(false);
+              load();
+            } catch (e) {
+              toast.error((e as Error).message);
+            }
+          }}
+        />
+      )}
+
       <table className="w-full text-sm">
         <thead className="bg-white/[0.02] text-[11px] uppercase tracking-widest text-white/40">
           <tr>
             <th className="px-5 py-3 text-left font-medium">User</th>
             <th className="px-5 py-3 text-left font-medium">Email</th>
-            <th className="px-5 py-3 text-left font-medium">Studio</th>
             <th className="px-5 py-3 text-left font-medium">Role</th>
-            <th className="px-5 py-3 text-left font-medium">Joined</th>
+            <th className="px-5 py-3 text-left font-medium">Status</th>
+            <th className="px-5 py-3 text-left font-medium">Last sign-in</th>
+            <th className="px-5 py-3 text-right font-medium">Actions</th>
           </tr>
         </thead>
         <tbody>
-          {filtered.map((u) => (
-            <tr key={u.id} className="border-t border-white/5 hover:bg-white/[0.03]">
-              <td className="px-5 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">{(u.full_name || u.email).slice(0, 1).toUpperCase()}</span>
-                  <span className="font-medium">{u.full_name || "—"}</span>
-                </div>
-              </td>
-              <td className="px-5 py-3 text-white/60">{u.email}</td>
-              <td className="px-5 py-3 text-white/60">{u.studio || "—"}</td>
-              <td className="px-5 py-3"><Pill tone={u.role === "superadmin" ? "rose" : u.role === "admin" ? "blue" : "gray"}>{u.role || "member"}</Pill></td>
-              <td className="px-5 py-3 text-[11px] text-white/40">{new Date(u.created_at).toLocaleDateString()}</td>
-            </tr>
-          ))}
+          {filtered.map((u) => {
+            const isBanned = u.banned_until && new Date(u.banned_until).getTime() > Date.now();
+            const isDeleted = u.status === "deleted";
+            return (
+              <tr key={u.id} className="border-t border-white/5 hover:bg-white/[0.03]">
+                <td className="px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">
+                      {(u.full_name || u.email).slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="font-medium">{u.full_name || "—"}</span>
+                  </div>
+                </td>
+                <td className="px-5 py-3 text-white/60">{u.email}</td>
+                <td className="px-5 py-3">
+                  <select
+                    value={(u.role as AppRole) ?? "staff"}
+                    onChange={(e) => changeRole(u, e.target.value as AppRole)}
+                    className="rounded-md border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-xs text-white"
+                  >
+                    {ROLES.map((r) => (<option key={r} value={r}>{r}</option>))}
+                  </select>
+                </td>
+                <td className="px-5 py-3">
+                  <Pill tone={isDeleted ? "rose" : isBanned ? "amber" : "green"}>
+                    {isDeleted ? "deleted" : isBanned ? "suspended" : "active"}
+                  </Pill>
+                </td>
+                <td className="px-5 py-3 text-[11px] text-white/40">
+                  {u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString() : "—"}
+                </td>
+                <td className="px-5 py-3 text-right">
+                  <div className="inline-flex flex-wrap justify-end gap-1">
+                    <Btn onClick={() => reset(u)} title="Send password recovery"><KeyRound className="h-3 w-3" /></Btn>
+                    <Btn onClick={() => forceLogout(u)} title="Force logout"><LogOut className="h-3 w-3" /></Btn>
+                    {isDeleted ? (
+                      <Btn onClick={() => restore(u)} title="Restore"><RotateCcw className="h-3 w-3" /></Btn>
+                    ) : isBanned ? (
+                      <Btn onClick={() => unsuspend(u)} title="Reactivate"><CheckCircle2 className="h-3 w-3" /></Btn>
+                    ) : (
+                      <Btn onClick={() => suspend(u)} title="Suspend"><Ban className="h-3 w-3" /></Btn>
+                    )}
+                    <Btn variant="danger" onClick={() => softDelete(u)} title="Soft delete"><Trash2 className="h-3 w-3" /></Btn>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+          {!loading && filtered.length === 0 && (
+            <tr><td colSpan={6} className="p-8 text-center text-xs text-white/40">No users match.</td></tr>
+          )}
         </tbody>
       </table>
     </Card>
+  );
+}
+
+function CreateUserForm({
+  onCancel,
+  onSubmit,
+}: {
+  onCancel: () => void;
+  onSubmit: (p: {
+    email: string; password: string; first_name?: string; last_name?: string;
+    phone?: string; role?: AppRole; studio?: string; language?: string; timezone?: string; notes?: string;
+  }) => void;
+}) {
+  const [f, setF] = useState({
+    first_name: "", last_name: "", email: "", phone: "",
+    password: "", confirm: "", role: "staff" as AppRole,
+    studio: "", language: "en", timezone: "Asia/Kolkata", notes: "",
+  });
+  const [showPw, setShowPw] = useState(false);
+  const submit = () => {
+    if (!f.email || !f.password) { toast.error("Email and password are required"); return; }
+    if (f.password.length < 8) { toast.error("Password must be ≥ 8 chars"); return; }
+    if (f.password !== f.confirm) { toast.error("Passwords don't match"); return; }
+    onSubmit({
+      email: f.email.trim(), password: f.password,
+      first_name: f.first_name || undefined, last_name: f.last_name || undefined,
+      phone: f.phone || undefined, role: f.role,
+      studio: f.studio || undefined, language: f.language, timezone: f.timezone,
+      notes: f.notes || undefined,
+    });
+  };
+  return (
+    <div className="grid gap-3 border-b border-white/5 bg-white/[0.02] p-5 md:grid-cols-2">
+      <Input placeholder="First name" value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} />
+      <Input placeholder="Last name" value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} />
+      <Input placeholder="Email *" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+      <Input placeholder="Phone" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+      <Input type={showPw ? "text" : "password"} placeholder="Password * (min 8)" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+      <Input type={showPw ? "text" : "password"} placeholder="Confirm password *" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} />
+      <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value as AppRole })}
+        className="rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm text-white">
+        {ROLES.map((r) => (<option key={r} value={r}>{r}</option>))}
+      </select>
+      <Input placeholder="Studio / Department" value={f.studio} onChange={(e) => setF({ ...f, studio: e.target.value })} />
+      <Input placeholder="Language (e.g. en)" value={f.language} onChange={(e) => setF({ ...f, language: e.target.value })} />
+      <Input placeholder="Timezone (e.g. Asia/Kolkata)" value={f.timezone} onChange={(e) => setF({ ...f, timezone: e.target.value })} />
+      <textarea placeholder="Internal notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })}
+        className="col-span-full h-20 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/30" />
+      <div className="col-span-full flex items-center justify-between">
+        <label className="inline-flex items-center gap-2 text-xs text-white/50">
+          <input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} />
+          Show passwords
+        </label>
+        <div className="flex gap-2">
+          <Btn onClick={onCancel}><X className="h-3 w-3" />Cancel</Btn>
+          <Btn variant="primary" onClick={submit}><Check className="h-3 w-3" />Create user</Btn>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function InviteUserForm({
+  onCancel,
+  onSubmit,
+}: {
+  onCancel: () => void;
+  onSubmit: (email: string, role: AppRole) => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<AppRole>("staff");
+  return (
+    <div className="grid gap-2 border-b border-white/5 bg-white/[0.02] p-4 md:grid-cols-[2fr_1fr_auto]">
+      <Input placeholder="invitee@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <select value={role} onChange={(e) => setRole(e.target.value as AppRole)}
+        className="rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-sm text-white">
+        {ROLES.map((r) => (<option key={r} value={r}>{r}</option>))}
+      </select>
+      <div className="flex gap-2">
+        <Btn variant="primary" onClick={() => email && onSubmit(email, role)}><Mail className="h-3 w-3" />Send invite</Btn>
+        <Btn onClick={onCancel}><X className="h-3 w-3" /></Btn>
+      </div>
+    </div>
   );
 }
 

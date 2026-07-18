@@ -957,6 +957,7 @@ export type Database = {
           company_type: string | null
           created_at: string
           current_organization_id: string | null
+          deleted_at: string | null
           disabled_modules: Json
           email: string
           full_name: string | null
@@ -967,6 +968,7 @@ export type Database = {
           phone: string | null
           preferences: Json
           recommended_plan: string | null
+          status: string
           studio: string | null
           team_size: number | null
           website: string | null
@@ -979,6 +981,7 @@ export type Database = {
           company_type?: string | null
           created_at?: string
           current_organization_id?: string | null
+          deleted_at?: string | null
           disabled_modules?: Json
           email: string
           full_name?: string | null
@@ -989,6 +992,7 @@ export type Database = {
           phone?: string | null
           preferences?: Json
           recommended_plan?: string | null
+          status?: string
           studio?: string | null
           team_size?: number | null
           website?: string | null
@@ -1001,6 +1005,7 @@ export type Database = {
           company_type?: string | null
           created_at?: string
           current_organization_id?: string | null
+          deleted_at?: string | null
           disabled_modules?: Json
           email?: string
           full_name?: string | null
@@ -1011,6 +1016,7 @@ export type Database = {
           phone?: string | null
           preferences?: Json
           recommended_plan?: string | null
+          status?: string
           studio?: string | null
           team_size?: number | null
           website?: string | null
