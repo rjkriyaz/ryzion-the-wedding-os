@@ -57,6 +57,17 @@ export const issueSignedUrl = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { enforce, logSecurityEvent } = await import("./rate-limit.server");
+    const hit = await enforce("signed_url", `user:${userId}`);
+    if (!hit.allowed) {
+      await logSecurityEvent({
+        eventType: "rate_limit_exceeded", severity: "warn",
+        userId, bucket: "signed_url", route: "storage/signed-url",
+        detail: { retry_after: hit.retryAfter },
+      });
+      throw new Response(`Too many signed-URL requests. Try again in ${hit.retryAfter}s.`,
+        { status: 429, headers: { "Retry-After": String(hit.retryAfter) } });
+    }
     const { data: asset, error } = await supabase
       .from("storage_assets")
       .select("id,path,bucket_id,owner_id,tier,derivatives")
