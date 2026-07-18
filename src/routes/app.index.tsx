@@ -26,12 +26,12 @@ function AppShellRoute() {
       const { data: s } = await supabase.auth.getSession();
       const uid = s.session?.user?.id;
       if (!uid) return;
-      const { data: p } = await supabase
-        .from("profiles")
-        .select("onboarded_at")
-        .eq("id", uid)
-        .maybeSingle();
-      if (active && !p?.onboarded_at) navigate({ to: "/app/onboarding" });
+      const [{ data: p }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("onboarded_at").eq("id", uid).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", uid),
+      ]);
+      const isSuperadmin = (roles ?? []).some((r: any) => r.role === "superadmin");
+      if (active && !p?.onboarded_at && !isSuperadmin) navigate({ to: "/app/onboarding" });
     })();
     return () => { active = false; };
   }, [navigate]);
