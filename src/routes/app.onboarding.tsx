@@ -5,11 +5,7 @@ export const Route = createFileRoute("/app/onboarding")({
   head: () => ({
     meta: [
       { title: "Welcome — Ryzion Studio" },
-      {
-        name: "description",
-        content:
-          "Set up your Ryzion workspace: company type, role, services and default sales pipeline.",
-      },
+      { name: "description", content: "Set up your Ryzion workspace: company type, role, services and default sales pipeline." },
       { name: "robots", content: "noindex" },
     ],
   }),

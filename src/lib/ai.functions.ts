@@ -18,11 +18,9 @@ If the user asks something outside the wedding studio operations context, help b
 export const chatWithCopilot = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z
-      .object({
-        messages: z.array(MessageSchema).min(1).max(40),
-      })
-      .parse(d),
+    z.object({
+      messages: z.array(MessageSchema).min(1).max(40),
+    }).parse(d),
   )
   .handler(async ({ data }) => {
     const key = process.env.LOVABLE_API_KEY;
@@ -37,12 +35,8 @@ export const chatWithCopilot = createServerFn({ method: "POST" })
       return { text };
     } catch (e: any) {
       const msg = String(e?.message ?? e);
-      if (msg.includes("429"))
-        throw new Response("Rate limited — try again in a moment.", { status: 429 });
-      if (msg.includes("402"))
-        throw new Response("AI credits exhausted. Add credits in Settings → Plans & credits.", {
-          status: 402,
-        });
+      if (msg.includes("429")) throw new Response("Rate limited — try again in a moment.", { status: 429 });
+      if (msg.includes("402")) throw new Response("AI credits exhausted. Add credits in Settings → Plans & credits.", { status: 402 });
       throw new Response(`AI failed: ${msg}`, { status: 500 });
     }
   });

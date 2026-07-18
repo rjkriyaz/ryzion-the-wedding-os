@@ -72,7 +72,7 @@ export const issueSignedUrl = createServerFn({ method: "POST" })
     // Pick the correct object path for the requested variant.
     const derivatives = (asset.derivatives ?? {}) as Record<string, string | undefined>;
     const objectPath =
-      data.variant === "original" ? asset.path : (derivatives[data.variant] ?? asset.path);
+      data.variant === "original" ? asset.path : derivatives[data.variant] ?? asset.path;
 
     // Real signed URL when the file lives in Supabase storage.
     if (asset.bucket_id === "ryzion-media" && objectPath) {

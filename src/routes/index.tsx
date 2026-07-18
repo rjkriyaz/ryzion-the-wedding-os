@@ -10,7 +10,14 @@ import {
   Features,
   Integrations,
 } from "@/components/ryzion/sections";
-import { Analytics, Pricing, Testimonials, FAQ, FinalCTA, Footer } from "@/components/ryzion/rest";
+import {
+  Analytics,
+  Pricing,
+  Testimonials,
+  FAQ,
+  FinalCTA,
+  Footer,
+} from "@/components/ryzion/rest";
 
 export const Route = createFileRoute("/")({
   component: RyzionLanding,

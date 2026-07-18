@@ -14,17 +14,15 @@ export const listTeamMembers = createServerFn({ method: "GET" })
 
 export const createTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (data: {
-      full_name: string;
-      role?: string;
-      email?: string;
-      phone?: string;
-      city?: string;
-      base_salary?: number;
-      tint?: string;
-    }) => data,
-  )
+  .inputValidator((data: {
+    full_name: string;
+    role?: string;
+    email?: string;
+    phone?: string;
+    city?: string;
+    base_salary?: number;
+    tint?: string;
+  }) => data)
   .handler(async ({ data, context }) => {
     const { data: row, error } = await context.supabase
       .from("team_members")
@@ -46,22 +44,20 @@ export const createTeamMember = createServerFn({ method: "POST" })
 
 export const updateTeamMember = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (data: {
-      id: string;
-      full_name?: string;
-      role?: string;
-      email?: string | null;
-      phone?: string | null;
-      city?: string | null;
-      status?: "active" | "inactive" | "on_leave";
-      load_pct?: number;
-      jobs_count?: number;
-      rating?: number;
-      base_salary?: number;
-      notes?: string | null;
-    }) => data,
-  )
+  .inputValidator((data: {
+    id: string;
+    full_name?: string;
+    role?: string;
+    email?: string | null;
+    phone?: string | null;
+    city?: string | null;
+    status?: "active" | "inactive" | "on_leave";
+    load_pct?: number;
+    jobs_count?: number;
+    rating?: number;
+    base_salary?: number;
+    notes?: string | null;
+  }) => data)
   .handler(async ({ data, context }) => {
     const { id, ...patch } = data;
     const { data: row, error } = await context.supabase
@@ -98,13 +94,11 @@ export const listAttendance = createServerFn({ method: "GET" })
 
 export const markAttendance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (data: {
-      member_id: string;
-      day?: string;
-      status: "present" | "absent" | "leave" | "half_day";
-    }) => data,
-  )
+  .inputValidator((data: {
+    member_id: string;
+    day?: string;
+    status: "present" | "absent" | "leave" | "half_day";
+  }) => data)
   .handler(async ({ data, context }) => {
     const day = data.day ?? new Date().toISOString().slice(0, 10);
     const { data: row, error } = await context.supabase

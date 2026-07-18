@@ -2,25 +2,8 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Layout } from "./shell";
-import {
-  getStudioSettings,
-  updateStudioSettings,
-  updatePreferences,
-} from "@/lib/settings.functions";
-import {
-  User,
-  Building2,
-  Bell,
-  Shield,
-  CreditCard,
-  Palette,
-  Plug,
-  Users2,
-  Key,
-  Globe,
-  Loader2,
-  LogOut,
-} from "lucide-react";
+import { getStudioSettings, updateStudioSettings, updatePreferences } from "@/lib/settings.functions";
+import { User, Building2, Bell, Shield, CreditCard, Palette, Plug, Users2, Key, Globe, Loader2, LogOut } from "lucide-react";
 
 type Preferences = {
   two_factor: boolean;
@@ -63,11 +46,7 @@ const PREF_ROWS: { key: keyof Preferences; label: string; desc: string }[] = [
   { key: "two_factor", label: "Two-factor auth", desc: "Required for admins" },
   { key: "portal_branding", label: "Client portal branding", desc: "Show studio logo" },
   { key: "auto_invoicing", label: "Auto-invoicing", desc: "Generate on milestone" },
-  {
-    key: "marketplace_listing",
-    label: "Public marketplace listing",
-    desc: "Discoverable by couples",
-  },
+  { key: "marketplace_listing", label: "Public marketplace listing", desc: "Discoverable by couples" },
   { key: "copilot_enabled", label: "AI Copilot", desc: "Enabled for all seats" },
 ];
 
@@ -119,11 +98,7 @@ export function SettingsPage() {
   }
 
   const initials = (profile?.studio || profile?.full_name || profile?.email || "R")
-    .split(" ")
-    .map((s) => s[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
+    .split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
 
   return (
     <Layout activePath="/app/settings" breadcrumb={["Studio", "Settings"]}>
@@ -132,12 +107,7 @@ export function SettingsPage() {
           <h1 className="text-4xl font-semibold tracking-tight">Settings</h1>
           <p className="mt-2 text-sm text-white/50">
             Manage your studio, team and workspace preferences
-            {saving && (
-              <span className="ml-2 inline-flex items-center gap-1 text-white/40">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                Saving…
-              </span>
-            )}
+            {saving && <span className="ml-2 inline-flex items-center gap-1 text-white/40"><Loader2 className="h-3 w-3 animate-spin" />Saving…</span>}
             {!saving && savedAt && <span className="ml-2 text-emerald-300/70">Saved</span>}
           </p>
         </div>
@@ -146,14 +116,9 @@ export function SettingsPage() {
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <nav className="space-y-1">
           {groups.map((g, i) => (
-            <button
-              key={g.label}
-              onClick={() => setActive(i)}
-              className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${active === i ? "border-[var(--op-brand)]/40 bg-[var(--op-brand)]/8" : "border-white/5 bg-white/[0.02] hover:border-[var(--op-line-strong)] hover:bg-white/[0.04]"}`}
-            >
-              <g.icon
-                className={`mt-0.5 h-4 w-4 ${active === i ? "text-[#a8bcff]" : "text-white/50"}`}
-              />
+            <button key={g.label} onClick={() => setActive(i)}
+              className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-left transition ${active === i ? "border-[var(--op-brand)]/40 bg-[var(--op-brand)]/8" : "border-white/5 bg-white/[0.02] hover:border-[var(--op-line-strong)] hover:bg-white/[0.04]"}`}>
+              <g.icon className={`mt-0.5 h-4 w-4 ${active === i ? "text-[#a8bcff]" : "text-white/50"}`} />
               <div>
                 <div className="text-sm font-medium">{g.label}</div>
                 <div className="mt-0.5 text-[11px] text-white/40">{g.desc}</div>
@@ -177,63 +142,26 @@ export function SettingsPage() {
                       {initials}
                     </div>
                     <div>
-                      <div className="text-lg font-medium">
-                        {profile.studio || "Untitled Studio"}
-                      </div>
+                      <div className="text-lg font-medium">{profile.studio || "Untitled Studio"}</div>
                       <div className="text-xs text-white/50">
                         {profile.email}
                         {profile.recommended_plan && <> · {profile.recommended_plan} plan</>}
                       </div>
                     </div>
-                    <button
-                      onClick={signOut}
-                      className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs"
-                    >
-                      <LogOut className="h-3.5 w-3.5" />
-                      Sign out
+                    <button onClick={signOut} className="ml-auto inline-flex items-center gap-1.5 rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-3 py-2 text-xs">
+                      <LogOut className="h-3.5 w-3.5" />Sign out
                     </button>
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
-                    <StudioField
-                      label="Studio name"
-                      value={profile.studio ?? ""}
-                      onCommit={(v) => commitStudio({ studio: v })}
-                    />
-                    <StudioField
-                      label="Your name"
-                      value={profile.full_name ?? ""}
-                      onCommit={(v) => commitStudio({ full_name: v })}
-                    />
-                    <StudioField
-                      label="Legal name"
-                      value={profile.legal_name ?? ""}
-                      onCommit={(v) => commitStudio({ legal_name: v || null })}
-                    />
-                    <StudioField
-                      label="GSTIN"
-                      value={profile.gstin ?? ""}
-                      onCommit={(v) => commitStudio({ gstin: v || null })}
-                      placeholder="33ABCDE1234F1Z5"
-                    />
-                    <StudioField
-                      label="Phone"
-                      value={profile.phone ?? ""}
-                      onCommit={(v) => commitStudio({ phone: v || null })}
-                      placeholder="+91 ..."
-                    />
-                    <StudioField
-                      label="Website"
-                      value={profile.website ?? ""}
-                      onCommit={(v) => commitStudio({ website: v || null })}
-                      placeholder="studio.com"
-                    />
+                    <StudioField label="Studio name" value={profile.studio ?? ""} onCommit={(v) => commitStudio({ studio: v })} />
+                    <StudioField label="Your name" value={profile.full_name ?? ""} onCommit={(v) => commitStudio({ full_name: v })} />
+                    <StudioField label="Legal name" value={profile.legal_name ?? ""} onCommit={(v) => commitStudio({ legal_name: v || null })} />
+                    <StudioField label="GSTIN" value={profile.gstin ?? ""} onCommit={(v) => commitStudio({ gstin: v || null })} placeholder="33ABCDE1234F1Z5" />
+                    <StudioField label="Phone" value={profile.phone ?? ""} onCommit={(v) => commitStudio({ phone: v || null })} placeholder="+91 ..." />
+                    <StudioField label="Website" value={profile.website ?? ""} onCommit={(v) => commitStudio({ website: v || null })} placeholder="studio.com" />
                     <div className="md:col-span-2">
-                      <StudioField
-                        label="Address"
-                        value={profile.address ?? ""}
-                        onCommit={(v) => commitStudio({ address: v || null })}
-                      />
+                      <StudioField label="Address" value={profile.address ?? ""} onCommit={(v) => commitStudio({ address: v || null })} />
                     </div>
                   </div>
                 </div>
@@ -247,21 +175,11 @@ export function SettingsPage() {
                     {PREF_ROWS.map((r) => {
                       const on = profile.preferences[r.key];
                       return (
-                        <button
-                          key={r.key}
-                          onClick={() => togglePref(r.key)}
-                          className="flex w-full items-center justify-between rounded-2xl border border-white/5 bg-white/[0.02] p-4 text-left transition hover:border-white/20"
-                        >
-                          <div>
-                            <div>{r.label}</div>
-                            <div className="text-[11px] text-white/40">{r.desc}</div>
-                          </div>
-                          <span
-                            className={`relative h-5 w-9 rounded-full ${on ? "bg-emerald-400" : "bg-white/10"}`}
-                          >
-                            <span
-                              className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${on ? "left-4" : "left-0.5"}`}
-                            />
+                        <button key={r.key} onClick={() => togglePref(r.key)}
+                          className="flex w-full items-center justify-between rounded-2xl border border-white/5 bg-white/[0.02] p-4 text-left transition hover:border-white/20">
+                          <div><div>{r.label}</div><div className="text-[11px] text-white/40">{r.desc}</div></div>
+                          <span className={`relative h-5 w-9 rounded-full ${on ? "bg-emerald-400" : "bg-white/10"}`}>
+                            <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${on ? "left-4" : "left-0.5"}`} />
                           </span>
                         </button>
                       );
@@ -271,64 +189,21 @@ export function SettingsPage() {
               )}
 
               {/* Section-specific placeholders that clearly state they route elsewhere */}
-              {active === 3 && (
-                <SectionCard
-                  title="Billing & plan"
-                  body="Manage your subscription from Studio → Finance → Subscription. Invoices are auto-linked to your GSTIN once set above."
-                />
-              )}
-              {active === 4 && (
-                <SectionCard
-                  title="Integrations"
-                  body="Razorpay, WhatsApp Business API and Zoom are per-workspace. Add credentials from the Integrations page."
-                />
-              )}
-              {active === 5 && (
-                <SectionCard
-                  title="Security"
-                  body="Two-factor is toggled in Preferences. Session logs and IP allowlist are available on the Business plan."
-                />
-              )}
-              {active === 6 && (
-                <SectionCard
-                  title="Appearance"
-                  body="Use the density and theme toggle in the app shell header. Accent color follows your studio brand."
-                />
-              )}
-              {active === 7 && (
-                <SectionCard
-                  title="Localization"
-                  body="Currency defaults to INR, timezone to Asia/Kolkata. Per-project overrides live on the project's settings tab."
-                />
-              )}
-              {active === 8 && (
-                <SectionCard
-                  title="Team & roles"
-                  body="Manage members from Studio → Team. Roles are stored in the auth roles table and evaluated on every request."
-                />
-              )}
-              {active === 9 && (
-                <SectionCard
-                  title="API & webhooks"
-                  body="Programmatic API access is available on the Growth plan. Contact support to enable."
-                />
-              )}
+              {active === 3 && <SectionCard title="Billing & plan" body="Manage your subscription from Studio → Finance → Subscription. Invoices are auto-linked to your GSTIN once set above." />}
+              {active === 4 && <SectionCard title="Integrations" body="Razorpay, WhatsApp Business API and Zoom are per-workspace. Add credentials from the Integrations page." />}
+              {active === 5 && <SectionCard title="Security" body="Two-factor is toggled in Preferences. Session logs and IP allowlist are available on the Business plan." />}
+              {active === 6 && <SectionCard title="Appearance" body="Use the density and theme toggle in the app shell header. Accent color follows your studio brand." />}
+              {active === 7 && <SectionCard title="Localization" body="Currency defaults to INR, timezone to Asia/Kolkata. Per-project overrides live on the project's settings tab." />}
+              {active === 8 && <SectionCard title="Team & roles" body="Manage members from Studio → Team. Roles are stored in the auth roles table and evaluated on every request." />}
+              {active === 9 && <SectionCard title="API & webhooks" body="Programmatic API access is available on the Growth plan. Contact support to enable." />}
 
               {active === 0 && (
                 <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl">
                   <h2 className="mb-4 text-sm font-medium">Danger zone</h2>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between rounded-2xl border border-rose-400/20 bg-rose-400/5 p-4">
-                      <div>
-                        <div className="text-sm">Sign out of all devices</div>
-                        <div className="text-[11px] text-white/40">Revoke all active sessions</div>
-                      </div>
-                      <button
-                        onClick={signOut}
-                        className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-1.5 text-xs text-rose-200"
-                      >
-                        Sign out
-                      </button>
+                      <div><div className="text-sm">Sign out of all devices</div><div className="text-[11px] text-white/40">Revoke all active sessions</div></div>
+                      <button onClick={signOut} className="rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-1.5 text-xs text-rose-200">Sign out</button>
                     </div>
                   </div>
                 </div>
@@ -350,17 +225,7 @@ function SectionCard({ title, body }: { title: string; body: string }) {
   );
 }
 
-function StudioField({
-  label,
-  value,
-  onCommit,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onCommit: (v: string) => void;
-  placeholder?: string;
-}) {
+function StudioField({ label, value, onCommit, placeholder }: { label: string; value: string; onCommit: (v: string) => void; placeholder?: string }) {
   const [local, setLocal] = useState(value);
   useEffect(() => setLocal(value), [value]);
   return (

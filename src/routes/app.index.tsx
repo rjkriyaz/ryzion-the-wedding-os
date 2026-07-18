@@ -33,9 +33,7 @@ function AppShellRoute() {
         .maybeSingle();
       if (active && !p?.onboarded_at) navigate({ to: "/app/onboarding" });
     })();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [navigate]);
   return <AppShell />;
 }

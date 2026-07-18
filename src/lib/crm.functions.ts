@@ -41,9 +41,9 @@ async function getOrCreatePipeline(supabase: any, userId: string) {
     { name: "Booked", color: "#10B981", position: 4, is_won: true },
     { name: "Lost", color: "#EF4444", position: 5, is_lost: true },
   ];
-  await supabase
-    .from("crm_stages")
-    .insert(stages.map((s) => ({ ...s, pipeline_id: pipe.id, owner_id: userId })));
+  await supabase.from("crm_stages").insert(
+    stages.map((s) => ({ ...s, pipeline_id: pipe.id, owner_id: userId })),
+  );
   return pipe.id as string;
 }
 
@@ -147,7 +147,9 @@ export const moveLead = createServerFn({ method: "POST" })
 
 export const updateLead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => leadInput.partial().extend({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d: unknown) =>
+    leadInput.partial().extend({ id: z.string().uuid() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { id, ...patch } = data;
