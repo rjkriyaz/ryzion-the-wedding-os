@@ -15,9 +15,6 @@ async function assertSuperAdmin(context: { supabase: any; userId: string }) {
   if (!data) throw new Error("Forbidden — superadmin only");
 }
 
-function isProd() {
-  return (process.env.VITE_APP_ENV ?? process.env.APP_ENV ?? "development") === "production";
-}
 
 /* ─────────── seed dev super admin (idempotent, env-driven) ─────────── */
 
