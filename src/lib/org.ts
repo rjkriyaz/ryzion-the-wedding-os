@@ -5,7 +5,7 @@ export type Organization = {
   id: string;
   name: string;
   slug: string | null;
-  event_focus: string | null;
+  company_type: string | null;
   role: string; // membership role
 };
 
@@ -28,7 +28,7 @@ export function useOrganizations() {
     const [{ data: memberships }, { data: profile }] = await Promise.all([
       supabase
         .from("organization_members")
-        .select("role, organizations:organization_id(id,name,slug,event_focus)")
+        .select("role, organizations:organization_id(id,name,slug,company_type)")
         .eq("user_id", uid),
       supabase.from("profiles").select("current_organization_id").eq("id", uid).maybeSingle(),
     ]);
@@ -39,7 +39,7 @@ export function useOrganizations() {
         id: m.organizations.id,
         name: m.organizations.name,
         slug: m.organizations.slug,
-        event_focus: m.organizations.event_focus,
+        company_type: m.organizations.company_type,
         role: m.role,
       }));
 
