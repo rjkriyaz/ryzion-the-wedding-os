@@ -126,12 +126,17 @@ export function CRMContent() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["crm-board"] });
       setCreating(false);
+      toast.success("Lead created");
+    },
+    onError: (err: any) => {
+      toast.error("Could not create lead", { description: err?.message ?? String(err) });
     },
   });
 
   const patchMut = useMutation({
     mutationFn: async (v: any) => patch({ data: v }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["crm-board"] }),
+    onError: (err: any) => toast.error("Could not update lead", { description: err?.message ?? String(err) }),
   });
 
   const removeMut = useMutation({
