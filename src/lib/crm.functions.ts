@@ -17,41 +17,66 @@ const leadInput = z.object({
   stage_id: z.string().uuid().optional(),
 });
 
-async function getOrCreatePipeline(supabase: any, userId: string) {
-  const { data: existing } = await supabase
+const DEFAULT_STAGES = [
+  { name: "New Enquiry", color: "#5B7FFF", position: 0 },
+  { name: "Qualified", color: "#8B5CF6", position: 1 },
+  { name: "Proposal Sent", color: "#EC4899", position: 2 },
+  { name: "Negotiation", color: "#F59E0B", position: 3 },
+  { name: "Booked", color: "#10B981", position: 4, is_won: true },
+  { name: "Lost", color: "#EF4444", position: 5, is_lost: true },
+] as const;
+
+/**
+ * Idempotent: guarantees the caller has a default pipeline AND that it has
+ * the six seed stages. The previous implementation only seeded stages when
+ * the pipeline was newly created — if stage seeding failed (RLS, network,
+ * partial rollback) the pipeline became a zombie with 0 stages and
+ * `createLead` crashed with "Cannot read properties of null (reading 'id')".
+ */
+async function ensurePipeline(supabase: any, userId: string): Promise<string> {
+  const { data: existing, error: selErr } = await supabase
     .from("crm_pipelines")
     .select("id")
     .eq("owner_id", userId)
     .eq("is_default", true)
     .maybeSingle();
-  if (existing) return existing.id as string;
+  if (selErr) throw new Error(`crm_pipelines lookup: ${selErr.message}`);
 
-  const { data: pipe, error: pErr } = await supabase
-    .from("crm_pipelines")
-    .insert({ owner_id: userId, name: "Wedding Sales", is_default: true })
-    .select("id")
-    .single();
-  if (pErr) throw pErr;
+  let pipelineId = existing?.id as string | undefined;
 
-  const stages = [
-    { name: "New Enquiry", color: "#5B7FFF", position: 0 },
-    { name: "Qualified", color: "#8B5CF6", position: 1 },
-    { name: "Proposal Sent", color: "#EC4899", position: 2 },
-    { name: "Negotiation", color: "#F59E0B", position: 3 },
-    { name: "Booked", color: "#10B981", position: 4, is_won: true },
-    { name: "Lost", color: "#EF4444", position: 5, is_lost: true },
-  ];
-  await supabase.from("crm_stages").insert(
-    stages.map((s) => ({ ...s, pipeline_id: pipe.id, owner_id: userId })),
-  );
-  return pipe.id as string;
+  if (!pipelineId) {
+    const { data: pipe, error: pErr } = await supabase
+      .from("crm_pipelines")
+      .insert({ owner_id: userId, name: "Studio Sales", is_default: true })
+      .select("id")
+      .single();
+    if (pErr) throw new Error(`crm_pipelines insert: ${pErr.message}`);
+    pipelineId = pipe.id as string;
+  }
+
+  // Backfill missing stages every time (cheap: one indexed SELECT + at most
+  // one INSERT). Guarantees createLead always has a stage to attach to.
+  const { count, error: cErr } = await supabase
+    .from("crm_stages")
+    .select("id", { count: "exact", head: true })
+    .eq("pipeline_id", pipelineId);
+  if (cErr) throw new Error(`crm_stages count: ${cErr.message}`);
+
+  if ((count ?? 0) === 0) {
+    const { error: sErr } = await supabase.from("crm_stages").insert(
+      DEFAULT_STAGES.map((s) => ({ ...s, pipeline_id: pipelineId, owner_id: userId })),
+    );
+    if (sErr) throw new Error(`crm_stages seed: ${sErr.message}`);
+  }
+
+  return pipelineId;
 }
 
 export const getCrmBoard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const pipelineId = await getOrCreatePipeline(supabase, userId);
+    const pipelineId = await ensurePipeline(supabase, userId);
 
     const [{ data: stages }, { data: leads }] = await Promise.all([
       supabase
@@ -80,7 +105,7 @@ export const createLead = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => leadInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const pipelineId = await getOrCreatePipeline(supabase, userId);
+    const pipelineId = await ensurePipeline(supabase, userId);
 
     let stageId = data.stage_id;
     if (!stageId) {
