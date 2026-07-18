@@ -35,6 +35,7 @@ import { Route as AppAiRouteImport } from './routes/app.ai'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as ApiPublicSeedDevAdminRouteImport } from './routes/api/public/seed-dev-admin'
 import { Route as ApiPublicSeedDemoRouteImport } from './routes/api/public/seed-demo'
+import { Route as ApiPublicLiveRouteImport } from './routes/api/public/live'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -166,6 +167,11 @@ const ApiPublicSeedDemoRoute = ApiPublicSeedDemoRouteImport.update({
   path: '/api/public/seed-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicLiveRoute = ApiPublicLiveRouteImport.update({
+  id: '/api/public/live',
+  path: '/api/public/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -192,6 +198,7 @@ export interface FileRoutesByFullPath {
   '/app/team': typeof AppTeamRoute
   '/app/vendor': typeof AppVendorRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/live': typeof ApiPublicLiveRoute
   '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/public/seed-dev-admin': typeof ApiPublicSeedDevAdminRoute
 }
@@ -220,6 +227,7 @@ export interface FileRoutesByTo {
   '/app/team': typeof AppTeamRoute
   '/app/vendor': typeof AppVendorRoute
   '/app': typeof AppIndexRoute
+  '/api/public/live': typeof ApiPublicLiveRoute
   '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/public/seed-dev-admin': typeof ApiPublicSeedDevAdminRoute
 }
@@ -249,6 +257,7 @@ export interface FileRoutesById {
   '/app/team': typeof AppTeamRoute
   '/app/vendor': typeof AppVendorRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/live': typeof ApiPublicLiveRoute
   '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/public/seed-dev-admin': typeof ApiPublicSeedDevAdminRoute
 }
@@ -279,6 +288,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/vendor'
     | '/app/'
+    | '/api/public/live'
     | '/api/public/seed-demo'
     | '/api/public/seed-dev-admin'
   fileRoutesByTo: FileRoutesByTo
@@ -307,6 +317,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/vendor'
     | '/app'
+    | '/api/public/live'
     | '/api/public/seed-demo'
     | '/api/public/seed-dev-admin'
   id:
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/vendor'
     | '/app/'
+    | '/api/public/live'
     | '/api/public/seed-demo'
     | '/api/public/seed-dev-admin'
   fileRoutesById: FileRoutesById
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   AppTeamRoute: typeof AppTeamRoute
   AppVendorRoute: typeof AppVendorRoute
   AppIndexRoute: typeof AppIndexRoute
+  ApiPublicLiveRoute: typeof ApiPublicLiveRoute
   ApiPublicSeedDemoRoute: typeof ApiPublicSeedDemoRoute
   ApiPublicSeedDevAdminRoute: typeof ApiPublicSeedDevAdminRoute
 }
@@ -552,6 +565,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSeedDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/live': {
+      id: '/api/public/live'
+      path: '/api/public/live'
+      fullPath: '/api/public/live'
+      preLoaderRoute: typeof ApiPublicLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -580,6 +600,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppTeamRoute: AppTeamRoute,
   AppVendorRoute: AppVendorRoute,
   AppIndexRoute: AppIndexRoute,
+  ApiPublicLiveRoute: ApiPublicLiveRoute,
   ApiPublicSeedDemoRoute: ApiPublicSeedDemoRoute,
   ApiPublicSeedDevAdminRoute: ApiPublicSeedDevAdminRoute,
 }
