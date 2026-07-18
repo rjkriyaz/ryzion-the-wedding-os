@@ -22,10 +22,26 @@ export const chatWithCopilot = createServerFn({ method: "POST" })
       messages: z.array(MessageSchema).min(1).max(40),
     }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { enforce, logSecurityEvent } = await import("./rate-limit.server");
+    for (const bucket of ["ai", "ai_daily"] as const) {
+      const hit = await enforce(bucket, `user:${context.userId}`);
+      if (!hit.allowed) {
+        await logSecurityEvent({
+          eventType: "rate_limit_exceeded", severity: "warn",
+          userId: context.userId, bucket, route: "ai/copilot",
+          detail: { retry_after: hit.retryAfter },
+        });
+        throw new Response(
+          `AI rate limit reached. Try again in ${hit.retryAfter}s.`,
+          { status: 429, headers: { "Retry-After": String(hit.retryAfter) } },
+        );
+      }
+    }
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Response("AI is not configured", { status: 500 });
     const gateway = createLovableAiGatewayProvider(key);
+
     try {
       const { text } = await generateText({
         model: gateway("google/gemini-3-flash-preview"),

@@ -16,6 +16,7 @@ import {
   adminForceLogout,
   seedDevSuperAdmin,
 } from "@/lib/admin-users.functions";
+import { adminListSecurityEvents, type SecurityEventRow } from "@/lib/security-events.functions";
 import { toast } from "sonner";
 import {
   Shield, Users, Building2, TrendingUp, Search, Activity, LayoutGrid,
@@ -58,6 +59,7 @@ const TABS = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
   { id: "studios", label: "Studios", icon: Building2 },
   { id: "users", label: "Users", icon: Users },
+  { id: "security", label: "Security", icon: Shield },
   { id: "subs", label: "Subscriptions", icon: CreditCard },
   { id: "templates", label: "Templates", icon: Palette },
   { id: "domains", label: "Domains", icon: Globe },
@@ -102,6 +104,7 @@ export function AdminPage() {
       {tab === "overview" && <Overview />}
       {tab === "studios" && <StudiosTab query={query} />}
       {tab === "users" && <UsersTab query={query} />}
+      {tab === "security" && <SecurityTab />}
       {tab === "subs" && <SubsTab />}
       {tab === "templates" && <TemplatesTab query={query} />}
       {tab === "domains" && <DomainsTab query={query} />}
@@ -851,5 +854,86 @@ function SupportTab({ query }: { query: string }) {
         </tbody>
       </table>
     </Card>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────── SECURITY */
+function SecurityTab() {
+  const listFn = useServerFn(adminListSecurityEvents);
+  const [rows, setRows] = useState<SecurityEventRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState<string>("");
+
+  async function refresh() {
+    setLoading(true);
+    try {
+      const data = await listFn({ data: { limit: 200, eventType: filter || undefined } });
+      setRows(data);
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to load");
+    } finally {
+      setLoading(false);
+    }
+  }
+  useEffect(() => { void refresh(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [filter]);
+
+  const sevTint = (s: string) =>
+    s === "critical" ? "text-rose-300 bg-rose-400/10 border-rose-400/30"
+    : s === "warn" ? "text-amber-300 bg-amber-400/10 border-amber-400/30"
+    : "text-white/60 bg-white/5 border-white/10";
+
+  return (
+    <div className="rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.02]">
+      <div className="flex items-center justify-between border-b border-[var(--op-line-strong)] px-5 py-3">
+        <div className="flex items-center gap-2 text-sm text-white/70">
+          <Shield className="h-4 w-4" /> Security events
+          <span className="ml-2 text-xs text-white/40">{rows.length}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <select value={filter} onChange={(e) => setFilter(e.target.value)}
+            className="rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-xs text-white/70">
+            <option value="">All events</option>
+            <option value="rate_limit_exceeded">Rate limit exceeded</option>
+            <option value="auth_failed">Auth failed</option>
+            <option value="admin_action">Admin action</option>
+          </select>
+          <button onClick={() => void refresh()} disabled={loading}
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--op-line-strong)] bg-white/5 px-2 py-1 text-xs text-white/70 hover:bg-white/10">
+            <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="text-left text-white/40">
+            <tr>
+              <th className="px-5 py-2 font-medium">Time</th>
+              <th className="px-3 py-2 font-medium">Severity</th>
+              <th className="px-3 py-2 font-medium">Event</th>
+              <th className="px-3 py-2 font-medium">Bucket</th>
+              <th className="px-3 py-2 font-medium">Route</th>
+              <th className="px-3 py-2 font-medium">Identity</th>
+              <th className="px-3 py-2 font-medium">IP</th>
+            </tr>
+          </thead>
+          <tbody className="text-white/80">
+            {rows.map((r) => (
+              <tr key={r.id} className="border-t border-white/5">
+                <td className="px-5 py-2 whitespace-nowrap text-white/50">{new Date(r.created_at).toLocaleString()}</td>
+                <td className="px-3 py-2"><span className={`rounded-md border px-1.5 py-0.5 text-[10px] ${sevTint(r.severity)}`}>{r.severity}</span></td>
+                <td className="px-3 py-2">{r.event_type}</td>
+                <td className="px-3 py-2 text-white/60">{r.bucket ?? "—"}</td>
+                <td className="px-3 py-2 text-white/60">{r.route ?? "—"}</td>
+                <td className="px-3 py-2 text-white/60">{r.email ?? r.user_id ?? "—"}</td>
+                <td className="px-3 py-2 text-white/60">{r.ip ?? "—"}</td>
+              </tr>
+            ))}
+            {rows.length === 0 && !loading && (
+              <tr><td colSpan={7} className="px-5 py-8 text-center text-white/40">No security events yet.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

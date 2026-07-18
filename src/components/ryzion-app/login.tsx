@@ -3,6 +3,7 @@ import { Mail, Lock, ArrowRight, Sparkles, ShieldCheck, Loader2 } from "lucide-r
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { preflightAuthRateLimit } from "@/lib/rate-limit.functions";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -17,6 +18,8 @@ export function LoginPage() {
     e?.preventDefault();
     setError(null);
     setLoading(true);
+    const gate = await preflightAuthRateLimit({ data: { action: "login", email } });
+    if (!gate.allowed) { setLoading(false); return setError(gate.message ?? "Too many attempts."); }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) return setError(error.message);
@@ -28,6 +31,8 @@ export function LoginPage() {
     setError(null); setNotice(null);
     if (!email) return setError("Enter your email first.");
     setLoading(true);
+    const gate = await preflightAuthRateLimit({ data: { action: "forgot", email } });
+    if (!gate.allowed) { setLoading(false); return setError(gate.message ?? "Too many requests."); }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
     });
@@ -35,6 +40,7 @@ export function LoginPage() {
     if (error) return setError(error.message);
     setNotice("Check your inbox for a password reset link. It expires in 1 hour.");
   }
+
 
 
   return (

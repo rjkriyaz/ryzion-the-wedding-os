@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { preflightAuthRateLimit } from "@/lib/rate-limit.functions";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -42,6 +43,8 @@ function ResetPasswordPage() {
     if (password.length < 8) return setErr("Password must be at least 8 characters.");
     if (password !== confirm) return setErr("Passwords do not match.");
     setBusy(true);
+    const gate = await preflightAuthRateLimit({ data: { action: "reset" } });
+    if (!gate.allowed) { setBusy(false); return setErr(gate.message ?? "Too many attempts."); }
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (error) return setErr(error.message);

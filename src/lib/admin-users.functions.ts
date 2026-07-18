@@ -83,6 +83,16 @@ export const adminCreateUser = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
+    const { enforce, logSecurityEvent } = await import("./rate-limit.server");
+    const hit = await enforce("user_create", `admin:${context.userId}`);
+    if (!hit.allowed) {
+      await logSecurityEvent({
+        eventType: "rate_limit_exceeded", severity: "warn",
+        userId: context.userId, bucket: "user_create", route: "admin/createUser",
+        detail: { retry_after: hit.retryAfter },
+      });
+      throw new Error(`Rate limit: try again in ${hit.retryAfter}s.`);
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
 
@@ -136,6 +146,16 @@ export const adminInviteUser = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertSuperAdmin(context);
+    const { enforce, logSecurityEvent } = await import("./rate-limit.server");
+    const hit = await enforce("invite", `admin:${context.userId}`);
+    if (!hit.allowed) {
+      await logSecurityEvent({
+        eventType: "rate_limit_exceeded", severity: "warn",
+        userId: context.userId, bucket: "invite", route: "admin/inviteUser",
+        detail: { retry_after: hit.retryAfter, email: data.email },
+      });
+      throw new Error(`Invite rate limit: try again in ${hit.retryAfter}s.`);
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
     const { data: inv, error } = await admin.auth.admin.inviteUserByEmail(data.email);

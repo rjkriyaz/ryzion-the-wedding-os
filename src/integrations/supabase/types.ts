@@ -1094,6 +1094,69 @@ export type Database = {
           },
         ]
       }
+      rate_limits: {
+        Row: {
+          bucket: string
+          count: number
+          expires_at: string
+          key: string
+          window_start: string
+        }
+        Insert: {
+          bucket: string
+          count?: number
+          expires_at: string
+          key: string
+          window_start: string
+        }
+        Update: {
+          bucket?: string
+          count?: number
+          expires_at?: string
+          key?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      security_events: {
+        Row: {
+          bucket: string | null
+          created_at: string
+          detail: Json
+          email: string | null
+          event_type: string
+          id: string
+          ip: string | null
+          route: string | null
+          severity: string
+          user_id: string | null
+        }
+        Insert: {
+          bucket?: string | null
+          created_at?: string
+          detail?: Json
+          email?: string | null
+          event_type: string
+          id?: string
+          ip?: string | null
+          route?: string | null
+          severity?: string
+          user_id?: string | null
+        }
+        Update: {
+          bucket?: string | null
+          created_at?: string
+          detail?: Json
+          email?: string | null
+          event_type?: string
+          id?: string
+          ip?: string | null
+          route?: string | null
+          severity?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       storage_assets: {
         Row: {
           album_id: string | null
@@ -1818,6 +1881,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      rl_hit: {
+        Args: {
+          _bucket: string
+          _key: string
+          _limit: number
+          _window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          remaining: number
+          reset_at: string
+          retry_after: number
+        }[]
+      }
+      rl_prune: { Args: never; Returns: number }
     }
     Enums: {
       app_role:
