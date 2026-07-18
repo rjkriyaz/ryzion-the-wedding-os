@@ -23,6 +23,7 @@ import {
   moveLead,
   updateLead,
 } from "@/lib/crm.functions";
+import { useVocab } from "@/lib/vocabulary";
 
 type Stage = {
   id: string;
@@ -64,6 +65,7 @@ function fmtBudget(n: number | null | undefined) {
 }
 
 export function CRMContent() {
+  const vocab = useVocab();
   const qc = useQueryClient();
   const board = useServerFn(getCrmBoard);
   const create = useServerFn(createLead);
@@ -437,15 +439,16 @@ function LeadTable({
   stages: Stage[];
   onSelect: (l: Lead) => void;
 }) {
+  const vocab = useVocab();
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.015] backdrop-blur-xl">
       <table className="w-full text-[12.5px]">
         <thead className="bg-white/[0.02]">
           <tr className="text-left text-[10.5px] uppercase tracking-wider text-white/40">
-            <th className="px-4 py-2.5 font-medium">Couple</th>
+            <th className="px-4 py-2.5 font-medium">{vocab.clientLabel}</th>
             <th className="px-4 py-2.5 font-medium">Stage</th>
             <th className="px-4 py-2.5 font-medium">Budget</th>
-            <th className="px-4 py-2.5 font-medium">Wedding</th>
+            <th className="px-4 py-2.5 font-medium">{vocab.eventLabel}</th>
             <th className="px-4 py-2.5 font-medium">Score</th>
             <th className="px-2 py-2.5" />
           </tr>
@@ -518,6 +521,7 @@ function LeadDrawer({
   onPatch: (v: Partial<Lead>) => void;
   onDelete: () => void;
 }) {
+  const vocab = useVocab();
   const [notes, setNotes] = useState(lead.notes ?? "");
   useEffect(() => setNotes(lead.notes ?? ""), [lead.id]);
   const days = daysUntil(lead.wedding_date);
@@ -560,7 +564,7 @@ function LeadDrawer({
             <div className="mt-5 rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-4 flex items-center justify-between">
               <div>
                 <div className="text-[10.5px] uppercase tracking-widest text-white/40">
-                  Wedding countdown
+                  {vocab.eventLabel} countdown
                 </div>
                 <div className="text-[11.5px] text-white/70 mt-0.5">
                   {new Date(lead.wedding_date!).toLocaleDateString(undefined, {
@@ -609,8 +613,10 @@ function LeadDrawer({
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
+            <Stat label="Type" value={lead.event_type ?? "Wedding"} />
             <Stat label="Budget" value={fmtBudget(lead.budget_amount)} />
             <Stat label="Score" value={String(lead.score)} />
+            <Stat label="City" value={lead.city ?? "—"} />
             <Stat label="Email" value={lead.contact_email ?? "—"} />
             <Stat label="Phone" value={lead.contact_phone ?? "—"} />
           </div>
@@ -639,7 +645,7 @@ function LeadDrawer({
               onBlur={() => notes !== (lead.notes ?? "") && onPatch({ notes })}
               rows={4}
               className="mt-2 w-full rounded-xl bg-white/[0.03] border border-[var(--op-line-strong)] p-3 text-[13px] outline-none focus:border-white/25"
-              placeholder="Add notes about the couple, venue, preferences…"
+              placeholder={`Add notes about the ${vocab.clientLabel.toLowerCase()}, venue, preferences…`}
             />
           </div>
 
@@ -677,11 +683,13 @@ function CreateLeadDialog({
   onSubmit: (v: any) => void;
   submitting: boolean;
 }) {
+  const vocab = useVocab();
   const [form, setForm] = useState({
     couple_name: "",
     contact_email: "",
     contact_phone: "",
     city: "",
+    event_type: "Wedding",
     wedding_date: "",
     budget_amount: "",
     source: "Instagram",
@@ -715,10 +723,10 @@ function CreateLeadDialog({
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Field
-              label="Couple name"
+              label={`${vocab.clientLabel} name`}
               value={form.couple_name}
               onChange={(v) => setForm({ ...form, couple_name: v })}
-              placeholder="Priya × Arjun"
+              placeholder="Arjun & Priya"
               wide
               required
             />
@@ -746,8 +754,27 @@ function CreateLeadDialog({
               onChange={(v) => setForm({ ...form, source: v })}
               placeholder="Instagram"
             />
+            <div>
+              <label className="text-[10.5px] uppercase tracking-widest text-white/40">Event Type</label>
+              <select
+                value={form.event_type}
+                onChange={(e) => setForm({ ...form, event_type: e.target.value })}
+                className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-[var(--op-line-strong)] text-[13px] px-2.5 outline-none text-white focus:border-white/25"
+              >
+                <option value="Wedding">Wedding</option>
+                <option value="Birthday">Birthday</option>
+                <option value="Corporate">Corporate</option>
+                <option value="Conference">Conference</option>
+                <option value="Festival">Festival</option>
+                <option value="Concert">Concert</option>
+                <option value="Exhibition">Exhibition</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Private Party">Private Party</option>
+                <option value="Custom">Custom Event</option>
+              </select>
+            </div>
             <Field
-              label="Wedding date"
+              label={vocab.eventDate}
               value={form.wedding_date}
               onChange={(v) => setForm({ ...form, wedding_date: v })}
               type="date"

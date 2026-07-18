@@ -206,7 +206,7 @@ function Sidebar({ activePath }: { activePath: string }) {
         >
           <activeBt.icon className="h-3.5 w-3.5 text-[#a3b8ff]" />
           <span className="text-white/85 tracking-tight">{activeBt.label}</span>
-          <span className="ml-auto text-[10px] text-white/40">Wedding OS</span>
+          <span className="ml-auto text-[10px] text-white/40">Event OS</span>
           <ChevronDown className={`h-3 w-3 text-white/40 transition ${btOpen ? "rotate-180" : ""}`} />
         </button>
 

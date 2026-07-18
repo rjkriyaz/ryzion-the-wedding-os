@@ -13,6 +13,7 @@ import {
 import {
   SECTION_CATALOG, SectionRenderer, DEFAULT_SITE, type Section, type SectionType,
 } from "./builder-sections";
+import { useVocab } from "@/lib/vocabulary";
 
 type Content = { sections: Section[] };
 const tones = ["romantic", "modern", "minimal", "playful", "traditional"] as const;
@@ -649,14 +650,15 @@ function StyleEditor() {
 }
 
 function NewSiteEmpty({ templates, onCreate, pending }: { templates: any[]; onCreate: (v: { slug: string; title: string; templateCode?: string }) => void; pending: boolean }) {
-  const [title, setTitle] = useState("Aarav & Sneha");
-  const [slug, setSlug] = useState("aarav-sneha");
+  const vocab = useVocab();
+  const [title, setTitle] = useState(vocab.clientLabel === "Couple" ? "Aarav & Sneha" : "Annual Event Gala");
+  const [slug, setSlug] = useState(vocab.clientLabel === "Couple" ? "aarav-sneha" : "annual-event-gala");
   const [tpl, setTpl] = useState<string | undefined>(templates[0]?.code);
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-8 flex items-center gap-2 text-xs text-white/50"><FileText className="h-3.5 w-3.5" />No sites yet — spin one up in 20 seconds.</div>
       <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-8 backdrop-blur-xl">
-        <h1 className="text-3xl font-semibold tracking-tight">New wedding site</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">New {vocab.eventLabel.toLowerCase()} site</h1>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <label className="block text-xs">
             <span className="text-white/50">Title</span>

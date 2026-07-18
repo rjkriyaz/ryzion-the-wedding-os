@@ -140,9 +140,16 @@ export const signAssetUrl = createServerFn({ method: "POST" })
       .select("id,path,bucket_id")
       .eq("id", data.id)
       .maybeSingle();
-    if (!asset || asset.bucket_id !== "ryzion-media") return { url: null as string | null };
-    const signed = await supabase.storage.from("ryzion-media").createSignedUrl(asset.path, data.ttl);
-    return { url: signed.data?.signedUrl ?? null };
+    if (!asset) return { url: null as string | null };
+    
+    const { getStorageProviderForBucket } = await import("./storage-provider");
+    const provider = await getStorageProviderForBucket(asset.bucket_id || "ryzion-media");
+    try {
+      const url = await provider.issueSignedUrl(asset.path, data.ttl);
+      return { url };
+    } catch {
+      return { url: null };
+    }
   });
 
 export const deleteAsset = createServerFn({ method: "POST" })
@@ -155,8 +162,15 @@ export const deleteAsset = createServerFn({ method: "POST" })
       .select("path,bucket_id")
       .eq("id", data.id)
       .maybeSingle();
-    if (asset?.bucket_id === "ryzion-media" && asset.path) {
-      await supabase.storage.from("ryzion-media").remove([asset.path]);
+    
+    if (asset && asset.path) {
+      const { getStorageProviderForBucket } = await import("./storage-provider");
+      const provider = await getStorageProviderForBucket(asset.bucket_id || "ryzion-media");
+      try {
+        await provider.deleteFile(asset.path);
+      } catch (e) {
+        console.error("Storage delete failed, continuing delete from db:", e);
+      }
     }
     const { error } = await supabase.from("storage_assets").delete().eq("id", data.id);
     if (error) throw new Error(error.message);

@@ -17,13 +17,13 @@ type RoleId = "admin" | "staff" | "photographer" | "vendor";
 type PlanId = "starter" | "pro" | "business";
 
 const COMPANY_TYPES: { id: CompanyType; label: string; blurb: string; Icon: any }[] = [
-  { id: "photography", label: "Photography Studio", blurb: "Weddings, pre-wedding, portraits", Icon: Camera },
-  { id: "planner",     label: "Wedding Planner",    blurb: "Full-service planning & coordination", Icon: Heart },
+  { id: "photography", label: "Photography Studio", blurb: "Events, weddings, commercial, portraits", Icon: Camera },
+  { id: "planner",     label: "Event & Wedding Planner", blurb: "Full-service planning & coordination", Icon: Heart },
   { id: "venue",       label: "Venue",               blurb: "Hotels, resorts, banquet halls", Icon: Building2 },
-  { id: "decor",       label: "Decor",               blurb: "Florals, stage, mandap, lighting", Icon: Palette },
+  { id: "decor",       label: "Decor",               blurb: "Florals, stage, lighting, design", Icon: Palette },
   { id: "invitation",  label: "Invitations",         blurb: "Print & digital invites", Icon: Mail },
   { id: "catering",    label: "Catering",            blurb: "Menus, tastings, events", Icon: FileText },
-  { id: "makeup",      label: "Makeup Artist",       blurb: "Bridal, party, HD makeup", Icon: Sparkles },
+  { id: "makeup",      label: "Makeup Artist",       blurb: "Bridal, fashion, HD makeup", Icon: Sparkles },
 ];
 
 const ROLES: { id: RoleId; label: string; blurb: string; Icon: any }[] = [
@@ -73,14 +73,14 @@ const OPTIONAL_MODULES: OptModule[] = [
 ];
 
 const PLAN_DETAILS: Record<PlanId, { label: string; price: string; blurb: string; Icon: any }> = {
-  starter:  { label: "Starter",  price: "₹0",     blurb: "Solo operators, up to 3 weddings/mo",   Icon: Zap },
-  pro:      { label: "Pro",      price: "₹1,999", blurb: "Growing teams, up to 15 weddings/mo",   Icon: Rocket },
+  starter:  { label: "Starter",  price: "₹0",     blurb: "Solo operators, up to 3 events/mo",   Icon: Zap },
+  pro:      { label: "Pro",      price: "₹1,999", blurb: "Growing teams, up to 15 events/mo",   Icon: Rocket },
   business: { label: "Business", price: "₹4,999", blurb: "Large studios, unlimited volume",       Icon: Crown },
 };
 
-function recommendPlan(teamSize: number, weddings: number): PlanId {
-  if (teamSize <= 2 && weddings <= 3) return "starter";
-  if (teamSize <= 10 && weddings <= 15) return "pro";
+function recommendPlan(teamSize: number, events: number): PlanId {
+  if (teamSize <= 2 && events <= 3) return "starter";
+  if (teamSize <= 10 && events <= 15) return "pro";
   return "business";
 }
 
@@ -415,7 +415,7 @@ export function OnboardingWizard() {
                     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
                       <div className="flex items-center justify-between mb-2">
                         <div className="text-sm opacity-70 flex items-center gap-2">
-                          <Heart className="w-4 h-4" /> Weddings per month
+                          <Briefcase className="w-4 h-4" /> Events per month
                         </div>
                         <div className="text-2xl font-semibold tabular-nums">{weddingsPerMonth}</div>
                       </div>
@@ -532,7 +532,7 @@ export function OnboardingWizard() {
                       <ul className="space-y-1.5">
                         <li><span className="opacity-60">Business:</span> {COMPANY_TYPES.find((c) => c.id === companyType)?.label}</li>
                         <li><span className="opacity-60">Role:</span> {ROLES.find((r) => r.id === role)?.label}</li>
-                        <li><span className="opacity-60">Team:</span> {teamSize} · <span className="opacity-60">Weddings/mo:</span> {weddingsPerMonth}</li>
+                        <li><span className="opacity-60">Team:</span> {teamSize} · <span className="opacity-60">Events/mo:</span> {weddingsPerMonth}</li>
                       </ul>
                     </div>
                     <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Layout } from "./shell";
 import { listInvites, createInvite, updateInvite, deleteInvite } from "@/lib/invites.functions";
 import { Sparkles, Send, Eye, Copy, Plus, Trash2, Loader2, Save, ExternalLink } from "lucide-react";
+import { useVocab } from "@/lib/vocabulary";
 
 type Invite = {
   id: string;
@@ -37,6 +38,7 @@ function fmtDMY(d: string | null) {
 }
 
 export function InvitesPage() {
+  const vocab = useVocab();
   const list = useServerFn(listInvites);
   const create = useServerFn(createInvite);
   const update = useServerFn(updateInvite);
@@ -96,12 +98,12 @@ export function InvitesPage() {
   const enabledCount = active ? Object.values(active.channels).filter(Boolean).length : 0;
 
   return (
-    <Layout activePath="/app/invites" breadcrumb={["Studio", "Invitation Builder"]}>
+    <Layout activePath="/app/invites" breadcrumb={["Studio", vocab.digitalInvitation]}>
       <div className="mb-6 flex items-end justify-between">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Invitation Builder</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{vocab.digitalInvitation}</h1>
           <p className="mt-1 text-xs text-white/50">
-            {active ? `${active.couple_a} × ${active.couple_b} · ${active.status} · ${saving ? "Saving…" : "Autosaved"}` : "No invitation selected"}
+            {active ? `${active.couple_a} × ${active.couple_b} · ${active.status} · ${saving ? "Saving…" : "Autosaved"}` : `No ${vocab.digitalInvitation.toLowerCase()} selected`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -121,14 +123,14 @@ export function InvitesPage() {
         <div className="space-y-4">
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-xl">
             <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-widest text-white/40">
-              <span>Invitations</span>
+              <span>{vocab.digitalInvitation}s</span>
               <span>{invites?.length ?? 0}</span>
             </div>
             {invites === null ? (
               <div className="flex justify-center py-6"><Loader2 className="h-4 w-4 animate-spin text-white/40" /></div>
             ) : invites.length === 0 ? (
               <button onClick={() => setShowNew(true)} className="w-full rounded-xl border border-dashed border-white/15 p-4 text-center text-xs text-white/50 hover:border-[var(--op-brand)]/40">
-                No invitations yet. Create one.
+                No {vocab.digitalInvitation.toLowerCase()}s yet. Create one.
               </button>
             ) : (
               <div className="space-y-1.5">
@@ -204,11 +206,11 @@ export function InvitesPage() {
                 </div>
                 <div className="space-y-3 text-xs">
                   <div className="grid grid-cols-2 gap-2">
-                    <Field label="Partner A" value={active.couple_a} onCommit={(v) => patch({ couple_a: v })} />
-                    <Field label="Partner B" value={active.couple_b} onCommit={(v) => patch({ couple_b: v })} />
+                    <Field label={vocab.primaryClient} value={active.couple_a} onCommit={(v) => patch({ couple_a: v })} />
+                    <Field label={vocab.secondaryClient} value={active.couple_b} onCommit={(v) => patch({ couple_b: v })} />
                   </div>
                   <div>
-                    <label className="text-[10px] uppercase tracking-widest text-white/40">Wedding date</label>
+                    <label className="text-[10px] uppercase tracking-widest text-white/40">{vocab.eventDate}</label>
                     <input type="date" value={active.wedding_date ?? ""} onChange={(e) => patch({ wedding_date: e.target.value || null })}
                       className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-xs outline-none focus:border-[var(--op-brand)]/50" />
                   </div>
@@ -273,13 +275,13 @@ export function InvitesPage() {
       {showNew && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowNew(false)}>
           <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0b0d12] p-6">
-            <h2 className="text-lg font-semibold">New invitation</h2>
+            <h2 className="text-lg font-semibold">New {vocab.digitalInvitation.toLowerCase()}</h2>
             <p className="mt-1 text-xs text-white/50">Start with the essentials — edit everything else after.</p>
             <div className="mt-4 space-y-3 text-xs">
               <div className="grid grid-cols-2 gap-2">
-                <input placeholder="Partner A" value={newForm.couple_a} onChange={(e) => setNewForm({ ...newForm, couple_a: e.target.value })}
+                <input placeholder={vocab.primaryClient} value={newForm.couple_a} onChange={(e) => setNewForm({ ...newForm, couple_a: e.target.value })}
                   className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 outline-none focus:border-[var(--op-brand)]/50" />
-                <input placeholder="Partner B" value={newForm.couple_b} onChange={(e) => setNewForm({ ...newForm, couple_b: e.target.value })}
+                <input placeholder={vocab.secondaryClient} value={newForm.couple_b} onChange={(e) => setNewForm({ ...newForm, couple_b: e.target.value })}
                   className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 outline-none focus:border-[var(--op-brand)]/50" />
               </div>
               <input type="date" value={newForm.wedding_date} onChange={(e) => setNewForm({ ...newForm, wedding_date: e.target.value })}

@@ -6,7 +6,18 @@ import {
   Shield, Users, Building2, TrendingUp, Search, Activity, LayoutGrid,
   CreditCard, Ticket, Palette, Globe, HardDrive, LifeBuoy, Plus, Trash2,
   Pencil, Check, X, RefreshCw, Download, AlertTriangle, CheckCircle2,
+  Lock, LogOut, ShieldAlert
 } from "lucide-react";
+import { toast } from "sonner";
+import {
+  adminCreateUser,
+  adminUpdateUser,
+  adminResetPassword,
+  adminForceLogout,
+  adminSoftDeleteUser,
+  adminRestoreUser,
+  adminGenerateDemoUsers
+} from "@/lib/admin.functions";
 
 /* ────────────────────────────────────────────────────────────── types */
 type Studio = { id: string; name: string; owner_email: string | null; plan: string; status: string; mrr: number; storage_gb: number; users_count: number; health: number; created_at: string };
@@ -287,52 +298,550 @@ function NewStudioRow({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 }
 
 /* ────────────────────────────────────────────────────────────── USERS */
-function UsersTab({ query }: { query: string }) {
-  const [rows, setRows] = useState<(ProfileRow & { role?: string })[]>([]);
-  useEffect(() => {
-    (async () => {
-      const [{ data: p }, { data: r }] = await Promise.all([
-        supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-        supabase.from("user_roles").select("user_id,role"),
-      ]);
-      const roleMap = new Map((r || []).map((x: any) => [x.user_id, x.role]));
-      setRows((p || []).map((x: any) => ({ ...x, role: roleMap.get(x.id) })));
-    })();
-  }, []);
-  const filtered = rows.filter((r) => !query || r.email?.toLowerCase().includes(query.toLowerCase()) || r.full_name?.toLowerCase().includes(query.toLowerCase()));
+/* ────────────────────────────────────────────────────────────── USER MODALS */
+function CreateUserModal({
+  onClose,
+  onCreated,
+  studios,
+}: {
+  onClose: () => void;
+  onCreated: () => void;
+  studios: { id: string; name: string }[];
+}) {
+  const [form, setForm] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: "",
+    password: "",
+    confirm_password: "",
+    role: "staff",
+    department: "",
+    studio_id: "",
+    status: "active",
+    language: "en",
+    timezone: "Asia/Kolkata",
+    notes: "",
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (form.password !== form.confirm_password) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    setLoading(true);
+    try {
+      await adminCreateUser({ data: form });
+      toast.success("User created successfully!");
+      onCreated();
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to create user");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
-    <Card>
-      <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
-        <h2 className="text-sm font-medium">Users <span className="ml-2 text-xs text-white/40">{filtered.length}</span></h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="w-full max-w-xl rounded-2xl border border-[var(--op-line-strong)] bg-[#121214] p-6 shadow-2xl text-white">
+        <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+          <h3 className="text-base font-semibold flex items-center gap-2">
+            <Shield className="h-4 w-4 text-[var(--op-brand)]" />
+            Provision New User Account
+          </h3>
+          <button onClick={onClose} className="text-white/40 hover:text-white"><X className="h-4 w-4" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 text-sm max-h-[70vh] overflow-y-auto pr-1">
+          <div>
+            <label className="text-xs text-white/50">First Name *</label>
+            <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Last Name *</label>
+            <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div className="col-span-2">
+            <label className="text-xs text-white/50">Email Address *</label>
+            <input required type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Phone Number</label>
+            <input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" placeholder="+91..." />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Role</label>
+            <select value={form.role} onChange={e => setForm({...form, role: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-white/10 px-3 outline-none focus:border-white/20">
+              <option value="superadmin">Super Admin</option>
+              <option value="admin">Owner / Admin</option>
+              <option value="staff">Manager / Staff</option>
+              <option value="photographer">Photographer</option>
+              <option value="client">Client (Couple)</option>
+              <option value="vendor">Vendor</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Password *</label>
+            <input required type="password" value={form.password} onChange={e => setForm({...form, password: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Confirm Password *</label>
+            <input required type="password" value={form.confirm_password} onChange={e => setForm({...form, confirm_password: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Department</label>
+            <input value={form.department} onChange={e => setForm({...form, department: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" placeholder="e.g. Sales, Operations" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Studio / Tenant</label>
+            <select value={form.studio_id} onChange={e => setForm({...form, studio_id: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-white/10 px-3 outline-none focus:border-white/20">
+              <option value="">No Studio Assigned</option>
+              {studios.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Status</label>
+            <select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-white/10 px-3 outline-none focus:border-white/20">
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="deactivated">Deactivated</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Language</label>
+            <input value={form.language} onChange={e => setForm({...form, language: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Timezone</label>
+            <input value={form.timezone} onChange={e => setForm({...form, timezone: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div className="col-span-2">
+            <label className="text-xs text-white/50">Notes / Audit Remarks</label>
+            <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} className="mt-1.5 w-full h-16 rounded-lg bg-white/5 border border-white/10 p-3 outline-none focus:border-white/20" />
+          </div>
+          <div className="col-span-2 flex justify-end gap-2 border-t border-white/5 pt-4 mt-2">
+            <Btn onClick={onClose}>Cancel</Btn>
+            <Btn onClick={() => {}} className="border-[var(--op-brand)]/50 bg-[var(--op-brand)]/20 text-white hover:bg-[var(--op-brand)]/30" disabled={loading}>
+              {loading ? "Creating..." : "Create User"}
+            </Btn>
+          </div>
+        </form>
       </div>
-      <table className="w-full text-sm">
-        <thead className="bg-white/[0.02] text-[11px] uppercase tracking-widest text-white/40">
-          <tr>
-            <th className="px-5 py-3 text-left font-medium">User</th>
-            <th className="px-5 py-3 text-left font-medium">Email</th>
-            <th className="px-5 py-3 text-left font-medium">Studio</th>
-            <th className="px-5 py-3 text-left font-medium">Role</th>
-            <th className="px-5 py-3 text-left font-medium">Joined</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.map((u) => (
-            <tr key={u.id} className="border-t border-white/5 hover:bg-white/[0.03]">
-              <td className="px-5 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">{(u.full_name || u.email).slice(0, 1).toUpperCase()}</span>
-                  <span className="font-medium">{u.full_name || "—"}</span>
-                </div>
-              </td>
-              <td className="px-5 py-3 text-white/60">{u.email}</td>
-              <td className="px-5 py-3 text-white/60">{u.studio || "—"}</td>
-              <td className="px-5 py-3"><Pill tone={u.role === "superadmin" ? "rose" : u.role === "admin" ? "blue" : "gray"}>{u.role || "member"}</Pill></td>
-              <td className="px-5 py-3 text-[11px] text-white/40">{new Date(u.created_at).toLocaleDateString()}</td>
+    </div>
+  );
+}
+
+function EditUserModal({
+  user,
+  onClose,
+  onUpdated,
+  studios,
+}: {
+  user: any;
+  onClose: () => void;
+  onUpdated: () => void;
+  studios: { id: string; name: string }[];
+}) {
+  const parts = (user.full_name || "").split(" ");
+  const [form, setForm] = useState({
+    userId: user.id,
+    first_name: parts[0] || "",
+    last_name: parts.slice(1).join(" ") || "",
+    phone: user.phone || "",
+    role: user.role || "staff",
+    department: user.department || "",
+    studio_id: user.studio_id || "",
+    status: user.status || "active",
+    language: user.language || "en",
+    timezone: user.timezone || "UTC",
+    notes: user.notes || "",
+  });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await adminUpdateUser({ data: form });
+      toast.success("User updated successfully!");
+      onUpdated();
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to update user");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="w-full max-w-xl rounded-2xl border border-[var(--op-line-strong)] bg-[#121214] p-6 shadow-2xl text-white">
+        <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+          <h3 className="text-base font-semibold flex items-center gap-2">
+            <Pencil className="h-4 w-4 text-[var(--op-brand)]" />
+            Edit User Profile & Settings
+          </h3>
+          <button onClick={onClose} className="text-white/40 hover:text-white"><X className="h-4 w-4" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 text-sm max-h-[70vh] overflow-y-auto pr-1">
+          <div>
+            <label className="text-xs text-white/50">First Name *</label>
+            <input required value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Last Name *</label>
+            <input required value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Phone Number</label>
+            <input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Role</label>
+            <select value={form.role} onChange={e => setForm({...form, role: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-white/10 px-3 outline-none focus:border-white/20">
+              <option value="superadmin">Super Admin</option>
+              <option value="admin">Owner / Admin</option>
+              <option value="staff">Manager / Staff</option>
+              <option value="photographer">Photographer</option>
+              <option value="client">Client (Couple)</option>
+              <option value="vendor">Vendor</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Department</label>
+            <input value={form.department} onChange={e => setForm({...form, department: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Studio / Tenant</label>
+            <select value={form.studio_id} onChange={e => setForm({...form, studio_id: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-white/10 px-3 outline-none focus:border-white/20">
+              <option value="">No Studio Assigned</option>
+              {studios.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Status</label>
+            <select value={form.status} onChange={e => setForm({...form, status: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-white/10 px-3 outline-none focus:border-white/20">
+              <option value="active">Active</option>
+              <option value="suspended">Suspended</option>
+              <option value="deactivated">Deactivated</option>
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Language</label>
+            <input value={form.language} onChange={e => setForm({...form, language: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div>
+            <label className="text-xs text-white/50">Timezone</label>
+            <input value={form.timezone} onChange={e => setForm({...form, timezone: e.target.value})} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div className="col-span-2">
+            <label className="text-xs text-white/50">Notes</label>
+            <textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} className="mt-1.5 w-full h-16 rounded-lg bg-white/5 border border-white/10 p-3 outline-none focus:border-white/20" />
+          </div>
+          <div className="col-span-2 flex justify-end gap-2 border-t border-white/5 pt-4 mt-2">
+            <Btn onClick={onClose}>Cancel</Btn>
+            <Btn onClick={() => {}} className="border-[var(--op-brand)]/50 bg-[var(--op-brand)]/20 text-white hover:bg-[var(--op-brand)]/30" disabled={loading}>
+              {loading ? "Saving..." : "Save Changes"}
+            </Btn>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function ResetPasswordModal({
+  user,
+  onClose,
+}: {
+  user: any;
+  onClose: () => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      await adminResetPassword({ data: { userId: user.id, password } });
+      toast.success(`Password for ${user.email} updated successfully!`);
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to reset password");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="w-full max-w-sm rounded-2xl border border-[var(--op-line-strong)] bg-[#121214] p-6 shadow-2xl text-white">
+        <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+          <h3 className="text-base font-semibold flex items-center gap-2">
+            <Lock className="h-4 w-4 text-amber-400" />
+            Reset User Password
+          </h3>
+          <button onClick={onClose} className="text-white/40 hover:text-white"><X className="h-4 w-4" /></button>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+          <p className="text-white/60 text-xs">Resetting password for: <span className="font-semibold text-white">{user.email}</span></p>
+          <div>
+            <label className="text-xs text-white/50">New Password *</label>
+            <input required type="password" value={password} onChange={e => setPassword(e.target.value)} className="mt-1.5 w-full h-9 rounded-lg bg-white/5 border border-white/10 px-3 outline-none focus:border-white/20" />
+          </div>
+          <div className="flex justify-end gap-2 border-t border-white/5 pt-4 mt-2">
+            <Btn onClick={onClose}>Cancel</Btn>
+            <Btn onClick={() => {}} className="border-amber-400/40 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20" disabled={loading}>
+              {loading ? "Resetting..." : "Reset Password"}
+            </Btn>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmActionModal({
+  user,
+  action,
+  onClose,
+  onConfirmed,
+}: {
+  user: any;
+  action: "logout" | "delete" | "restore";
+  onClose: () => void;
+  onConfirmed: () => void;
+}) {
+  const [loading, setLoading] = useState(false);
+
+  const title = action === "logout" ? "Force Global Sign-Out"
+    : action === "delete" ? "Soft Delete User Account"
+    : "Restore User Account";
+
+  const description = action === "logout" ? `Are you sure you want to force sign-out ${user.full_name || user.email} from all devices and clear their active sessions?`
+    : action === "delete" ? `Are you sure you want to soft delete ${user.full_name || user.email}? Their profile will be marked as deleted but preserved for audit.`
+    : `Are you sure you want to restore ${user.full_name || user.email}? They will be able to access the platform immediately.`;
+
+  const btnText = action === "logout" ? "Force Logout"
+    : action === "delete" ? "Soft Delete"
+    : "Restore";
+
+  const btnTone = action === "delete" ? "danger" : "primary";
+
+  const handleConfirm = async () => {
+    setLoading(true);
+    try {
+      if (action === "logout") {
+        await adminForceLogout({ data: { userId: user.id } });
+        toast.success(`Successfully logged out ${user.email} globally.`);
+      } else if (action === "delete") {
+        await adminSoftDeleteUser({ data: { userId: user.id } });
+        toast.success(`Successfully soft deleted ${user.email}.`);
+      } else if (action === "restore") {
+        await adminRestoreUser({ data: { userId: user.id } });
+        toast.success(`Successfully restored ${user.email}.`);
+      }
+      onConfirmed();
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || "Action failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+      <div className="w-full max-w-sm rounded-2xl border border-[var(--op-line-strong)] bg-[#121214] p-6 shadow-2xl text-white">
+        <div className="flex items-center justify-between border-b border-white/5 pb-4 mb-4">
+          <h3 className="text-base font-semibold flex items-center gap-2">
+            <ShieldAlert className="h-4 w-4 text-rose-400" />
+            {title}
+          </h3>
+          <button onClick={onClose} className="text-white/40 hover:text-white"><X className="h-4 w-4" /></button>
+        </div>
+        <div className="space-y-4 text-sm">
+          <p className="text-white/70 text-xs leading-relaxed">{description}</p>
+          <div className="flex justify-end gap-2 border-t border-white/5 pt-4 mt-2">
+            <Btn onClick={onClose}>Cancel</Btn>
+            <Btn onClick={handleConfirm} variant={btnTone} disabled={loading}>
+              {loading ? "Processing..." : btnText}
+            </Btn>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────── USERS */
+function UsersTab({ query }: { query: string }) {
+  const [rows, setRows] = useState<(any)[]>([]);
+  const [studios, setStudios] = useState<{ id: string; name: string }[]>([]);
+  const [generating, setGenerating] = useState(false);
+  const [activeModal, setActiveModal] = useState<{
+    type: "create" | "edit" | "password" | "logout" | "delete" | "restore" | null;
+    user?: any;
+  }>({ type: null });
+
+  const loadData = async () => {
+    const [{ data: p }, { data: r }, { data: s }] = await Promise.all([
+      supabase.from("profiles").select("*, studios(name)").order("created_at", { ascending: false }),
+      supabase.from("user_roles").select("user_id,role"),
+      supabase.from("studios").select("id,name"),
+    ]);
+
+    const roleMap = new Map((r || []).map((x: any) => [x.user_id, x.role]));
+    setRows(
+      (p || []).map((x: any) => ({
+        ...x,
+        studio_name: x.studios?.name || x.studio || "—",
+        role: roleMap.get(x.id),
+        status: x.preferences?.status || "active",
+        department: x.preferences?.department || "",
+        notes: x.preferences?.notes || "",
+        language: x.preferences?.language || "en",
+        timezone: x.preferences?.timezone || "UTC",
+      }))
+    );
+    setStudios(s || []);
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleGenerateDemos = async () => {
+    setGenerating(true);
+    try {
+      await adminGenerateDemoUsers();
+      toast.success("Successfully generated 10 demo users!");
+      loadData();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to generate demo users");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const filtered = rows.filter(
+    (r) =>
+      !query ||
+      r.email?.toLowerCase().includes(query.toLowerCase()) ||
+      r.full_name?.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <div className="flex items-center justify-between border-b border-white/5 px-5 py-4">
+          <h2 className="text-sm font-medium flex items-center gap-2">
+            <Users className="h-4 w-4 text-white/60" />
+            Users <span className="ml-2 text-xs text-white/40">{filtered.length}</span>
+          </h2>
+          <div className="flex gap-2">
+            {import.meta.env.VITE_APP_ENV === "development" && (
+              <Btn onClick={handleGenerateDemos} disabled={generating} className="border-purple-500/50 bg-purple-500/10 text-purple-200 hover:bg-purple-500/20">
+                <RefreshCw className={`h-3 w-3 ${generating ? "animate-spin" : ""}`} />
+                Generate Demo Users
+              </Btn>
+            )}
+            <Btn onClick={() => setActiveModal({ type: "create" })} variant="primary">
+              <Plus className="h-3.5 w-3.5" />
+              Create User
+            </Btn>
+          </div>
+        </div>
+        <table className="w-full text-sm">
+          <thead className="bg-white/[0.02] text-[11px] uppercase tracking-widest text-white/40">
+            <tr>
+              <th className="px-5 py-3 text-left font-medium">User</th>
+              <th className="px-5 py-3 text-left font-medium">Email</th>
+              <th className="px-5 py-3 text-left font-medium">Studio / Dept</th>
+              <th className="px-5 py-3 text-left font-medium">Role</th>
+              <th className="px-5 py-3 text-left font-medium">Status</th>
+              <th className="px-5 py-3 text-[11px] text-right font-medium">Actions</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </Card>
+          </thead>
+          <tbody>
+            {filtered.map((u) => (
+              <tr key={u.id} className={`border-t border-white/5 hover:bg-white/[0.03] ${u.deleted_at ? "opacity-50 bg-red-950/5" : ""}`}>
+                <td className="px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--op-brand)] to-purple-500 text-[11px] font-semibold text-white">
+                      {(u.full_name || u.email).slice(0, 1).toUpperCase()}
+                    </span>
+                    <div>
+                      <span className="font-medium block">{u.full_name || "—"}</span>
+                      {u.deleted_at && <span className="text-[10px] text-rose-400 font-semibold uppercase tracking-wider block">Soft Deleted</span>}
+                    </div>
+                  </div>
+                </td>
+                <td className="px-5 py-3 text-white/60">{u.email}</td>
+                <td className="px-5 py-3 text-white/60">
+                  <span className="block font-medium">{u.studio_name}</span>
+                  {u.department && <span className="text-[10.5px] text-white/30 block">{u.department}</span>}
+                </td>
+                <td className="px-5 py-3">
+                  <Pill tone={u.role === "superadmin" ? "rose" : u.role === "admin" ? "blue" : "gray"}>
+                    {u.role || "member"}
+                  </Pill>
+                </td>
+                <td className="px-5 py-3">
+                  <Pill tone={u.status === "active" ? "green" : u.status === "suspended" ? "amber" : "rose"}>
+                    {u.status}
+                  </Pill>
+                </td>
+                <td className="px-5 py-3 text-right">
+                  <div className="inline-flex gap-1.5">
+                    <Btn onClick={() => setActiveModal({ type: "edit", user: u })} title="Edit profile">
+                      <Pencil className="h-3 w-3" />
+                    </Btn>
+                    <Btn onClick={() => setActiveModal({ type: "password", user: u })} title="Reset password">
+                      <Lock className="h-3 w-3 text-amber-300" />
+                    </Btn>
+                    <Btn onClick={() => setActiveModal({ type: "logout", user: u })} title="Force logout">
+                      <LogOut className="h-3 w-3 text-rose-300" />
+                    </Btn>
+                    {u.deleted_at ? (
+                      <Btn onClick={() => setActiveModal({ type: "restore", user: u })} variant="primary" title="Restore User">
+                        <Check className="h-3 w-3 text-green-300" />
+                      </Btn>
+                    ) : (
+                      <Btn onClick={() => setActiveModal({ type: "delete", user: u })} variant="danger" title="Soft Delete User">
+                        <Trash2 className="h-3 w-3" />
+                      </Btn>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
+      {/* Render Dialog Modals */}
+      {activeModal.type === "create" && (
+        <CreateUserModal studios={studios} onClose={() => setActiveModal({ type: null })} onCreated={loadData} />
+      )}
+      {activeModal.type === "edit" && (
+        <EditUserModal user={activeModal.user} studios={studios} onClose={() => setActiveModal({ type: null })} onUpdated={loadData} />
+      )}
+      {activeModal.type === "password" && (
+        <ResetPasswordModal user={activeModal.user} onClose={() => setActiveModal({ type: null })} />
+      )}
+      {activeModal.type && ["logout", "delete", "restore"].includes(activeModal.type) && (
+        <ConfirmActionModal
+          user={activeModal.user}
+          action={activeModal.type as any}
+          onClose={() => setActiveModal({ type: null })}
+          onConfirmed={loadData}
+        />
+      )}
+    </div>
   );
 }
 

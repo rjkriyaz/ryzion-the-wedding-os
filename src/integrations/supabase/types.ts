@@ -182,6 +182,7 @@ export type Database = {
       }
       calendar_events: {
         Row: {
+          studio_id: string | null
           all_day: boolean
           color: string
           created_at: string
@@ -197,6 +198,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           all_day?: boolean
           color?: string
           created_at?: string
@@ -212,6 +214,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           all_day?: boolean
           color?: string
           created_at?: string
@@ -271,6 +274,7 @@ export type Database = {
       }
       crm_leads: {
         Row: {
+          studio_id: string | null
           budget_amount: number | null
           city: string | null
           contact_email: string | null
@@ -293,6 +297,7 @@ export type Database = {
           wedding_date: string | null
         }
         Insert: {
+          studio_id?: string | null
           budget_amount?: number | null
           city?: string | null
           contact_email?: string | null
@@ -315,6 +320,7 @@ export type Database = {
           wedding_date?: string | null
         }
         Update: {
+          studio_id?: string | null
           budget_amount?: number | null
           city?: string | null
           contact_email?: string | null
@@ -355,6 +361,7 @@ export type Database = {
       }
       crm_pipelines: {
         Row: {
+          studio_id: string | null
           created_at: string
           id: string
           is_default: boolean
@@ -363,6 +370,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           created_at?: string
           id?: string
           is_default?: boolean
@@ -371,6 +379,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           created_at?: string
           id?: string
           is_default?: boolean
@@ -382,6 +391,7 @@ export type Database = {
       }
       crm_stages: {
         Row: {
+          studio_id: string | null
           color: string
           created_at: string
           id: string
@@ -394,6 +404,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           color?: string
           created_at?: string
           id?: string
@@ -406,6 +417,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           color?: string
           created_at?: string
           id?: string
@@ -429,6 +441,7 @@ export type Database = {
       }
       crm_tasks: {
         Row: {
+          studio_id: string | null
           assignee: string | null
           completed_at: string | null
           created_at: string
@@ -444,6 +457,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           assignee?: string | null
           completed_at?: string | null
           created_at?: string
@@ -459,6 +473,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           assignee?: string | null
           completed_at?: string | null
           created_at?: string
@@ -523,6 +538,7 @@ export type Database = {
       }
       gallery_albums: {
         Row: {
+          studio_id: string | null
           cover_tint: string
           created_at: string
           id: string
@@ -532,6 +548,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           cover_tint?: string
           created_at?: string
           id?: string
@@ -541,6 +558,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           cover_tint?: string
           created_at?: string
           id?: string
@@ -561,6 +579,7 @@ export type Database = {
       }
       invoices: {
         Row: {
+          studio_id: string | null
           amount: number
           client_name: string
           created_at: string
@@ -579,6 +598,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           amount?: number
           client_name: string
           created_at?: string
@@ -597,6 +617,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           amount?: number
           client_name?: string
           created_at?: string
@@ -692,6 +713,7 @@ export type Database = {
       }
       payments: {
         Row: {
+          studio_id: string | null
           amount: number
           client_name: string | null
           created_at: string
@@ -705,6 +727,7 @@ export type Database = {
           reference: string | null
         }
         Insert: {
+          studio_id?: string | null
           amount: number
           client_name?: string | null
           created_at?: string
@@ -718,6 +741,7 @@ export type Database = {
           reference?: string | null
         }
         Update: {
+          studio_id?: string | null
           amount?: number
           client_name?: string | null
           created_at?: string
@@ -742,6 +766,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          studio_id: string | null
           address: string | null
           avatar_url: string | null
           categories: Json
@@ -763,6 +788,7 @@ export type Database = {
           weddings_per_month: number | null
         }
         Insert: {
+          studio_id?: string | null
           address?: string | null
           avatar_url?: string | null
           categories?: Json
@@ -784,6 +810,7 @@ export type Database = {
           weddings_per_month?: number | null
         }
         Update: {
+          studio_id?: string | null
           address?: string | null
           avatar_url?: string | null
           categories?: Json
@@ -808,6 +835,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          studio_id: string | null
           accent: string
           budget_inr: number
           created_at: string
@@ -823,6 +851,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           accent?: string
           budget_inr?: number
           created_at?: string
@@ -838,6 +867,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           accent?: string
           budget_inr?: number
           created_at?: string
@@ -1236,6 +1266,7 @@ export type Database = {
       }
       team_attendance: {
         Row: {
+          studio_id: string | null
           created_at: string
           day: string
           id: string
@@ -1245,6 +1276,7 @@ export type Database = {
           status: string
         }
         Insert: {
+          studio_id?: string | null
           created_at?: string
           day?: string
           id?: string
@@ -1254,6 +1286,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          studio_id?: string | null
           created_at?: string
           day?: string
           id?: string
@@ -1274,6 +1307,7 @@ export type Database = {
       }
       team_members: {
         Row: {
+          studio_id: string | null
           base_salary: number | null
           city: string | null
           created_at: string
@@ -1292,6 +1326,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          studio_id?: string | null
           base_salary?: number | null
           city?: string | null
           created_at?: string
@@ -1310,6 +1345,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          studio_id?: string | null
           base_salary?: number | null
           city?: string | null
           created_at?: string
@@ -1423,6 +1459,7 @@ export type Database = {
       }
       wedding_invites: {
         Row: {
+          studio_id: string | null
           channels: Json
           couple_a: string
           couple_b: string
@@ -1439,6 +1476,7 @@ export type Database = {
           wedding_date: string | null
         }
         Insert: {
+          studio_id?: string | null
           channels?: Json
           couple_a?: string
           couple_b?: string
@@ -1455,6 +1493,7 @@ export type Database = {
           wedding_date?: string | null
         }
         Update: {
+          studio_id?: string | null
           channels?: Json
           couple_a?: string
           couple_b?: string
@@ -1501,21 +1540,14 @@ export type Database = {
       ensure_default_pipeline: { Args: { _user: string }; Returns: string }
       has_role: {
         Args: {
-          _role: Database["public"]["Enums"]["app_role"]
+          _role: string
           _user_id: string
         }
         Returns: boolean
       }
     }
     Enums: {
-      app_role:
-        | "superadmin"
-        | "admin"
-        | "staff"
-        | "photographer"
-        | "client"
-        | "vendor"
-    }
+      app_role: never
     CompositeTypes: {
       [_ in never]: never
     }
@@ -1642,14 +1674,4 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: [
-        "superadmin",
-        "admin",
-        "staff",
-        "photographer",
-        "client",
-        "vendor",
-      ],
-    },
-  },
-} as const
+      app_role: never

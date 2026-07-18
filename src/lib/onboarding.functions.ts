@@ -78,13 +78,47 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => completeInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    const { data: userProfile } = await supabase
+      .from("profiles")
+      .select("email, studio_id")
+      .eq("id", userId)
+      .maybeSingle();
 
-    // 1. Update profile
+    let studioId = userProfile?.studio_id;
+
+    if (!studioId) {
+      // Create a new studio record
+      const { data: studio, error: sErr } = await supabase
+        .from("studios")
+        .insert({
+          name: data.studio,
+          owner_email: userProfile?.email || null,
+          plan: data.recommended_plan,
+          status: "active",
+        })
+        .select("id")
+        .single();
+      
+      if (sErr) throw sErr;
+      studioId = studio.id;
+    } else {
+      // Update existing studio
+      await supabase
+        .from("studios")
+        .update({
+          name: data.studio,
+          plan: data.recommended_plan,
+        })
+        .eq("id", studioId);
+    }
+
+    // 1. Update profile (including studio_id reference)
     const { error: pErr } = await supabase
       .from("profiles")
       .update({
         full_name: data.full_name ?? undefined,
         studio: data.studio,
+        studio_id: studioId,
         company_type: data.company_type,
         categories: data.categories,
         team_size: data.team_size,
