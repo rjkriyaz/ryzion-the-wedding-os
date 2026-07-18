@@ -1032,6 +1032,7 @@ export type Database = {
           budget_inr: number
           created_at: string
           event_date: string | null
+          event_type: Database["public"]["Enums"]["event_type_enum"]
           id: string
           name: string
           notes: string | null
@@ -1048,6 +1049,7 @@ export type Database = {
           budget_inr?: number
           created_at?: string
           event_date?: string | null
+          event_type?: Database["public"]["Enums"]["event_type_enum"]
           id?: string
           name: string
           notes?: string | null
@@ -1064,6 +1066,7 @@ export type Database = {
           budget_inr?: number
           created_at?: string
           event_date?: string | null
+          event_type?: Database["public"]["Enums"]["event_type_enum"]
           id?: string
           name?: string
           notes?: string | null
@@ -1699,11 +1702,14 @@ export type Database = {
           couple_a: string
           couple_b: string
           created_at: string
+          event_type: Database["public"]["Enums"]["event_type_enum"]
           id: string
           organization_id: string | null
           owner_id: string
+          primary_client_name: string | null
           recipient_count: number
           rsvp_slug: string
+          secondary_client_name: string | null
           status: string
           template: string
           updated_at: string
@@ -1716,11 +1722,14 @@ export type Database = {
           couple_a?: string
           couple_b?: string
           created_at?: string
+          event_type?: Database["public"]["Enums"]["event_type_enum"]
           id?: string
           organization_id?: string | null
           owner_id: string
+          primary_client_name?: string | null
           recipient_count?: number
           rsvp_slug?: string
+          secondary_client_name?: string | null
           status?: string
           template?: string
           updated_at?: string
@@ -1733,11 +1742,14 @@ export type Database = {
           couple_a?: string
           couple_b?: string
           created_at?: string
+          event_type?: Database["public"]["Enums"]["event_type_enum"]
           id?: string
           organization_id?: string | null
           owner_id?: string
+          primary_client_name?: string | null
           recipient_count?: number
           rsvp_slug?: string
+          secondary_client_name?: string | null
           status?: string
           template?: string
           updated_at?: string
@@ -1809,6 +1821,32 @@ export type Database = {
         | "photographer"
         | "client"
         | "vendor"
+      event_type_enum:
+        | "wedding"
+        | "engagement"
+        | "birthday"
+        | "anniversary"
+        | "corporate"
+        | "conference"
+        | "festival"
+        | "concert"
+        | "exhibition"
+        | "tradeshow"
+        | "product_launch"
+        | "brand_activation"
+        | "gala"
+        | "fundraiser"
+        | "sports"
+        | "religious"
+        | "cultural"
+        | "graduation"
+        | "baby_shower"
+        | "reunion"
+        | "retreat"
+        | "workshop"
+        | "photoshoot"
+        | "film_production"
+        | "other"
       org_role_enum:
         | "owner"
         | "admin"
@@ -1958,6 +1996,33 @@ export const Constants = {
         "photographer",
         "client",
         "vendor",
+      ],
+      event_type_enum: [
+        "wedding",
+        "engagement",
+        "birthday",
+        "anniversary",
+        "corporate",
+        "conference",
+        "festival",
+        "concert",
+        "exhibition",
+        "tradeshow",
+        "product_launch",
+        "brand_activation",
+        "gala",
+        "fundraiser",
+        "sports",
+        "religious",
+        "cultural",
+        "graduation",
+        "baby_shower",
+        "reunion",
+        "retreat",
+        "workshop",
+        "photoshoot",
+        "film_production",
+        "other",
       ],
       org_role_enum: [
         "owner",

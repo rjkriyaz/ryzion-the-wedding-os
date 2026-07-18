@@ -11,6 +11,7 @@ import {
 } from "@/components/ryzion-app/modules";
 
 import { supabase } from "@/integrations/supabase/client";
+import { useOrganizations } from "@/lib/org";
 import {
   Users,
   Briefcase,
@@ -164,7 +165,9 @@ export function AppShell() {
 /* ---------- Sidebar (Wedding OS module registry) ---------- */
 function Sidebar({ activePath }: { activePath: string }) {
   const { grouped, businessType, setBusinessType, disabled, toggleModule, role } = useModuleRegistry();
+  const { orgs, active: activeOrg, switchOrg } = useOrganizations();
   const [btOpen, setBtOpen] = useState(false);
+  const [orgOpen, setOrgOpen] = useState(false);
   const [modOpen, setModOpen] = useState(false);
   const [q, setQ] = useState("");
 
@@ -186,18 +189,54 @@ function Sidebar({ activePath }: { activePath: string }) {
 
   return (
     <aside className="hidden lg:flex sticky top-0 h-screen w-[256px] shrink-0 flex-col border-r border-[var(--op-line)] bg-white/[0.02] backdrop-blur-xl">
-      {/* Brand + business type switcher */}
+      {/* Brand + org switcher */}
       <div className="px-4 pt-5 pb-3">
-        <div className="flex items-center gap-2">
+        <button
+          onClick={() => setOrgOpen((v) => !v)}
+          className="w-full flex items-center gap-2 rounded-xl px-1.5 py-1.5 hover:bg-white/[0.04] transition"
+        >
           <div className="relative h-8 w-8 rounded-xl bg-black flex items-center justify-center overflow-hidden ring-1 ring-white/10">
             <div className="absolute inset-0 bg-[conic-gradient(from_180deg_at_50%_50%,var(--op-brand)_0deg,#a855f7_180deg,var(--op-brand)_360deg)] opacity-60 blur-sm" />
-            <span className="relative text-white text-[14px] font-black tracking-tighter">R</span>
+            <span className="relative text-white text-[14px] font-black tracking-tighter">
+              {(activeOrg?.name ?? "R").slice(0, 1).toUpperCase()}
+            </span>
           </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[13.5px] font-semibold tracking-tight truncate">Ryzion Studio</div>
-            <div className="text-[10.5px] text-white/40 uppercase tracking-widest truncate">{role ?? "…"}</div>
+          <div className="min-w-0 flex-1 text-left">
+            <div className="text-[13.5px] font-semibold tracking-tight truncate">
+              {activeOrg?.name ?? "Ryzion Studio"}
+            </div>
+            <div className="text-[10.5px] text-white/40 uppercase tracking-widest truncate">
+              {activeOrg?.role ?? role ?? "…"}
+            </div>
           </div>
-        </div>
+          <ChevronDown className={`h-3.5 w-3.5 text-white/40 transition ${orgOpen ? "rotate-180" : ""}`} />
+        </button>
+
+        <AnimatePresence>
+          {orgOpen && orgs.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              className="mt-2 rounded-xl border border-[var(--op-line-strong)] bg-[var(--op-panel)]/95 p-1 backdrop-blur-xl"
+            >
+              {orgs.map((o) => (
+                <button
+                  key={o.id}
+                  onClick={() => { switchOrg(o.id); setOrgOpen(false); }}
+                  className={`w-full flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12px] hover:bg-white/[0.06] transition ${o.id === activeOrg?.id ? "bg-white/[0.05]" : ""}`}
+                >
+                  <span className="h-5 w-5 rounded-md bg-white/10 flex items-center justify-center text-[10px] font-bold">
+                    {o.name.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="truncate text-white/85">{o.name}</span>
+                  <span className="ml-auto text-[10px] text-white/40 uppercase tracking-widest">{o.role}</span>
+                </button>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
 
         {/* Business type pill */}
         <button
