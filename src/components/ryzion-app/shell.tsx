@@ -317,9 +317,10 @@ function Sidebar({ activePath }: { activePath: string }) {
                   <Link
                     key={item.id}
                     to={item.href}
+                    data-active={isActive ? "true" : undefined}
                     className={`group flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] transition ${
                       isActive
-                        ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+                        ? "op-nav-active bg-[color:var(--op-brand)]/15 text-[var(--op-brand)] shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--op-brand)_25%,transparent)]"
                         : "text-white/60 hover:bg-white/[0.04] hover:text-white/90"
                     }`}
                   >
