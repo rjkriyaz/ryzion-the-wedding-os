@@ -947,11 +947,11 @@ function Kpi({
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mt-2 h-10 w-full">
         <defs>
           <linearGradient id={`g-${label}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" style={{ stopColor: "var(--op-brand)", stopOpacity: 0.4 }} />
-            <stop offset="100%" style={{ stopColor: "var(--op-brand)", stopOpacity: 0 }} />
+            <stop offset="0%" stopColor="#5B7FFF" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#5B7FFF" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <polyline points={points} fill="none" stroke="var(--op-brand)" strokeWidth="1.5" />
+        <polyline points={points} fill="none" stroke="#5B7FFF" strokeWidth="1.5" />
         <polygon points={`0,100 ${points} 100,100`} fill={`url(#g-${label})`} />
       </svg>
     </Card>
