@@ -83,7 +83,19 @@ export function Layout({
   breadcrumb?: string[];
 }) {
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [dark, setDark] = useState(true);
+  const [dark, setDarkState] = useState(true);
+  useEffect(() => {
+    const s = typeof window !== "undefined" ? window.localStorage.getItem("ryzion.op.theme") : null;
+    if (s === "light") setDarkState(false);
+    else if (s === "dark") setDarkState(true);
+  }, []);
+  const setDark = (v: boolean | ((p: boolean) => boolean)) => {
+    setDarkState((prev) => {
+      const next = typeof v === "function" ? (v as (p: boolean) => boolean)(prev) : v;
+      try { window.localStorage.setItem("ryzion.op.theme", next ? "dark" : "light"); } catch { /* ignore */ }
+      return next;
+    });
+  };
   const [authChecked, setAuthChecked] = useState(false);
   const [authed, setAuthed] = useState(false);
   const navigate = useNavigate();

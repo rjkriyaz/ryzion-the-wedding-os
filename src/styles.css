@@ -304,6 +304,40 @@
 .op-scope [data-density="compact"] { --op-density: 0.875; }
 .op-scope [data-density="comfortable"] { --op-density: 1.125; }
 
+/* Light mode overrides — applied when .op-scope does NOT contain .dark */
+.op-scope:has(> :not(.dark)) { /* fallback selector unused; real override below */ }
+.op-scope > *:not(.dark) {
+  /* no-op wrapper */
+}
+.op-scope :not(.dark) > * { /* placeholder */ }
+
+/* Real light override: the shell wraps content in <div class={dark ? 'dark' : ''}>.
+   When that wrapper lacks .dark, re-declare tokens on it. */
+.op-scope > div:not(.dark) {
+  --op-bg: oklch(0.99 0 0);
+  --op-bg-elevated: oklch(0.97 0.003 260);
+  --op-panel: oklch(0.985 0.002 260);
+  --op-panel-hover: oklch(0.95 0.004 260);
+  --op-overlay: oklch(1 0 0 / 0.72);
+
+  --op-fg: oklch(0.18 0.01 260);
+  --op-fg-muted: oklch(0.42 0.01 260);
+  --op-fg-subtle: oklch(0.55 0.01 260);
+  --op-fg-faint: oklch(0.72 0.008 260);
+
+  --op-line: oklch(0 0 0 / 0.08);
+  --op-line-strong: oklch(0 0 0 / 0.16);
+
+  --op-brand-ink: oklch(0.99 0 0);
+  --op-brand-soft: oklch(0.7 0.16 265 / 0.12);
+
+  --op-shadow-1: 0 1px 0 0 oklch(1 0 0 / 0.6) inset, 0 1px 2px oklch(0 0 0 / 0.06);
+  --op-shadow-2: 0 1px 0 0 oklch(1 0 0 / 0.7) inset, 0 8px 24px -8px oklch(0 0 0 / 0.12);
+  --op-shadow-pop: 0 20px 50px -20px oklch(0 0 0 / 0.18), 0 8px 24px -8px oklch(0 0 0 / 0.1);
+
+  color-scheme: light;
+}
+
 /* Reusable operator primitives */
 @utility op-panel {
   background: var(--op-panel);
