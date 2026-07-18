@@ -3,6 +3,7 @@ import { Mail, Lock, ArrowRight, Sparkles, ShieldCheck, Loader2 } from "lucide-r
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { preflightAuthRateLimit } from "@/lib/rate-limit.functions";
 
 export function LoginPage() {
   const navigate = useNavigate();
