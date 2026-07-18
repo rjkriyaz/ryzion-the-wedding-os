@@ -12,7 +12,7 @@ export type SecurityEventRow = {
   email: string | null;
   bucket: string | null;
   route: string | null;
-  detail: unknown;
+  detail: string | number | boolean | null | Record<string, string | number | boolean | null> | Array<string | number | boolean | null>;
 };
 
 export const adminListSecurityEvents = createServerFn({ method: "GET" })
