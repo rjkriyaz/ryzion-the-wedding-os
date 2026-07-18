@@ -1214,10 +1214,16 @@ export type Database = {
           checksum: string | null
           created_at: string
           derivatives: Json
+          duration_seconds: number | null
+          entity: string | null
+          entity_id: string | null
+          etag: string | null
+          height: number | null
           id: string
           last_accessed_at: string | null
           metadata: Json
           mime: string | null
+          module: string | null
           organization_id: string | null
           original_name: string | null
           owner_id: string | null
@@ -1229,6 +1235,7 @@ export type Database = {
           tier: string
           updated_at: string
           webp_status: string
+          width: number | null
         }
         Insert: {
           album_id?: string | null
@@ -1238,10 +1245,16 @@ export type Database = {
           checksum?: string | null
           created_at?: string
           derivatives?: Json
+          duration_seconds?: number | null
+          entity?: string | null
+          entity_id?: string | null
+          etag?: string | null
+          height?: number | null
           id?: string
           last_accessed_at?: string | null
           metadata?: Json
           mime?: string | null
+          module?: string | null
           organization_id?: string | null
           original_name?: string | null
           owner_id?: string | null
@@ -1253,6 +1266,7 @@ export type Database = {
           tier?: string
           updated_at?: string
           webp_status?: string
+          width?: number | null
         }
         Update: {
           album_id?: string | null
@@ -1262,10 +1276,16 @@ export type Database = {
           checksum?: string | null
           created_at?: string
           derivatives?: Json
+          duration_seconds?: number | null
+          entity?: string | null
+          entity_id?: string | null
+          etag?: string | null
+          height?: number | null
           id?: string
           last_accessed_at?: string | null
           metadata?: Json
           mime?: string | null
+          module?: string | null
           organization_id?: string | null
           original_name?: string | null
           owner_id?: string | null
@@ -1277,6 +1297,7 @@ export type Database = {
           tier?: string
           updated_at?: string
           webp_status?: string
+          width?: number | null
         }
         Relationships: [
           {
@@ -1301,6 +1322,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      storage_audit_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          asset_id: string | null
+          bytes: number | null
+          created_at: string
+          detail: Json
+          id: string
+          ip: unknown
+          object_key: string | null
+          organization_id: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          asset_id?: string | null
+          bytes?: number | null
+          created_at?: string
+          detail?: Json
+          id?: string
+          ip?: unknown
+          object_key?: string | null
+          organization_id?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          asset_id?: string | null
+          bytes?: number | null
+          created_at?: string
+          detail?: Json
+          id?: string
+          ip?: unknown
+          object_key?: string | null
+          organization_id?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
       }
       storage_buckets: {
         Row: {
@@ -1895,6 +1958,29 @@ export type Database = {
           running: number | null
         }
         Relationships: []
+      }
+      storage_usage_by_org: {
+        Row: {
+          bytes_total: number | null
+          document_bytes: number | null
+          document_count: number | null
+          file_count: number | null
+          image_bytes: number | null
+          image_count: number | null
+          last_upload_at: string | null
+          organization_id: string | null
+          video_bytes: number | null
+          video_count: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storage_assets_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Functions: {
