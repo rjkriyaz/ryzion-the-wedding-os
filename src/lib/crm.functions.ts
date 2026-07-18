@@ -76,7 +76,7 @@ export const getCrmBoard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const pipelineId = await getOrCreatePipeline(supabase, userId);
+    const pipelineId = await ensurePipeline(supabase, userId);
 
     const [{ data: stages }, { data: leads }] = await Promise.all([
       supabase
@@ -105,7 +105,7 @@ export const createLead = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => leadInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const pipelineId = await getOrCreatePipeline(supabase, userId);
+    const pipelineId = await ensurePipeline(supabase, userId);
 
     let stageId = data.stage_id;
     if (!stageId) {
