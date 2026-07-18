@@ -71,12 +71,19 @@ export const deleteAlbum = createServerFn({ method: "POST" })
 export const listGalleryAssets = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ albumId: z.string().uuid().nullable().optional(), limit: z.number().min(1).max(200).default(60) }).parse(d),
+    z
+      .object({
+        albumId: z.string().uuid().nullable().optional(),
+        limit: z.number().min(1).max(200).default(60),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     let q = context.supabase
       .from("storage_assets")
-      .select("id,original_name,bytes,mime,path,bucket_id,starred,album_id,thumb_status,webp_status,created_at")
+      .select(
+        "id,original_name,bytes,mime,path,bucket_id,starred,album_id,thumb_status,webp_status,created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(data.limit);
     if (data.albumId) q = q.eq("album_id", data.albumId);
@@ -132,7 +139,9 @@ export const registerUploadedAsset = createServerFn({ method: "POST" })
 
 export const signAssetUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid(), ttl: z.number().min(60).max(86400).default(3600) }).parse(d))
+  .inputValidator((d) =>
+    z.object({ id: z.string().uuid(), ttl: z.number().min(60).max(86400).default(3600) }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { data: asset } = await supabase
@@ -140,16 +149,11 @@ export const signAssetUrl = createServerFn({ method: "POST" })
       .select("id,path,bucket_id")
       .eq("id", data.id)
       .maybeSingle();
-    if (!asset) return { url: null as string | null };
-    
-    const { getStorageProviderForBucket } = await import("./storage-provider");
-    const provider = await getStorageProviderForBucket(asset.bucket_id || "ryzion-media");
-    try {
-      const url = await provider.issueSignedUrl(asset.path, data.ttl);
-      return { url };
-    } catch {
-      return { url: null };
-    }
+    if (!asset || asset.bucket_id !== "ryzion-media") return { url: null as string | null };
+    const signed = await supabase.storage
+      .from("ryzion-media")
+      .createSignedUrl(asset.path, data.ttl);
+    return { url: signed.data?.signedUrl ?? null };
   });
 
 export const deleteAsset = createServerFn({ method: "POST" })
@@ -162,15 +166,8 @@ export const deleteAsset = createServerFn({ method: "POST" })
       .select("path,bucket_id")
       .eq("id", data.id)
       .maybeSingle();
-    
-    if (asset && asset.path) {
-      const { getStorageProviderForBucket } = await import("./storage-provider");
-      const provider = await getStorageProviderForBucket(asset.bucket_id || "ryzion-media");
-      try {
-        await provider.deleteFile(asset.path);
-      } catch (e) {
-        console.error("Storage delete failed, continuing delete from db:", e);
-      }
+    if (asset?.bucket_id === "ryzion-media" && asset.path) {
+      await supabase.storage.from("ryzion-media").remove([asset.path]);
     }
     const { error } = await supabase.from("storage_assets").delete().eq("id", data.id);
     if (error) throw new Error(error.message);

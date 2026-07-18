@@ -39,11 +39,25 @@ function stagesForType(type: (typeof COMPANY_TYPES)[number]) {
   ] as Array<{ name: string; color: string; is_won?: boolean; is_lost?: boolean }>;
 
   const overrides: Record<string, string[]> = {
-    photography: ["New Enquiry", "Shoot Discussed", "Quote Sent", "Advance Pending", "Booked", "Lost"],
+    photography: [
+      "New Enquiry",
+      "Shoot Discussed",
+      "Quote Sent",
+      "Advance Pending",
+      "Booked",
+      "Lost",
+    ],
     planner: ["Discovery Call", "Site Visit", "Proposal Sent", "Contract Review", "Booked", "Lost"],
     venue: ["Inquiry", "Site Tour Booked", "Hold Applied", "Contract Sent", "Booked", "Lost"],
     decor: ["Brief Received", "Mood Board Sent", "Quote Sent", "Sampling", "Confirmed", "Lost"],
-    invitation: ["New Enquiry", "Design Draft", "Proof Approved", "Print Queue", "Delivered", "Lost"],
+    invitation: [
+      "New Enquiry",
+      "Design Draft",
+      "Proof Approved",
+      "Print Queue",
+      "Delivered",
+      "Lost",
+    ],
     catering: ["New Enquiry", "Menu Tasting", "Quote Sent", "Contract Sent", "Confirmed", "Lost"],
     makeup: ["New Enquiry", "Trial Booked", "Quote Sent", "Advance Pending", "Confirmed", "Lost"],
   };
@@ -60,7 +74,7 @@ export const getOnboardingStatus = createServerFn({ method: "GET" })
       supabase
         .from("profiles")
         .select(
-          "full_name,email,studio,company_type,categories,onboarded_at,team_size,weddings_per_month,disabled_modules,recommended_plan"
+          "full_name,email,studio,company_type,categories,onboarded_at,team_size,weddings_per_month,disabled_modules,recommended_plan",
         )
         .eq("id", userId)
         .maybeSingle(),
@@ -78,47 +92,13 @@ export const completeOnboarding = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => completeInput.parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: userProfile } = await supabase
-      .from("profiles")
-      .select("email, studio_id")
-      .eq("id", userId)
-      .maybeSingle();
 
-    let studioId = userProfile?.studio_id;
-
-    if (!studioId) {
-      // Create a new studio record
-      const { data: studio, error: sErr } = await supabase
-        .from("studios")
-        .insert({
-          name: data.studio,
-          owner_email: userProfile?.email || null,
-          plan: data.recommended_plan,
-          status: "active",
-        })
-        .select("id")
-        .single();
-      
-      if (sErr) throw sErr;
-      studioId = studio.id;
-    } else {
-      // Update existing studio
-      await supabase
-        .from("studios")
-        .update({
-          name: data.studio,
-          plan: data.recommended_plan,
-        })
-        .eq("id", studioId);
-    }
-
-    // 1. Update profile (including studio_id reference)
+    // 1. Update profile
     const { error: pErr } = await supabase
       .from("profiles")
       .update({
         full_name: data.full_name ?? undefined,
         studio: data.studio,
-        studio_id: studioId,
         company_type: data.company_type,
         categories: data.categories,
         team_size: data.team_size,
@@ -131,17 +111,9 @@ export const completeOnboarding = createServerFn({ method: "POST" })
     if (pErr) throw pErr;
 
     // 2. Assign role — non-privileged, block superadmin explicitly
-    const safeRole = ROLES.includes(data.role as (typeof ROLES)[number])
-      ? data.role
-      : "staff";
-    await supabase
-      .from("user_roles")
-      .delete()
-      .eq("user_id", userId)
-      .neq("role", "superadmin");
-    await supabase
-      .from("user_roles")
-      .insert({ user_id: userId, role: safeRole });
+    const safeRole = ROLES.includes(data.role as (typeof ROLES)[number]) ? data.role : "staff";
+    await supabase.from("user_roles").delete().eq("user_id", userId).neq("role", "superadmin");
+    await supabase.from("user_roles").insert({ user_id: userId, role: safeRole });
 
     // 3. Default pipeline + stages (idempotent)
     const { data: existing } = await supabase

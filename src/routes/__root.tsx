@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { EnvBanner } from "../components/env-banner";
-import { logger } from "../lib/logger";
 
 function NotFoundComponent() {
   return (
@@ -37,10 +36,10 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+  console.error(error);
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-    logger.error("Root React boundary exception caught", error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -79,18 +78,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Ryzion — The Event Business Operating System" },
+      { title: "Ryzion — The Operating System for the Wedding Industry" },
       {
         name: "description",
         content:
-          "Ryzion is the AI-powered operating system for photography studios, event planners, venues, decorators, and every event business — all in one platform.",
+          "Ryzion is the AI-powered operating system for photography studios, wedding planners, venues, decorators, and every wedding business — all in one platform.",
       },
       { name: "author", content: "Ryzion" },
-      { property: "og:title", content: "Ryzion — The Event Business Operating System" },
+      { property: "og:title", content: "Ryzion — The Operating System for the Wedding Industry" },
       {
         property: "og:description",
         content:
-          "One intelligent platform for photography studios, planners, venues, decorators, caterers, freelancers and clients.",
+          "One intelligent platform for photography studios, planners, venues, decorators, caterers, freelancers and couples.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Ryzion" },

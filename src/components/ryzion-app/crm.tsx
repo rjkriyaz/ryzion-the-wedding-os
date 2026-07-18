@@ -16,14 +16,7 @@ import {
   Trash2,
   ChevronRight,
 } from "lucide-react";
-import {
-  createLead,
-  deleteLead,
-  getCrmBoard,
-  moveLead,
-  updateLead,
-} from "@/lib/crm.functions";
-import { useVocab } from "@/lib/vocabulary";
+import { createLead, deleteLead, getCrmBoard, moveLead, updateLead } from "@/lib/crm.functions";
 
 type Stage = {
   id: string;
@@ -65,7 +58,6 @@ function fmtBudget(n: number | null | undefined) {
 }
 
 export function CRMContent() {
-  const vocab = useVocab();
   const qc = useQueryClient();
   const board = useServerFn(getCrmBoard);
   const create = useServerFn(createLead);
@@ -88,9 +80,7 @@ export function CRMContent() {
   const leads = useMemo(
     () =>
       query
-        ? allLeads.filter((l) =>
-            l.couple_name.toLowerCase().includes(query.toLowerCase()),
-          )
+        ? allLeads.filter((l) => l.couple_name.toLowerCase().includes(query.toLowerCase()))
         : allLeads,
     [allLeads, query],
   );
@@ -111,9 +101,7 @@ export function CRMContent() {
         return {
           ...old,
           leads: old.leads.map((l: Lead) =>
-            l.id === v.lead_id
-              ? { ...l, stage_id: v.stage_id, position: v.position }
-              : l,
+            l.id === v.lead_id ? { ...l, stage_id: v.stage_id, position: v.position } : l,
           ),
         };
       });
@@ -158,17 +146,11 @@ export function CRMContent() {
       <div className="flex items-end justify-between gap-6 flex-wrap">
         <div>
           <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">CRM</p>
-          <h1 className="mt-2 text-[32px] leading-[1.05] tracking-tight font-semibold">
-            Pipeline
-          </h1>
+          <h1 className="mt-2 text-[32px] leading-[1.05] tracking-tight font-semibold">Pipeline</h1>
           <p className="mt-1.5 text-[13.5px] text-white/50">
             <span className="text-white">{leads.length} leads</span> ·{" "}
-            <span className="text-white">₹{(totalValue / 100000).toFixed(1)}L</span> in
-            pipeline ·{" "}
-            <span className="text-emerald-400">
-              ₹{(wonValue / 100000).toFixed(1)}L
-            </span>{" "}
-            booked
+            <span className="text-white">₹{(totalValue / 100000).toFixed(1)}L</span> in pipeline ·{" "}
+            <span className="text-emerald-400">₹{(wonValue / 100000).toFixed(1)}L</span> booked
           </p>
         </div>
 
@@ -177,9 +159,7 @@ export function CRMContent() {
             <button
               onClick={() => setView("kanban")}
               className={`h-7 px-2.5 flex items-center gap-1 text-[11.5px] rounded ${
-                view === "kanban"
-                  ? "bg-white/10 text-white"
-                  : "text-white/50 hover:text-white"
+                view === "kanban" ? "bg-white/10 text-white" : "text-white/50 hover:text-white"
               }`}
             >
               <LayoutGrid className="h-3 w-3" /> Board
@@ -187,9 +167,7 @@ export function CRMContent() {
             <button
               onClick={() => setView("list")}
               className={`h-7 px-2.5 flex items-center gap-1 text-[11.5px] rounded ${
-                view === "list"
-                  ? "bg-white/10 text-white"
-                  : "text-white/50 hover:text-white"
+                view === "list" ? "bg-white/10 text-white" : "text-white/50 hover:text-white"
               }`}
             >
               <List className="h-3 w-3" /> List
@@ -235,10 +213,7 @@ export function CRMContent() {
               const items = leads
                 .filter((l) => l.stage_id === stage.id)
                 .sort((a, b) => a.position - b.position);
-              const total = items.reduce(
-                (s, l) => s + (l.budget_amount ?? 0),
-                0,
-              );
+              const total = items.reduce((s, l) => s + (l.budget_amount ?? 0), 0);
               return (
                 <div
                   key={stage.id}
@@ -257,9 +232,7 @@ export function CRMContent() {
                         className="h-1.5 w-1.5 rounded-full"
                         style={{ background: stage.color }}
                       />
-                      <span className="text-[12.5px] font-medium text-white/90">
-                        {stage.name}
-                      </span>
+                      <span className="text-[12.5px] font-medium text-white/90">{stage.name}</span>
                       <span className="text-[10.5px] text-white/40 rounded-full bg-white/[0.06] px-1.5 py-0.5">
                         {items.length}
                       </span>
@@ -277,9 +250,7 @@ export function CRMContent() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.24, delay: i * 0.03 }}
                         draggable
-                        onDragStart={(e: any) =>
-                          e.dataTransfer.setData("text/lead-id", l.id)
-                        }
+                        onDragStart={(e: any) => e.dataTransfer.setData("text/lead-id", l.id)}
                         onClick={() => setSelected(l)}
                         className="group w-full text-left rounded-xl border border-[var(--op-line)] bg-white/[0.03] hover:bg-white/[0.06] hover:border-white/15 transition p-3 cursor-grab active:cursor-grabbing"
                       >
@@ -383,11 +354,7 @@ function CountdownRibbon({ leads }: { leads: Lead[] }) {
     () =>
       leads
         .filter((l) => l.wedding_date && (daysUntil(l.wedding_date) ?? -1) >= 0)
-        .sort(
-          (a, b) =>
-            new Date(a.wedding_date!).getTime() -
-            new Date(b.wedding_date!).getTime(),
-        )
+        .sort((a, b) => new Date(a.wedding_date!).getTime() - new Date(b.wedding_date!).getTime())
         .slice(0, 5),
     [leads],
   );
@@ -405,9 +372,7 @@ function CountdownRibbon({ leads }: { leads: Lead[] }) {
               <Heart className="h-3.5 w-3.5 text-rose-300" />
             </div>
             <div className="min-w-0">
-              <div className="text-[12.5px] font-medium truncate">
-                {l.couple_name}
-              </div>
+              <div className="text-[12.5px] font-medium truncate">{l.couple_name}</div>
               <div className="text-[10.5px] text-white/50">
                 {new Date(l.wedding_date!).toLocaleDateString(undefined, {
                   month: "short",
@@ -439,16 +404,15 @@ function LeadTable({
   stages: Stage[];
   onSelect: (l: Lead) => void;
 }) {
-  const vocab = useVocab();
   return (
     <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.015] backdrop-blur-xl">
       <table className="w-full text-[12.5px]">
         <thead className="bg-white/[0.02]">
           <tr className="text-left text-[10.5px] uppercase tracking-wider text-white/40">
-            <th className="px-4 py-2.5 font-medium">{vocab.clientLabel}</th>
+            <th className="px-4 py-2.5 font-medium">Couple</th>
             <th className="px-4 py-2.5 font-medium">Stage</th>
             <th className="px-4 py-2.5 font-medium">Budget</th>
-            <th className="px-4 py-2.5 font-medium">{vocab.eventLabel}</th>
+            <th className="px-4 py-2.5 font-medium">Wedding</th>
             <th className="px-4 py-2.5 font-medium">Score</th>
             <th className="px-2 py-2.5" />
           </tr>
@@ -521,7 +485,6 @@ function LeadDrawer({
   onPatch: (v: Partial<Lead>) => void;
   onDelete: () => void;
 }) {
-  const vocab = useVocab();
   const [notes, setNotes] = useState(lead.notes ?? "");
   useEffect(() => setNotes(lead.notes ?? ""), [lead.id]);
   const days = daysUntil(lead.wedding_date);
@@ -553,9 +516,7 @@ function LeadDrawer({
           <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-[var(--op-brand)] to-[#a855f7] ring-4 ring-[#0d0d0f] grid place-items-center text-[22px] font-semibold">
             {lead.couple_name.slice(0, 1)}
           </div>
-          <h2 className="mt-3 text-[22px] font-semibold tracking-tight">
-            {lead.couple_name}
-          </h2>
+          <h2 className="mt-3 text-[22px] font-semibold tracking-tight">{lead.couple_name}</h2>
           <p className="text-[12.5px] text-white/50">
             {lead.city ?? "—"} · {lead.source ?? "Direct"}
           </p>
@@ -564,7 +525,7 @@ function LeadDrawer({
             <div className="mt-5 rounded-2xl border border-[var(--op-line-strong)] bg-white/[0.03] p-4 flex items-center justify-between">
               <div>
                 <div className="text-[10.5px] uppercase tracking-widest text-white/40">
-                  {vocab.eventLabel} countdown
+                  Wedding countdown
                 </div>
                 <div className="text-[11.5px] text-white/70 mt-0.5">
                   {new Date(lead.wedding_date!).toLocaleDateString(undefined, {
@@ -576,9 +537,7 @@ function LeadDrawer({
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[34px] font-semibold tabular-nums leading-none">
-                  {days}
-                </div>
+                <div className="text-[34px] font-semibold tabular-nums leading-none">{days}</div>
                 <div className="text-[10.5px] text-white/50 mt-1">
                   {days === 1 ? "day" : "days"}
                 </div>
@@ -587,23 +546,18 @@ function LeadDrawer({
           )}
 
           <div className="mt-5">
-            <label className="text-[10.5px] uppercase tracking-widest text-white/40">
-              Stage
-            </label>
+            <label className="text-[10.5px] uppercase tracking-widest text-white/40">Stage</label>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {stages.map((s) => (
                 <button
                   key={s.id}
                   onClick={() => onPatch({ stage_id: s.id })}
                   className={`text-[11.5px] px-2.5 py-1 rounded-full border transition ${
-                    s.id === lead.stage_id
-                      ? "text-white"
-                      : "text-white/60 hover:text-white"
+                    s.id === lead.stage_id ? "text-white" : "text-white/60 hover:text-white"
                   }`}
                   style={{
                     borderColor: s.id === lead.stage_id ? s.color : "rgba(255,255,255,0.1)",
-                    background:
-                      s.id === lead.stage_id ? `${s.color}22` : "transparent",
+                    background: s.id === lead.stage_id ? `${s.color}22` : "transparent",
                   }}
                 >
                   {s.name}
@@ -613,10 +567,8 @@ function LeadDrawer({
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <Stat label="Type" value={lead.event_type ?? "Wedding"} />
             <Stat label="Budget" value={fmtBudget(lead.budget_amount)} />
             <Stat label="Score" value={String(lead.score)} />
-            <Stat label="City" value={lead.city ?? "—"} />
             <Stat label="Email" value={lead.contact_email ?? "—"} />
             <Stat label="Phone" value={lead.contact_phone ?? "—"} />
           </div>
@@ -636,16 +588,14 @@ function LeadDrawer({
           </div>
 
           <div className="mt-6">
-            <label className="text-[10.5px] uppercase tracking-widest text-white/40">
-              Notes
-            </label>
+            <label className="text-[10.5px] uppercase tracking-widest text-white/40">Notes</label>
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               onBlur={() => notes !== (lead.notes ?? "") && onPatch({ notes })}
               rows={4}
               className="mt-2 w-full rounded-xl bg-white/[0.03] border border-[var(--op-line-strong)] p-3 text-[13px] outline-none focus:border-white/25"
-              placeholder={`Add notes about the ${vocab.clientLabel.toLowerCase()}, venue, preferences…`}
+              placeholder="Add notes about the couple, venue, preferences…"
             />
           </div>
 
@@ -664,9 +614,7 @@ function LeadDrawer({
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-[var(--op-line)] bg-white/[0.02] px-3 py-2.5">
-      <div className="text-[9.5px] uppercase tracking-widest text-white/40">
-        {label}
-      </div>
+      <div className="text-[9.5px] uppercase tracking-widest text-white/40">{label}</div>
       <div className="mt-1 text-[13.5px] text-white/90 truncate">{value}</div>
     </div>
   );
@@ -683,13 +631,11 @@ function CreateLeadDialog({
   onSubmit: (v: any) => void;
   submitting: boolean;
 }) {
-  const vocab = useVocab();
   const [form, setForm] = useState({
     couple_name: "",
     contact_email: "",
     contact_phone: "",
     city: "",
-    event_type: "Wedding",
     wedding_date: "",
     budget_amount: "",
     source: "Instagram",
@@ -723,10 +669,10 @@ function CreateLeadDialog({
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
             <Field
-              label={`${vocab.clientLabel} name`}
+              label="Couple name"
               value={form.couple_name}
               onChange={(v) => setForm({ ...form, couple_name: v })}
-              placeholder="Arjun & Priya"
+              placeholder="Priya × Arjun"
               wide
               required
             />
@@ -754,27 +700,8 @@ function CreateLeadDialog({
               onChange={(v) => setForm({ ...form, source: v })}
               placeholder="Instagram"
             />
-            <div>
-              <label className="text-[10.5px] uppercase tracking-widest text-white/40">Event Type</label>
-              <select
-                value={form.event_type}
-                onChange={(e) => setForm({ ...form, event_type: e.target.value })}
-                className="mt-1.5 w-full h-9 rounded-lg bg-[#141416] border border-[var(--op-line-strong)] text-[13px] px-2.5 outline-none text-white focus:border-white/25"
-              >
-                <option value="Wedding">Wedding</option>
-                <option value="Birthday">Birthday</option>
-                <option value="Corporate">Corporate</option>
-                <option value="Conference">Conference</option>
-                <option value="Festival">Festival</option>
-                <option value="Concert">Concert</option>
-                <option value="Exhibition">Exhibition</option>
-                <option value="Workshop">Workshop</option>
-                <option value="Private Party">Private Party</option>
-                <option value="Custom">Custom Event</option>
-              </select>
-            </div>
             <Field
-              label={vocab.eventDate}
+              label="Wedding date"
               value={form.wedding_date}
               onChange={(v) => setForm({ ...form, wedding_date: v })}
               type="date"
@@ -787,9 +714,7 @@ function CreateLeadDialog({
               placeholder="250000"
             />
             <div className="col-span-2">
-              <label className="text-[10.5px] uppercase tracking-widest text-white/40">
-                Stage
-              </label>
+              <label className="text-[10.5px] uppercase tracking-widest text-white/40">Stage</label>
               <select
                 value={form.stage_id}
                 onChange={(e) => setForm({ ...form, stage_id: e.target.value })}
@@ -813,9 +738,7 @@ function CreateLeadDialog({
                 city: form.city || null,
                 source: form.source || null,
                 wedding_date: form.wedding_date || null,
-                budget_amount: form.budget_amount
-                  ? Number(form.budget_amount)
-                  : null,
+                budget_amount: form.budget_amount ? Number(form.budget_amount) : null,
                 score: Number(form.score) || 60,
                 stage_id: form.stage_id || undefined,
               })

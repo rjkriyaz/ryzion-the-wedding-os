@@ -72,32 +72,33 @@ export const issueSignedUrl = createServerFn({ method: "POST" })
     // Pick the correct object path for the requested variant.
     const derivatives = (asset.derivatives ?? {}) as Record<string, string | undefined>;
     const objectPath =
-      data.variant === "original" ? asset.path : derivatives[data.variant] ?? asset.path;
+      data.variant === "original" ? asset.path : (derivatives[data.variant] ?? asset.path);
 
-    // Fetch url using our unified StorageProvider abstraction
-    const { getStorageProviderForBucket } = await import("./storage-provider");
-    const provider = await getStorageProviderForBucket(asset.bucket_id || "ryzion-media");
-    
-    try {
-      const url = await provider.issueSignedUrl(objectPath, data.ttl);
-      return {
-        url,
-        expiresAt: new Date(Date.now() + data.ttl * 1000).toISOString(),
-        issuedBy: userId,
-        variant: data.variant,
-        provider: "storage-provider",
-      };
-    } catch (err: any) {
-      // Fallback stub for legacy/demo paths
-      const expiresAt = new Date(Date.now() + data.ttl * 1000).toISOString();
-      return {
-        url: `https://cdn.ryzion.app/${objectPath}?variant=${data.variant}&exp=${encodeURIComponent(expiresAt)}`,
-        expiresAt,
-        issuedBy: userId,
-        variant: data.variant,
-        provider: "cdn-stub",
-      };
+    // Real signed URL when the file lives in Supabase storage.
+    if (asset.bucket_id === "ryzion-media" && objectPath) {
+      const signed = await supabase.storage
+        .from("ryzion-media")
+        .createSignedUrl(objectPath, data.ttl);
+      if (signed.data?.signedUrl) {
+        return {
+          url: signed.data.signedUrl,
+          expiresAt: new Date(Date.now() + data.ttl * 1000).toISOString(),
+          issuedBy: userId,
+          variant: data.variant,
+          provider: "supabase",
+        };
+      }
     }
+
+    // Legacy R2/B2/Bunny origins — stub presigner shape.
+    const expiresAt = new Date(Date.now() + data.ttl * 1000).toISOString();
+    return {
+      url: `https://cdn.ryzion.app/${objectPath}?variant=${data.variant}&exp=${encodeURIComponent(expiresAt)}`,
+      expiresAt,
+      issuedBy: userId,
+      variant: data.variant,
+      provider: "cdn-stub",
+    };
   });
 
 export const enqueuePipeline = createServerFn({ method: "POST" })

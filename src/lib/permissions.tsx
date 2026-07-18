@@ -21,24 +21,24 @@ export type AppRole =
   | "guest";
 
 export type Permission =
-  | "manage_platform"       // platform superadmin only
-  | "manage_subscriptions"  // superadmin, owner
-  | "manage_billing"        // superadmin, owner, manager, finance
-  | "manage_team"           // superadmin, owner, manager
-  | "manage_users"          // superadmin, admin
-  | "view_analytics"        // superadmin, admin, owner, manager, finance, marketing
-  | "manage_crm"            // superadmin, owner, manager, sales
-  | "view_crm"              // superadmin, owner, manager, staff, sales
-  | "manage_projects"       // owner, manager, project_manager, staff
-  | "view_projects"         // owner, manager, project_manager, staff, photographer, videographer, editor, freelancer, employee
-  | "manage_gallery"        // owner, manager, photographer, videographer, editor, freelancer
-  | "view_gallery"          // owner, manager, photographer, videographer, editor, freelancer, client, guest
-  | "manage_invoices"       // owner, manager, finance, sales
-  | "view_invoices"         // owner, manager, finance, sales, client
-  | "manage_invitations"    // owner, manager, client
-  | "rsvp_invitations"      // client, guest
-  | "use_ai"                // all staff and client
-  | "view_settings";        // all logged in roles
+  | "manage_platform" // platform superadmin only
+  | "manage_subscriptions" // superadmin, owner
+  | "manage_billing" // superadmin, owner, manager, finance
+  | "manage_team" // superadmin, owner, manager
+  | "manage_users" // superadmin, admin
+  | "view_analytics" // superadmin, admin, owner, manager, finance, marketing
+  | "manage_crm" // superadmin, owner, manager, sales
+  | "view_crm" // superadmin, owner, manager, staff, sales
+  | "manage_projects" // owner, manager, project_manager, staff
+  | "view_projects" // owner, manager, project_manager, staff, photographer, videographer, editor, freelancer, employee
+  | "manage_gallery" // owner, manager, photographer, videographer, editor, freelancer
+  | "view_gallery" // owner, manager, photographer, videographer, editor, freelancer, client, guest
+  | "manage_invoices" // owner, manager, finance, sales
+  | "view_invoices" // owner, manager, finance, sales, client
+  | "manage_invitations" // owner, manager, client
+  | "rsvp_invitations" // client, guest
+  | "use_ai" // all staff and client
+  | "view_settings"; // all logged in roles
 
 const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
   superadmin: [
@@ -127,37 +127,11 @@ const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
     "use_ai",
     "view_settings",
   ],
-  photographer: [
-    "view_projects",
-    "manage_gallery",
-    "view_gallery",
-    "use_ai",
-    "view_settings",
-  ],
-  videographer: [
-    "view_projects",
-    "manage_gallery",
-    "view_gallery",
-    "use_ai",
-    "view_settings",
-  ],
-  editor: [
-    "view_projects",
-    "manage_gallery",
-    "view_gallery",
-    "use_ai",
-    "view_settings",
-  ],
-  freelancer: [
-    "view_projects",
-    "manage_gallery",
-    "view_gallery",
-    "view_settings",
-  ],
-  employee: [
-    "view_projects",
-    "view_settings",
-  ],
+  photographer: ["view_projects", "manage_gallery", "view_gallery", "use_ai", "view_settings"],
+  videographer: ["view_projects", "manage_gallery", "view_gallery", "use_ai", "view_settings"],
+  editor: ["view_projects", "manage_gallery", "view_gallery", "use_ai", "view_settings"],
+  freelancer: ["view_projects", "manage_gallery", "view_gallery", "view_settings"],
+  employee: ["view_projects", "view_settings"],
   finance: [
     "manage_billing",
     "view_analytics",
@@ -165,20 +139,9 @@ const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
     "view_invoices",
     "view_settings",
   ],
-  sales: [
-    "manage_crm",
-    "view_crm",
-    "manage_invoices",
-    "view_invoices",
-    "view_settings",
-  ],
-  marketing: [
-    "view_analytics",
-    "view_settings",
-  ],
-  support: [
-    "view_settings",
-  ],
+  sales: ["manage_crm", "view_crm", "manage_invoices", "view_invoices", "view_settings"],
+  marketing: ["view_analytics", "view_settings"],
+  support: ["view_settings"],
   client: [
     "view_gallery",
     "view_invoices",
@@ -187,10 +150,7 @@ const ROLE_PERMISSIONS: Record<AppRole, Permission[]> = {
     "use_ai",
     "view_settings",
   ],
-  guest: [
-    "rsvp_invitations",
-    "view_gallery",
-  ],
+  guest: ["rsvp_invitations", "view_gallery"],
 };
 
 /**
@@ -234,7 +194,7 @@ export function PermissionGuard({
  * Server Function authorization middleware.
  */
 export function requirePermission(perm: Permission) {
-  return createMiddleware({ type: 'function' })
+  return createMiddleware({ type: "function" })
     .middleware([requireSupabaseAuth])
     .server(async ({ context, next }) => {
       const { supabase, userId } = context;
@@ -242,17 +202,17 @@ export function requirePermission(perm: Permission) {
         .from("user_roles")
         .select("role")
         .eq("user_id", userId);
-      
+
       const userRole = userRoles?.[0]?.role ?? "guest";
       if (!hasPermission(userRole, perm)) {
         throw new Response("Forbidden: Insufficient permissions", { status: 403 });
       }
-      
+
       return next({
         context: {
           ...context,
           userRole,
-        }
+        },
       });
     });
 }
