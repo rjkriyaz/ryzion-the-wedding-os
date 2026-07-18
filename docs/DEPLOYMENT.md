@@ -1,61 +1,30 @@
-# Deployment
+# DEPLOYMENT — Ryzion Low-Cost Production Stack
 
-> Supersedes the earlier `/DEPLOYMENT.md` in the repo root — this file is the single source of truth going forward.
+## Target architecture
 
-## Environments
-
-Three isolated Lovable projects, one Supabase per project.
-
-| Env | Project | `VITE_APP_ENV` | Banner |
-| --- | --- | --- | --- |
-| Development | `ryzion-dev` | `development` | red |
-| Staging | `ryzion-staging` | `staging` | orange |
-| Production | `ryzion-prod` | `production` | hidden |
-
-See `ENVIRONMENTS.md` for the promotion runbook.
-
-## Secrets
-
-| Secret | Server-only | How to set |
+| Layer | Provider | Plan |
 | --- | --- | --- |
-| `SUPABASE_URL` / `VITE_SUPABASE_URL` | mixed | Cloud auto |
-| `SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_PUBLISHABLE_KEY` | mixed | Cloud auto |
-| `SUPABASE_SERVICE_ROLE_KEY` | yes | Cloud auto |
-| `SUPABASE_DB_URL` | yes | Cloud auto |
-| `LOVABLE_API_KEY` | yes | Cloud auto |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` | yes | `add_secret` |
-| `DEV_SUPER_ADMIN_EMAIL` / `DEV_SUPER_ADMIN_PASSWORD` | yes | `add_secret` (per-env) |
+| Frontend | Vercel | Hobby (free) |
+| Backend / API | Supabase (server fns run on Vercel edge) | Free/Pro |
+| Database | Supabase Postgres | Free/Pro |
+| Auth | Supabase Auth | included |
+| Storage | Backblaze B2 | pay-per-GB |
+| CDN | Cloudflare | Free |
+| DNS | Cloudflare | Free |
+| Domain | Cloudflare Registrar | at-cost |
 
-## Supabase
+## Deployment order
 
-Managed by Lovable Cloud. No dashboard access required. Migrations replayed in filename order.
+1. **Provision Supabase** — already provisioned by Lovable Cloud; nothing to migrate.
+2. **Create Backblaze bucket** `ryzion-dev` (private). Repeat for `ryzion-test` and `ryzion-prod` later.
+3. **Create Cloudflare zone** for your domain, set DNS to Vercel target (`cname.vercel-dns.com`).
+4. **Register domain** at Cloudflare Registrar.
+5. **Import repo into Vercel**, set env vars from `ENVIRONMENT_VARIABLES.md`.
+6. **First deploy** → smoke-test with `PRODUCTION_CHECKLIST.md`.
+7. **Flip Cloudflare proxy ON** once the origin is stable.
 
-## Storage
-
-Bucket `ryzion-media` (private) created via migration. Provider swap = data copy job (see `STORAGE_ARCHITECTURE.md`).
-
-## Email
-
-Only Supabase Auth transactional. Custom domain email is planned.
-
-## Domain / SSL
-
-Custom domain configured per-project in Lovable Cloud → Domains. SSL auto.
-
-## Deployment Checklist (before flipping prod)
-
-- [ ] All migrations replayed in prod DB
-- [ ] Razorpay LIVE keys set
-- [ ] Custom domain live + SSL green
-- [ ] Env banner hidden (`VITE_APP_ENV=production`)
-- [ ] Superadmin bootstrapped
-- [ ] Backups enabled (prod only)
-- [ ] `is_demo` rows purged
-- [ ] Password HIBP + email verification enabled (Supabase Auth settings)
-- [ ] Rate limits on sensitive server fns (planned)
+See `VERCEL_SETUP.md`, `SUPABASE_SETUP.md`, `BACKBLAZE_SETUP.md`, `CLOUDFLARE_SETUP.md` for step-by-step wiring.
 
 ## Rollback
 
-- Code: remix a prior commit / snapshot in Lovable, redeploy.
-- DB: replay compensating migration. **Never** replay data from lower env into prod.
-- Storage: retain original files 30 days after any provider migration.
+Follow `ROLLBACK_PLAN.md`. Code rollbacks in Vercel are instant; DB rollbacks require compensating migrations.
