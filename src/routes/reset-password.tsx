@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { preflightAuthRateLimit } from "@/lib/rate-limit.functions";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
