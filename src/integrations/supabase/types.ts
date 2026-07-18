@@ -726,6 +726,54 @@ export type Database = {
           },
         ]
       }
+      jobs: {
+        Row: {
+          attempts: number
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          locked_until: string | null
+          max_attempts: number
+          organization_id: string | null
+          owner_id: string | null
+          payload: Json
+          run_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind: string
+          locked_until?: string | null
+          max_attempts?: number
+          organization_id?: string | null
+          owner_id?: string | null
+          payload?: Json
+          run_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          kind?: string
+          locked_until?: string | null
+          max_attempts?: number
+          organization_id?: string | null
+          owner_id?: string | null
+          payload?: Json
+          run_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       marketplace_vendors: {
         Row: {
           category: string
@@ -1838,9 +1886,42 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      job_stats: {
+        Row: {
+          done: number | null
+          failed: number | null
+          kind: string | null
+          pending: number | null
+          running: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      claim_jobs: {
+        Args: { _kinds: string[]; _lease_seconds?: number; _limit: number }
+        Returns: {
+          attempts: number
+          created_at: string
+          error: string | null
+          id: string
+          kind: string
+          locked_until: string | null
+          max_attempts: number
+          organization_id: string | null
+          owner_id: string | null
+          payload: Json
+          run_at: string
+          status: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       current_org: { Args: never; Returns: string }
       enqueue_derivative_jobs: {
         Args: { _asset: string }

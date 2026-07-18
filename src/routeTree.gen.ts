@@ -35,6 +35,9 @@ import { Route as AppAiRouteImport } from './routes/app.ai'
 import { Route as AppAdminRouteImport } from './routes/app.admin'
 import { Route as ApiPublicSeedDevAdminRouteImport } from './routes/api/public/seed-dev-admin'
 import { Route as ApiPublicSeedDemoRouteImport } from './routes/api/public/seed-demo'
+import { Route as ApiPublicReadyRouteImport } from './routes/api/public/ready'
+import { Route as ApiPublicLiveRouteImport } from './routes/api/public/live'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -166,6 +169,21 @@ const ApiPublicSeedDemoRoute = ApiPublicSeedDemoRouteImport.update({
   path: '/api/public/seed-demo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicReadyRoute = ApiPublicReadyRouteImport.update({
+  id: '/api/public/ready',
+  path: '/api/public/ready',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLiveRoute = ApiPublicLiveRouteImport.update({
+  id: '/api/public/live',
+  path: '/api/public/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -192,6 +210,9 @@ export interface FileRoutesByFullPath {
   '/app/team': typeof AppTeamRoute
   '/app/vendor': typeof AppVendorRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/live': typeof ApiPublicLiveRoute
+  '/api/public/ready': typeof ApiPublicReadyRoute
   '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/public/seed-dev-admin': typeof ApiPublicSeedDevAdminRoute
 }
@@ -220,6 +241,9 @@ export interface FileRoutesByTo {
   '/app/team': typeof AppTeamRoute
   '/app/vendor': typeof AppVendorRoute
   '/app': typeof AppIndexRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/live': typeof ApiPublicLiveRoute
+  '/api/public/ready': typeof ApiPublicReadyRoute
   '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/public/seed-dev-admin': typeof ApiPublicSeedDevAdminRoute
 }
@@ -249,6 +273,9 @@ export interface FileRoutesById {
   '/app/team': typeof AppTeamRoute
   '/app/vendor': typeof AppVendorRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/live': typeof ApiPublicLiveRoute
+  '/api/public/ready': typeof ApiPublicReadyRoute
   '/api/public/seed-demo': typeof ApiPublicSeedDemoRoute
   '/api/public/seed-dev-admin': typeof ApiPublicSeedDevAdminRoute
 }
@@ -279,6 +306,9 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/vendor'
     | '/app/'
+    | '/api/public/health'
+    | '/api/public/live'
+    | '/api/public/ready'
     | '/api/public/seed-demo'
     | '/api/public/seed-dev-admin'
   fileRoutesByTo: FileRoutesByTo
@@ -307,6 +337,9 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/vendor'
     | '/app'
+    | '/api/public/health'
+    | '/api/public/live'
+    | '/api/public/ready'
     | '/api/public/seed-demo'
     | '/api/public/seed-dev-admin'
   id:
@@ -335,6 +368,9 @@ export interface FileRouteTypes {
     | '/app/team'
     | '/app/vendor'
     | '/app/'
+    | '/api/public/health'
+    | '/api/public/live'
+    | '/api/public/ready'
     | '/api/public/seed-demo'
     | '/api/public/seed-dev-admin'
   fileRoutesById: FileRoutesById
@@ -364,6 +400,9 @@ export interface RootRouteChildren {
   AppTeamRoute: typeof AppTeamRoute
   AppVendorRoute: typeof AppVendorRoute
   AppIndexRoute: typeof AppIndexRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicLiveRoute: typeof ApiPublicLiveRoute
+  ApiPublicReadyRoute: typeof ApiPublicReadyRoute
   ApiPublicSeedDemoRoute: typeof ApiPublicSeedDemoRoute
   ApiPublicSeedDevAdminRoute: typeof ApiPublicSeedDevAdminRoute
 }
@@ -552,6 +591,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSeedDemoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ready': {
+      id: '/api/public/ready'
+      path: '/api/public/ready'
+      fullPath: '/api/public/ready'
+      preLoaderRoute: typeof ApiPublicReadyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/live': {
+      id: '/api/public/live'
+      path: '/api/public/live'
+      fullPath: '/api/public/live'
+      preLoaderRoute: typeof ApiPublicLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -580,6 +640,9 @@ const rootRouteChildren: RootRouteChildren = {
   AppTeamRoute: AppTeamRoute,
   AppVendorRoute: AppVendorRoute,
   AppIndexRoute: AppIndexRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicLiveRoute: ApiPublicLiveRoute,
+  ApiPublicReadyRoute: ApiPublicReadyRoute,
   ApiPublicSeedDemoRoute: ApiPublicSeedDemoRoute,
   ApiPublicSeedDevAdminRoute: ApiPublicSeedDevAdminRoute,
 }
