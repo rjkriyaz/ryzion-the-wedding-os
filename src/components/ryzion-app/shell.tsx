@@ -11,6 +11,7 @@ import {
 } from "@/components/ryzion-app/modules";
 
 import { supabase } from "@/integrations/supabase/client";
+import { useOrganizations } from "@/lib/org";
 import {
   Users,
   Briefcase,
