@@ -57,6 +57,7 @@ function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
 /* ────────────────────────────────────────────────────────────── page */
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
+  { id: "health", label: "System Health", icon: Activity },
   { id: "studios", label: "Studios", icon: Building2 },
   { id: "users", label: "Users", icon: Users },
   { id: "security", label: "Security", icon: Shield },
