@@ -58,6 +58,7 @@ const TABS = [
   { id: "overview", label: "Overview", icon: LayoutGrid },
   { id: "studios", label: "Studios", icon: Building2 },
   { id: "users", label: "Users", icon: Users },
+  { id: "security", label: "Security", icon: Shield },
   { id: "subs", label: "Subscriptions", icon: CreditCard },
   { id: "templates", label: "Templates", icon: Palette },
   { id: "domains", label: "Domains", icon: Globe },
