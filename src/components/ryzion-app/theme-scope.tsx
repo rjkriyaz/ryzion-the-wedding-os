@@ -48,7 +48,7 @@ export function OperatorThemeScope({ children }: { children: ReactNode }) {
   return (
     <OperatorThemeContext.Provider value={{ density, setDensity }}>
       <div
-        className="op-scope dark min-h-screen bg-[var(--op-bg)] text-[var(--op-fg)] antialiased"
+        className="op-scope min-h-screen bg-[var(--op-bg)] text-[var(--op-fg)] antialiased"
         data-density={densityAttr}
       >
         {children}
