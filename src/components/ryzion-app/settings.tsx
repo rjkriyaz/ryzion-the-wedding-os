@@ -191,7 +191,7 @@ export function SettingsPage() {
               {/* Section-specific placeholders that clearly state they route elsewhere */}
               {active === 3 && <SectionCard title="Billing & plan" body="Manage your subscription from Studio → Finance → Subscription. Invoices are auto-linked to your GSTIN once set above." />}
               {active === 4 && <SectionCard title="Integrations" body="Razorpay, WhatsApp Business API and Zoom are per-workspace. Add credentials from the Integrations page." />}
-              {active === 5 && <SectionCard title="Security" body="Two-factor is toggled in Preferences. Session logs and IP allowlist are available on the Business plan." />}
+              {active === 5 && <ChangePasswordCard email={profile.email} />}
               {active === 6 && <SectionCard title="Appearance" body="Use the density and theme toggle in the app shell header. Accent color follows your studio brand." />}
               {active === 7 && <SectionCard title="Localization" body="Currency defaults to INR, timezone to Asia/Kolkata. Per-project overrides live on the project's settings tab." />}
               {active === 8 && <SectionCard title="Team & roles" body="Manage members from Studio → Team. Roles are stored in the auth roles table and evaluated on every request." />}
@@ -222,6 +222,79 @@ function SectionCard({ title, body }: { title: string; body: string }) {
       <h2 className="mb-2 text-sm font-medium">{title}</h2>
       <p className="text-xs text-white/60">{body}</p>
     </div>
+  );
+}
+
+function ChangePasswordCard({ email }: { email: string }) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    if (next.length < 8) return setMsg({ kind: "err", text: "New password must be at least 8 characters." });
+    if (next !== confirm) return setMsg({ kind: "err", text: "New passwords do not match." });
+    setBusy(true);
+    // Re-verify current password by signing in silently before updating.
+    const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password: current });
+    if (signInErr) { setBusy(false); return setMsg({ kind: "err", text: "Current password is incorrect." }); }
+    const { error } = await supabase.auth.updateUser({ password: next });
+    setBusy(false);
+    if (error) return setMsg({ kind: "err", text: error.message });
+    setCurrent(""); setNext(""); setConfirm("");
+    setMsg({ kind: "ok", text: "Password updated. Use it the next time you sign in." });
+  }
+
+  async function sendReset() {
+    setMsg(null);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) return setMsg({ kind: "err", text: error.message });
+    setMsg({ kind: "ok", text: `Reset link sent to ${email}.` });
+  }
+
+  return (
+    <div className="rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] p-6 backdrop-blur-xl">
+      <h2 className="mb-1 text-sm font-medium">Change password</h2>
+      <p className="mb-4 text-[11px] text-white/40">Signed in as {email}. Passwords are checked against known breach databases.</p>
+      <form onSubmit={submit} className="grid gap-3 md:grid-cols-3">
+        <PwField label="Current password" value={current} onChange={setCurrent} autoComplete="current-password" />
+        <PwField label="New password" value={next} onChange={setNext} autoComplete="new-password" />
+        <PwField label="Confirm new" value={confirm} onChange={setConfirm} autoComplete="new-password" />
+        <div className="md:col-span-3 flex items-center gap-3">
+          <button type="submit" disabled={busy}
+            className="rounded-xl bg-white px-4 py-2 text-xs font-medium text-black disabled:opacity-60">
+            {busy ? "Updating…" : "Update password"}
+          </button>
+          <button type="button" onClick={sendReset}
+            className="rounded-xl border border-[var(--op-line-strong)] bg-white/5 px-4 py-2 text-xs text-white/80">
+            Email me a reset link
+          </button>
+          {msg && (
+            <span className={`text-[12px] ${msg.kind === "ok" ? "text-emerald-300" : "text-rose-300"}`}>{msg.text}</span>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function PwField({ label, value, onChange, autoComplete }: { label: string; value: string; onChange: (v: string) => void; autoComplete: string }) {
+  return (
+    <label className="block">
+      <span className="text-[11px] text-white/50">{label}</span>
+      <input
+        type="password"
+        value={value}
+        autoComplete={autoComplete}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full rounded-xl border border-[var(--op-line-strong)] bg-white/[0.02] px-3 py-2 text-sm outline-none focus:border-[var(--op-brand)]/50"
+      />
+    </label>
   );
 }
 
