@@ -33,8 +33,7 @@ export function useOrganizations() {
       supabase.from("profiles").select("current_organization_id").eq("id", uid).maybeSingle(),
     ]);
 
-    const list: Organization[] = (memberships ?? [])
-      // @ts-expect-error nested select typing
+    const list: Organization[] = ((memberships ?? []) as any[])
       .filter((m) => m.organizations)
       .map((m: any) => ({
         id: m.organizations.id,
