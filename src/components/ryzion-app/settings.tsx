@@ -191,7 +191,7 @@ export function SettingsPage() {
               {/* Section-specific placeholders that clearly state they route elsewhere */}
               {active === 3 && <SectionCard title="Billing & plan" body="Manage your subscription from Studio → Finance → Subscription. Invoices are auto-linked to your GSTIN once set above." />}
               {active === 4 && <SectionCard title="Integrations" body="Razorpay, WhatsApp Business API and Zoom are per-workspace. Add credentials from the Integrations page." />}
-              {active === 5 && <SectionCard title="Security" body="Two-factor is toggled in Preferences. Session logs and IP allowlist are available on the Business plan." />}
+              {active === 5 && <ChangePasswordCard email={profile.email} />}
               {active === 6 && <SectionCard title="Appearance" body="Use the density and theme toggle in the app shell header. Accent color follows your studio brand." />}
               {active === 7 && <SectionCard title="Localization" body="Currency defaults to INR, timezone to Asia/Kolkata. Per-project overrides live on the project's settings tab." />}
               {active === 8 && <SectionCard title="Team & roles" body="Manage members from Studio → Team. Roles are stored in the auth roles table and evaluated on every request." />}
