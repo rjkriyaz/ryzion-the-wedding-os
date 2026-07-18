@@ -16,6 +16,7 @@ import {
   adminForceLogout,
   seedDevSuperAdmin,
 } from "@/lib/admin-users.functions";
+import { adminListSecurityEvents, type SecurityEventRow } from "@/lib/security-events.functions";
 import { toast } from "sonner";
 import {
   Shield, Users, Building2, TrendingUp, Search, Activity, LayoutGrid,
