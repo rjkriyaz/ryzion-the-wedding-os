@@ -10,6 +10,8 @@ export function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<"signin" | "forgot">("signin");
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function signIn(e?: React.FormEvent) {
     e?.preventDefault();
@@ -20,6 +22,20 @@ export function LoginPage() {
     if (error) return setError(error.message);
     navigate({ to: "/app" });
   }
+
+  async function sendReset(e?: React.FormEvent) {
+    e?.preventDefault();
+    setError(null); setNotice(null);
+    if (!email) return setError("Enter your email first.");
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) return setError(error.message);
+    setNotice("Check your inbox for a password reset link. It expires in 1 hour.");
+  }
+
 
   return (
     <div className="min-h-screen bg-[#0a0a0b] text-white/90 antialiased selection:bg-[#5B7FFF]/30">
