@@ -39,11 +39,11 @@ const inr = (n: number) => "₹" + (n >= 100000 ? (n / 100000).toFixed(2) + "L" 
 function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-3xl border border-[var(--op-line-strong)] bg-white/[0.03] backdrop-blur-xl ${className}`}>{children}</div>;
 }
-function Btn({ children, onClick, variant = "ghost", className = "" }: { children: ReactNode; onClick?: () => void; variant?: "ghost" | "primary" | "danger"; className?: string }) {
+function Btn({ children, onClick, variant = "ghost", className = "", title }: { children: ReactNode; onClick?: () => void; variant?: "ghost" | "primary" | "danger"; className?: string; title?: string }) {
   const v = variant === "primary" ? "border-[var(--op-brand)]/50 bg-[var(--op-brand)]/20 text-white hover:bg-[var(--op-brand)]/30"
     : variant === "danger" ? "border-rose-400/40 bg-rose-400/10 text-rose-200 hover:bg-rose-400/20"
     : "border-[var(--op-line-strong)] bg-white/5 text-white/70 hover:border-white/20 hover:text-white";
-  return <button onClick={onClick} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${v} ${className}`}>{children}</button>;
+  return <button onClick={onClick} title={title} className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs transition ${v} ${className}`}>{children}</button>;
 }
 function Pill({ tone, children }: { tone: "green" | "amber" | "rose" | "blue" | "gray"; children: ReactNode }) {
   const t = { green: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200", amber: "border-amber-400/30 bg-amber-400/10 text-amber-200", rose: "border-rose-400/30 bg-rose-400/10 text-rose-200", blue: "border-[var(--op-brand)]/30 bg-[var(--op-brand)]/10 text-[#a8bcff]", gray: "border-[var(--op-line-strong)] bg-white/5 text-white/60" }[tone];
