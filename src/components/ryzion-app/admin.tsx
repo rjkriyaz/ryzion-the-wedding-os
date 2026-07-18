@@ -2,10 +2,26 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Layout } from "./shell";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  adminListUsers,
+  adminCreateUser,
+  adminInviteUser,
+  adminSuspendUser,
+  adminUnsuspendUser,
+  adminResetPassword,
+  adminSetRole,
+  adminSoftDeleteUser,
+  adminRestoreUser,
+  adminForceLogout,
+  seedDevSuperAdmin,
+} from "@/lib/admin-users.functions";
+import { toast } from "sonner";
 import {
   Shield, Users, Building2, TrendingUp, Search, Activity, LayoutGrid,
   CreditCard, Ticket, Palette, Globe, HardDrive, LifeBuoy, Plus, Trash2,
   Pencil, Check, X, RefreshCw, Download, AlertTriangle, CheckCircle2,
+  UserPlus, Mail, KeyRound, Ban, LogOut, RotateCcw, MoreHorizontal, Sparkles,
 } from "lucide-react";
 
 /* ────────────────────────────────────────────────────────────── types */
