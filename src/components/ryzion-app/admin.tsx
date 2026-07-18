@@ -106,6 +106,7 @@ export function AdminPage() {
       {tab === "studios" && <StudiosTab query={query} />}
       {tab === "users" && <UsersTab query={query} />}
       {tab === "security" && <SecurityTab />}
+      {tab === "health" && <SystemHealthTab />}
       {tab === "subs" && <SubsTab />}
       {tab === "templates" && <TemplatesTab query={query} />}
       {tab === "domains" && <DomainsTab query={query} />}
