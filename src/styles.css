@@ -366,8 +366,20 @@
 /* Hard-coded near-black backgrounds used as page/panel surfaces */
 .op-scope > div:not(.dark) [class*="bg-[#0a0a0b]"],
 .op-scope > div:not(.dark) [class*="bg-[#0b0b0c]"],
+.op-scope > div:not(.dark) [class*="bg-[#0b0b10]"],
+.op-scope > div:not(.dark) [class*="bg-[#0b0b12]"],
+.op-scope > div:not(.dark) [class*="bg-[#0b0d10]"],
+.op-scope > div:not(.dark) [class*="bg-[#0b0d12]"],
+.op-scope > div:not(.dark) [class*="bg-[#0c0d10]"],
+.op-scope > div:not(.dark) [class*="bg-[#0d0d0f]"],
+.op-scope > div:not(.dark) [class*="bg-[#0e1220]"],
 .op-scope > div:not(.dark) [class*="bg-[#101012]"],
-.op-scope > div:not(.dark) [class*="bg-black"] { background-color: var(--op-bg) !important; }
+.op-scope > div:not(.dark) [class*="bg-black"] { background-color: var(--op-panel) !important; color: var(--op-fg); }
+
+/* Gradients from-black etc — soften in light mode */
+.op-scope > div:not(.dark) [class*="from-black"] { --tw-gradient-from: var(--op-panel) !important; }
+.op-scope > div:not(.dark) [class*="to-black"] { --tw-gradient-to: var(--op-panel) !important; }
+.op-scope > div:not(.dark) [class*="via-black"] { --tw-gradient-via: var(--op-panel) !important; }
 
 /* Reusable operator primitives */
 @utility op-panel {

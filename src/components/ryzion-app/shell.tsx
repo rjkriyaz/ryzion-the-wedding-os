@@ -916,6 +916,7 @@ function Kpi({
   spark: number[];
   className?: string;
 }) {
+  const gid = `g-${label.replace(/[^a-z0-9]/gi, "")}`;
   const max = Math.max(...spark);
   const min = Math.min(...spark);
   const points = spark
@@ -946,13 +947,13 @@ function Kpi({
       </div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mt-2 h-10 w-full">
         <defs>
-          <linearGradient id={`g-${label}`} x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="var(--op-brand)" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="var(--op-brand)" stopOpacity="0" />
+          <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0%" stopColor="#5B7FFF" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#5B7FFF" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <polyline points={points} fill="none" stroke="#a3b8ff" strokeWidth="1.5" />
-        <polygon points={`0,100 ${points} 100,100`} fill={`url(#g-${label})`} />
+        <polyline points={points} fill="none" stroke="#5B7FFF" strokeWidth="1.5" />
+        <polygon points={`0,100 ${points} 100,100`} fill={`url(#${gid})`} />
       </svg>
     </Card>
   );

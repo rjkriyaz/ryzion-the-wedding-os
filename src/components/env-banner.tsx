@@ -11,7 +11,15 @@ export function EnvBanner() {
   // differs between build-time and runtime injection.
   const [env, setEnv] = useState<AppEnv | null>(null);
   useEffect(() => {
-    setEnv(getAppEnv());
+    const e = getAppEnv();
+    setEnv(e);
+    if (e && e !== "production") {
+      const prev = document.body.style.paddingTop;
+      document.body.style.paddingTop = "24px";
+      return () => {
+        document.body.style.paddingTop = prev;
+      };
+    }
   }, []);
 
   if (!env || env === "production") return null;
