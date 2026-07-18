@@ -5,7 +5,7 @@ export type Organization = {
   id: string;
   name: string;
   slug: string | null;
-  event_focus: string | null;
+  company_type: string | null;
   role: string; // membership role
 };
 
